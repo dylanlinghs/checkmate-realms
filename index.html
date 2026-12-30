@@ -3097,31 +3097,104 @@
             });
 
             drawSlashTrail();
-            // Draw online co-op friends in the same room
+            // Draw online co-op friends in the same room with smooth interpolation & full hero sprites
             if (window.__onlineAPI) {
                 const remotes = window.__onlineAPI.getRemotePlayers();
+                if (!window.__remoteVisuals) window.__remoteVisuals = {};
+                const activeNames = new Set(Object.keys(remotes));
+                Object.keys(window.__remoteVisuals).forEach(k => {
+                    if (!activeNames.has(k)) delete window.__remoteVisuals[k];
+                });
+
                 Object.keys(remotes).forEach(rName => {
                     const rp = remotes[rName];
                     if (!rp || typeof rp.x !== 'number') return;
+
+                    // Smoothly glide toward the latest network position to prevent teleporting/glitching
+                    if (!window.__remoteVisuals[rName]) {
+                        window.__remoteVisuals[rName] = { x: rp.x, y: rp.y };
+                    }
+                    const vis = window.__remoteVisuals[rName];
+                    const dist = Math.hypot(rp.x - vis.x, rp.y - vis.y);
+                    if (dist > 220) {
+                        vis.x = rp.x;
+                        vis.y = rp.y;
+                    } else {
+                        vis.x += (rp.x - vis.x) * 0.22;
+                        vis.y += (rp.y - vis.y) * 0.22;
+                    }
+
+                    const facing = rp.facing || 1;
+                    const role = rp.role === 'queen' ? 'queen' : 'knight';
+
                     ctx.save();
-                    ctx.translate(Math.floor(rp.x + 12), Math.floor(rp.y + 16));
-                    ctx.scale(rp.facing || 1, 1);
-                    ctx.fillStyle = '#c084fc';
-                    ctx.fillRect(-7, -5, 14, 13);
-                    ctx.fillStyle = '#f4efe6';
-                    ctx.fillRect(-7, -15, 14, 11);
-                    ctx.fillStyle = '#ffd166';
-                    ctx.fillRect(-6, -18, 3, 4);
-                    ctx.fillRect(-1, -20, 3, 6);
-                    ctx.fillRect(4, -18, 3, 4);
+                    ctx.translate(Math.floor(vis.x + player.w / 2), Math.floor(vis.y + player.h / 2));
+                    ctx.scale(facing, 1);
+
+                    // Legs
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(-6, 7, 5, 8);
+                    ctx.fillRect(1, 7, 5, 8);
+                    // Cape
+                    ctx.fillStyle = '#c83e4d';
+                    ctx.fillRect(-10, -5, 5, 13);
+
+                    if (role === 'queen') {
+                        ctx.fillStyle = '#fff4c2';
+                        ctx.fillRect(-7, -5, 14, 15);
+                        ctx.fillStyle = '#c83e4d';
+                        ctx.fillRect(-5, 0, 10, 10);
+                        ctx.fillStyle = '#f4efe6';
+                        ctx.fillRect(-6, -14, 12, 10);
+                        ctx.fillStyle = '#262233';
+                        ctx.fillRect(1, -11, 3, 3);
+                        ctx.fillStyle = '#ffd166';
+                        ctx.fillRect(-6, -18, 3, 4);
+                        ctx.fillRect(-1, -20, 3, 6);
+                        ctx.fillRect(4, -18, 3, 4);
+                        // Bow
+                        ctx.fillStyle = '#8c5a32';
+                        ctx.fillRect(7, -8, 3, 18);
+                        ctx.fillStyle = '#ffd166';
+                        ctx.fillRect(9, -6, 2, 14);
+                        ctx.fillStyle = '#e6f2ff';
+                        ctx.fillRect(5, -7, 1, 16);
+                    } else {
+                        ctx.fillStyle = '#5da9b8';
+                        ctx.fillRect(-7, -5, 14, 13);
+                        ctx.fillStyle = '#89d2dc';
+                        ctx.fillRect(-5, -3, 10, 8);
+                        ctx.fillStyle = '#f4efe6';
+                        ctx.fillRect(-7, -15, 14, 11);
+                        ctx.fillStyle = '#262233';
+                        ctx.fillRect(0, -11, 6, 4);
+                        ctx.fillStyle = '#ffd166';
+                        ctx.fillRect(-6, -18, 3, 4);
+                        ctx.fillRect(-1, -19, 3, 5);
+                        ctx.fillRect(4, -18, 3, 4);
+                        // Sword
+                        ctx.fillStyle = '#9bc0e6';
+                        ctx.fillRect(6, -6, 4, 14);
+                        ctx.fillStyle = '#ffd166';
+                        ctx.fillRect(5, 4, 6, 2);
+                    }
                     ctx.restore();
+
+                    // Nametag & HP bar
+                    const hpRatio = Math.max(0, Math.min(1, (typeof rp.hp === 'number' ? rp.hp : 100) / 100));
                     ctx.save();
+                    ctx.fillStyle = '#09080d';
+                    ctx.fillRect(Math.floor(vis.x - 3), Math.floor(vis.y - 15), 30, 6);
+                    ctx.fillStyle = '#3a3548';
+                    ctx.fillRect(Math.floor(vis.x - 2), Math.floor(vis.y - 14), 28, 4);
+                    ctx.fillStyle = '#86efac';
+                    ctx.fillRect(Math.floor(vis.x - 2), Math.floor(vis.y - 14), Math.ceil(28 * hpRatio), 4);
                     ctx.font = '8px "Press Start 2P", monospace';
                     ctx.textAlign = 'center';
                     ctx.fillStyle = '#09080d';
-                    ctx.fillText(rName, Math.floor(rp.x + 13), Math.floor(rp.y - 12));
+                    ctx.fillText(rName, Math.floor(vis.x + 13), Math.floor(vis.y - 20));
                     ctx.fillStyle = '#86efac';
-                    ctx.fillText(rName, Math.floor(rp.x + 12), Math.floor(rp.y - 13));
+                    ctx.fillText(rName, Math.floor(vis.x + 12), Math.floor(vis.y - 21));
                     ctx.restore();
                 });
             }
