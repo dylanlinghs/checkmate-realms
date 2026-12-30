@@ -1647,7 +1647,7 @@
                 rook:   { hp: 60 + wave * 9,  dmg: 16, w: 26, h: 32, score: 120, color: '#a82c3a' },
                 knight: { hp: 50 + wave * 8,  dmg: 14, w: 26, h: 32, score: 130, color: '#d45d3f' },
                 bishop: { hp: 42 + wave * 7,  dmg: 13, w: 24, h: 34, score: 140, color: '#8f44a8' },
-                queen:  { hp: 280 + wave * 42, dmg: 32, w: 30, h: 42, score: 650, color: '#e63946' }
+                queen:  { hp: 140 + wave * 20, dmg: 18, w: 30, h: 42, score: 650, color: '#e63946' }
             }[type];
 
             enemies.push({
@@ -2479,19 +2479,19 @@
                     }
                 } else if (en.type === 'queen') {
                     const hoverY = player.y - 85 + Math.sin(time * 0.05 + i) * 26;
-                    en.vx += (Math.sign(dx) * 2.8 - en.vx) * 0.08;
+                    en.vx += (Math.sign(dx) * 2.2 - en.vx) * 0.08;
                     en.vy += ((hoverY - en.y) * 0.05 - en.vy) * 0.09;
                     en.x += en.vx;
                     en.y += en.vy;
                     if (en.aiTimer <= 0) {
-                        en.aiTimer = 30;
+                        en.aiTimer = 65;
                         if (projectiles.length < MAX_PROJECTILES - 3) {
                             const baseAng = Math.atan2(dy, dx);
-                            [-0.2, 0, 0.2].forEach(spread => {
+                            [-0.18, 0, 0.18].forEach(spread => {
                                 projectiles.push({
                                     fromPlayer: false, owner: en,
                                     x: en.x + en.w / 2 - 6, y: en.y + en.h / 2 - 6, w: 12, h: 12,
-                                    vx: Math.cos(baseAng + spread) * 6.4, vy: Math.sin(baseAng + spread) * 6.4,
+                                    vx: Math.cos(baseAng + spread) * 4.8, vy: Math.sin(baseAng + spread) * 4.8,
                                     dmg: en.dmg, life: 130, color: '#ff4d6d'
                                 });
                             });
