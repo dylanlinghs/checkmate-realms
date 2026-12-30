@@ -1,0 +1,3939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Checkmate Realms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0f172a;
+            font-family: 'Press Start 2P', monospace;
+            color: #f4efe6;
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            background: #0f172a;
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100dvh;
+            object-fit: contain;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* Retro Pixel UI Overlays */
+        .hud-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+            z-index: 5;
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pixel-panel {
+            background: rgba(15, 23, 42, 0.85);
+            border: 3px solid #d6c9b4;
+            box-shadow: 0 4px 0 #09080d, inset 0 0 0 2px #3c364b;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px;
+            line-height: 1.5;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .hearts {
+            display: flex;
+            gap: 4px;
+            margin-top: 5px;
+        }
+
+        .heart {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            position: relative;
+        }
+
+        .hud-controls-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: auto;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .pixel-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            background: #1e293b;
+            color: #f4efe6;
+            border: 2px solid #d6c9b4;
+            box-shadow: 0 3px 0 #09080d;
+            padding: 7px 10px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: transform 0.08s, background 0.1s;
+        }
+
+        .pixel-btn:hover {
+            background: #334155;
+        }
+
+        .pixel-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #09080d;
+        }
+
+        .pixel-btn.active-mode {
+            background: #0284c7;
+            border-color: #ffd166;
+            color: #fff;
+        }
+
+        .pixel-btn.primary {
+            font-size: 14px;
+            padding: 14px 28px;
+            background: #c83e4d;
+            border-color: #f4efe6;
+            color: #fff;
+            box-shadow: 0 6px 0 #5b141c;
+        }
+
+        .pixel-btn.primary:hover {
+            background: #e04d5e;
+        }
+
+        /* Bottom Hotbar */
+        .hud-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hotbar {
+            display: flex;
+            gap: 8px;
+            pointer-events: auto;
+            background: rgba(15, 23, 42, 0.88);
+            border: 3px solid #d6c9b4;
+            box-shadow: 0 5px 0 #09080d;
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        .slot {
+            position: relative;
+            width: 54px;
+            height: 54px;
+            background: #1e293b;
+            border: 3px solid #475569;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.08s, border-color 0.1s;
+        }
+
+        .slot.active {
+            border-color: #ffd166;
+            background: #334155;
+            transform: translateY(-4px);
+            box-shadow: 0 4px 0 #09080d;
+        }
+
+        .slot-key {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 7px;
+            color: #d6c9b4;
+        }
+
+        .slot-count {
+            position: absolute;
+            bottom: 3px;
+            right: 4px;
+            font-size: 8px;
+            color: #ffd166;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .slot-label {
+            font-size: 7px;
+            color: #cbd5e1;
+            margin-top: 2px;
+            text-align: center;
+        }
+
+        .hint-bar {
+            font-size: 8px;
+            color: #cbd5e1;
+            text-shadow: 2px 2px 0 #000;
+            background: rgba(15, 23, 42, 0.72);
+            padding: 5px 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* Wave Banner */
+        #wave-banner {
+            position: absolute;
+            top: 22%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            font-size: 20px;
+            color: #ffd166;
+            text-shadow: 4px 4px 0 #000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s, transform 0.35s;
+            text-align: center;
+            z-index: 15;
+        }
+
+        #wave-banner.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Interactive Tutorial Banner */
+        #tutorial-banner {
+            position: absolute;
+            top: max(68px, calc(env(safe-area-inset-top) + 60px));
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(460px, 92vw);
+            background: rgba(15, 23, 42, 0.94);
+            border: 3px solid #38bdf8;
+            box-shadow: 0 6px 0 #09080d, inset 0 0 0 2px #1e3a5f;
+            border-radius: 8px;
+            padding: 10px 14px;
+            z-index: 22;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        #tutorial-banner.step-done {
+            border-color: #4ade80;
+            box-shadow: 0 6px 0 #09080d, 0 0 14px rgba(74, 222, 128, 0.45);
+        }
+
+        #tutorial-text {
+            font-size: 9px;
+            line-height: 1.5;
+            color: #f8fafc;
+            text-align: left;
+            flex: 1;
+        }
+
+        #tutorial-step-badge {
+            font-size: 7px;
+            color: #38bdf8;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* Boss Health Bar */
+        #boss-bar-container {
+            position: absolute;
+            top: 86px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(460px, 84vw);
+            background: rgba(15, 23, 42, 0.92);
+            border: 3px solid #ffd166;
+            box-shadow: 0 5px 0 #09080d;
+            padding: 8px 12px;
+            border-radius: 6px;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        #boss-name {
+            font-size: 10px;
+            color: #ffd166;
+            text-align: center;
+            margin-bottom: 6px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        #boss-hp-track {
+            width: 100%;
+            height: 14px;
+            background: #1e293b;
+            border: 2px solid #09080d;
+            overflow: hidden;
+        }
+
+        #boss-hp-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #a82c3a, #ff4d6d);
+            transition: width 0.08s linear;
+        }
+
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(9, 13, 24, 0.78);
+            padding: 16px;
+            z-index: 30;
+            text-align: center;
+        }
+
+        .overlay-card {
+            max-width: 560px;
+            width: 100%;
+            max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            overflow-y: auto;
+            background: #141c2f;
+            border: 4px solid #f4efe6;
+            box-shadow: 0 10px 0 #09080d, inset 0 0 0 4px #334155;
+            padding: 26px 22px;
+            border-radius: 10px;
+            overscroll-behavior: contain;
+        }
+
+        .game-title {
+            font-size: clamp(20px, 4vw, 32px);
+            color: #f4efe6;
+            text-shadow: 4px 4px 0 #c83e4d, 7px 7px 0 #000;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: #ffd166;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            text-align: left;
+            margin: 16px 0 22px;
+            padding: 14px;
+            background: #0f172a;
+            border: 2px solid #475569;
+            border-radius: 6px;
+            font-size: 8px;
+            line-height: 1.8;
+            color: #cbd5e1;
+        }
+
+        .controls-grid span {
+            color: #ffd166;
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 18px 0 24px;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Mobile Touch Controls (auto-shown on touch devices or toggled via HUD button) */
+        #touch-controls {
+            display: none;
+            position: absolute;
+            bottom: max(78px, calc(env(safe-area-inset-bottom) + 64px));
+            left: 0;
+            right: 0;
+            padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 18;
+        }
+
+        #touch-controls.show {
+            display: flex;
+        }
+
+        .touch-group {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .touch-group .touch-btn {
+            width: 68px;
+            height: 68px;
+            font-size: 18px;
+            border-radius: 18px;
+        }
+
+        .touch-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 52px);
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            width: 52px;
+            height: 52px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 2px solid rgba(244, 239, 230, 0.72);
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            box-shadow: 0 4px 0 rgba(9, 8, 13, 0.65);
+        }
+
+        .touch-btn:active {
+            transform: scale(0.92);
+            background: rgba(56, 189, 248, 0.45);
+        }
+
+        .touch-btn.atk {
+            background: rgba(200, 62, 77, 0.55);
+            border-color: #ffd166;
+        }
+
+        .touch-btn.jump {
+            background: rgba(2, 132, 199, 0.55);
+            border-color: #89d2dc;
+        }
+
+        .touch-btn.switch {
+            background: rgba(234, 179, 8, 0.45);
+            border-color: #ffd166;
+            font-size: 8px;
+        }
+
+        .touch-btn.build {
+            background: rgba(16, 185, 129, 0.45);
+            border-color: #86efac;
+            font-size: 8px;
+        }
+
+        .touch-btn.build.active-mode {
+            background: rgba(16, 185, 129, 0.85);
+            box-shadow: 0 0 12px rgba(134, 239, 172, 0.75);
+        }
+
+        .touch-btn.mine {
+            background: rgba(14, 165, 233, 0.5);
+            border-color: #7dd3fc;
+            font-size: 7px;
+        }
+
+        .touch-btn.mine.active-mode {
+            background: rgba(14, 165, 233, 0.9);
+            border-color: #ffd166;
+            box-shadow: 0 0 12px rgba(125, 211, 252, 0.85);
+        }
+
+        @media (max-width: 768px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            .hint-bar {
+                display: none;
+            }
+            .slot {
+                width: 44px;
+                height: 44px;
+            }
+            .pixel-panel {
+                padding: 6px 8px;
+            }
+            .stat-row {
+                font-size: 8px;
+                gap: 5px;
+            }
+            .pixel-btn {
+                font-size: 8px;
+                padding: 6px 8px;
+            }
+        }
+
+        /* Dedicated Horizontal / Landscape Mobile Layout */
+        @media (orientation: landscape) and (max-height: 550px) {
+            .hud-layer {
+                padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+            }
+            .hud-top {
+                flex-wrap: wrap;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 4px;
+            }
+            .pixel-panel {
+                padding: 4px 7px;
+                border-width: 2px;
+                box-shadow: 0 2px 0 #09080d, inset 0 0 0 1px #3c364b;
+                flex-shrink: 1;
+                min-width: 0;
+            }
+            .stat-row {
+                font-size: 6px;
+                line-height: 1.2;
+                gap: 4px;
+                white-space: nowrap;
+            }
+            .hearts {
+                margin-top: 2px;
+                gap: 2px;
+            }
+            .heart {
+                width: 10px;
+                height: 10px;
+            }
+            .hud-controls-top {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 3px;
+                max-width: 100%;
+            }
+            .pixel-btn {
+                font-size: 6px;
+                padding: 4px 6px;
+                border-width: 2px;
+                box-shadow: 0 2px 0 #09080d;
+                white-space: nowrap;
+            }
+            .hotbar {
+                padding: 3px;
+                gap: 4px;
+                border-width: 2px;
+            }
+            .slot {
+                width: 36px;
+                height: 36px;
+                border-width: 2px;
+            }
+            .slot-key {
+                font-size: 5px;
+                top: 2px;
+                left: 3px;
+            }
+            .slot-count {
+                font-size: 6px;
+                bottom: 2px;
+                right: 3px;
+            }
+            .slot-label {
+                display: none;
+            }
+            .hint-bar {
+                display: none;
+            }
+            #boss-bar-container {
+                top: 46px;
+                width: min(340px, 55vw);
+                padding: 4px 8px;
+            }
+            #boss-name {
+                font-size: 8px;
+                margin-bottom: 3px;
+            }
+            #boss-hp-track {
+                height: 10px;
+            }
+            #wave-banner {
+                font-size: 16px;
+                top: 24%;
+            }
+            #tutorial-banner {
+                top: max(46px, calc(env(safe-area-inset-top) + 40px));
+                width: min(440px, 84vw);
+                padding: 6px 10px;
+                border-width: 2px;
+            }
+            #tutorial-text {
+                font-size: 7px;
+                line-height: 1.35;
+            }
+            #tutorial-step-badge {
+                font-size: 6px;
+                margin-bottom: 2px;
+            }
+            #touch-controls {
+                bottom: max(10px, env(safe-area-inset-bottom));
+                padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+            }
+            .touch-group {
+                gap: 10px;
+                align-items: flex-end;
+            }
+            .touch-group .touch-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 16px;
+                border-radius: 16px;
+            }
+            .touch-grid {
+                grid-template-columns: repeat(3, 44px);
+                gap: 6px;
+            }
+            .touch-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 9px;
+                border-radius: 12px;
+                box-shadow: 0 3px 0 rgba(9, 8, 13, 0.65);
+            }
+            .touch-btn.switch,
+            .touch-btn.build,
+            .touch-btn.mine {
+                font-size: 6px;
+            }
+            .overlay-screen {
+                padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+            }
+            .overlay-card {
+                padding: 14px 16px;
+                max-width: 520px;
+            }
+            .game-title {
+                font-size: clamp(16px, 4vw, 22px);
+                margin-bottom: 6px;
+            }
+            .subtitle {
+                font-size: 8px;
+                margin-bottom: 10px;
+                line-height: 1.5;
+            }
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+                margin: 8px 0 12px;
+                padding: 8px 10px;
+                font-size: 7px;
+                line-height: 1.5;
+            }
+            .summary-stats {
+                gap: 12px;
+                margin: 10px 0 14px;
+                font-size: 9px;
+            }
+            .pixel-btn.primary {
+                font-size: 11px;
+                padding: 10px 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- In-game HUD -->
+        <div class="hud-layer" id="hud">
+            <div class="hud-top">
+                <div class="pixel-panel">
+                    <div class="stat-row">
+                        <span style="color:#ffd166;">HP</span>
+                        <span id="hp-text">100/100</span>
+                    </div>
+                    <div class="hearts" id="hearts-container"></div>
+                </div>
+
+                <div class="pixel-panel" style="text-align:center;">
+                    <div class="stat-row" style="justify-content:center;">
+                        <span style="color:#c83e4d;">WAVE</span>
+                        <span id="wave-text">1</span>
+                    </div>
+                    <div class="stat-row" style="justify-content:center; margin-top:4px; flex-wrap:wrap;">
+                        <span style="color:#ffd166;">SCORE</span>
+                        <span id="score-text">0</span>
+                        <span style="color:#64748b;">|</span>
+                        <span style="color:#ff9f1c;">BEST</span>
+                        <span id="best-text">0</span>
+                        <span style="color:#64748b;">|</span>
+                        <span style="color:#fde047;">COINS</span>
+                        <span id="coins-text">0</span>
+                        <span style="color:#64748b;">|</span>
+                        <span id="kills-text">0</span>
+                        <span style="color:#64748b;">|</span>
+                        <span style="color:#89d2dc;">ARMY</span>
+                        <span id="army-text">0</span>
+                        <span id="combo-badge" style="color:#ff4d6d; display:none;">x2</span>
+                    </div>
+                    <div class="stat-row" id="buff-row" style="justify-content:center; margin-top:4px; font-size:8px; display:none;">
+                        <span id="buff-text" style="color:#ffd166;">SUPERCHARGE!</span>
+                    </div>
+                </div>
+
+                <div class="hud-controls-top">
+                    <button class="pixel-btn" id="btn-account" title="Account / Sign In" style="border-color:#c084fc; color:#c084fc;">GUEST</button>
+                    <button class="pixel-btn" id="btn-switch" title="Switch Hero (Q/E)">HERO: KNIGHT [Q]</button>
+                    <button class="pixel-btn" id="btn-build" title="Toggle Build Mode (B)">BUILD: OFF [B]</button>
+                    <button class="pixel-btn" id="btn-shop" title="Open Royal Shop" style="border-color:#fde047; color:#fde047;">SHOP</button>
+                    <button class="pixel-btn" id="btn-tutorial" title="Replay Tutorial" style="border-color:#38bdf8; color:#38bdf8;">TUTORIAL</button>
+                    <button class="pixel-btn" id="btn-pause" title="Pause Game (P / Esc)">PAUSE</button>
+                    <button class="pixel-btn" id="btn-touch-toggle" title="Toggle Touch Controls">TOUCH</button>
+                    <button class="pixel-btn" id="btn-mute" title="Toggle Sound">SFX: ON</button>
+                </div>
+            </div>
+
+            <div class="hud-bottom">
+                <div class="hotbar" id="hotbar">
+                    <div class="slot active" data-slot="0" title="Rook Blade (Melee)">
+                        <span class="slot-key">1</span>
+                        <svg id="slot-0-sword" width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;">
+                            <rect x="11" y="1" width="3" height="3" fill="#e6f2ff"/>
+                            <rect x="9" y="3" width="3" height="3" fill="#d0e4f7"/>
+                            <rect x="7" y="5" width="3" height="3" fill="#b4d2f0"/>
+                            <rect x="5" y="7" width="3" height="3" fill="#9bc0e6"/>
+                            <rect x="3" y="7" width="2" height="2" fill="#ffd166"/>
+                            <rect x="7" y="11" width="2" height="2" fill="#ffd166"/>
+                            <rect x="5" y="9" width="2" height="2" fill="#d99b26"/>
+                            <rect x="3" y="11" width="2" height="2" fill="#6b4423"/>
+                            <rect x="1" y="13" width="2" height="2" fill="#ffd166"/>
+                        </svg>
+                        <svg id="slot-0-bow" width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated; display:none;">
+                            <rect x="9" y="2" width="2" height="2" fill="#8c5a32"/>
+                            <rect x="11" y="4" width="2" height="8" fill="#ffd166"/>
+                            <rect x="9" y="12" width="2" height="2" fill="#8c5a32"/>
+                            <rect x="8" y="3" width="1" height="10" fill="#e6f2ff"/>
+                            <rect x="3" y="7" width="10" height="2" fill="#6b4423"/>
+                            <rect x="2" y="6" width="2" height="4" fill="#ffd166"/>
+                            <rect x="12" y="6" width="2" height="1" fill="#e6f2ff"/>
+                            <rect x="12" y="9" width="2" height="1" fill="#e6f2ff"/>
+                        </svg>
+                        <span class="slot-label" id="slot-0-label">BLADE</span>
+                    </div>
+                    <div class="slot" data-slot="1" title="Bishop Pickaxe (Mine Blocks)">
+                        <span class="slot-key">2</span>
+                        <svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;">
+                            <rect x="5" y="2" width="6" height="2" fill="#89d2dc"/>
+                            <rect x="3" y="3" width="3" height="2" fill="#5da9b8"/>
+                            <rect x="10" y="3" width="3" height="2" fill="#5da9b8"/>
+                            <rect x="11" y="5" width="2" height="3" fill="#3a7b8a"/>
+                            <rect x="7" y="4" width="2" height="2" fill="#ffd166"/>
+                            <rect x="6" y="6" width="2" height="2" fill="#8c5a32"/>
+                            <rect x="5" y="8" width="2" height="2" fill="#8c5a32"/>
+                            <rect x="4" y="10" width="2" height="2" fill="#6b4423"/>
+                            <rect x="3" y="12" width="2" height="2" fill="#6b4423"/>
+                        </svg>
+                        <span class="slot-label">PICK</span>
+                    </div>
+                    <div class="slot" data-slot="2" title="Light Square Block">
+                        <span class="slot-key">3</span>
+                        <svg width="22" height="22" viewBox="0 0 16 16" style="image-rendering:pixelated;">
+                            <rect x="1" y="1" width="14" height="14" fill="#f0e6d2"/>
+                            <rect x="1" y="1" width="14" height="2" fill="#fffaf0"/>
+                            <rect x="1" y="13" width="14" height="2" fill="#c7b89c"/>
+                            <rect x="1" y="1" width="2" height="14" fill="#fffaf0"/>
+                            <rect x="13" y="1" width="2" height="14" fill="#c7b89c"/>
+                            <rect x="4" y="4" width="8" height="8" fill="#e5d7be"/>
+                        </svg>
+                        <span class="slot-count" id="count-light">16</span>
+                    </div>
+                    <div class="slot" data-slot="3" title="Dark Square Block">
+                        <span class="slot-key">4</span>
+                        <svg width="22" height="22" viewBox="0 0 16 16" style="image-rendering:pixelated;">
+                            <rect x="1" y="1" width="14" height="14" fill="#3a3548"/>
+                            <rect x="1" y="1" width="14" height="2" fill="#544d66"/>
+                            <rect x="1" y="13" width="14" height="2" fill="#211d29"/>
+                            <rect x="1" y="1" width="2" height="14" fill="#544d66"/>
+                            <rect x="13" y="1" width="2" height="14" fill="#211d29"/>
+                            <rect x="4" y="4" width="8" height="8" fill="#302b3c"/>
+                        </svg>
+                        <span class="slot-count" id="count-dark">16</span>
+                    </div>
+                    <div class="slot" data-slot="4" title="Reinforced Block (3x Stronger)">
+                        <span class="slot-key">5</span>
+                        <svg width="22" height="22" viewBox="0 0 16 16" style="image-rendering:pixelated;">
+                            <rect x="1" y="1" width="14" height="14" fill="#94a3b8"/>
+                            <rect x="1" y="1" width="14" height="2" fill="#e2e8f0"/>
+                            <rect x="1" y="13" width="14" height="2" fill="#475569"/>
+                            <rect x="1" y="1" width="2" height="14" fill="#e2e8f0"/>
+                            <rect x="13" y="1" width="2" height="14" fill="#475569"/>
+                            <rect x="4" y="4" width="8" height="8" fill="#cbd5e1"/>
+                            <rect x="6" y="6" width="4" height="4" fill="#38bdf8"/>
+                        </svg>
+                        <span class="slot-count" id="count-marble">0</span>
+                    </div>
+                </div>
+                <div class="hint-bar">A/D: Move &bull; W/Space: Jump &bull; Shift: Dash &bull; Q/E: Switch Hero &bull; B: Build Mode &bull; M: Mine &bull; LMB: Attack/Build &bull; RMB: Place/Bolt</div>
+            </div>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div id="touch-controls">
+            <div class="touch-group">
+                <button class="touch-btn" id="touch-left" aria-label="Move Left">&#9664;</button>
+                <button class="touch-btn" id="touch-right" aria-label="Move Right">&#9654;</button>
+            </div>
+            <div class="touch-grid">
+                <button class="touch-btn switch" id="touch-switch" aria-label="Switch Hero">HERO</button>
+                <button class="touch-btn build" id="touch-build" aria-label="Toggle Build Mode">BUILD</button>
+                <button class="touch-btn mine" id="touch-mine" aria-label="Toggle Mine Mode">MINE</button>
+                <button class="touch-btn jump" id="touch-jump" aria-label="Jump">&#9650;</button>
+                <button class="touch-btn atk" id="touch-attack" style="grid-column: span 2; width: auto;" aria-label="Attack">ATK</button>
+            </div>
+        </div>
+
+        <!-- Interactive Tutorial Banner -->
+        <div id="tutorial-banner" class="hidden">
+            <div id="tutorial-text">
+                <span id="tutorial-step-badge">STEP 1 / 6</span>
+                <div id="tutorial-msg">Move left or right.</div>
+            </div>
+            <button class="pixel-btn" id="btn-tut-skip" style="font-size:7px; padding:5px 8px;">SKIP</button>
+        </div>
+
+        <!-- Wave Banner -->
+        <div id="wave-banner">WAVE 1</div>
+
+        <!-- Boss Health Bar -->
+        <div id="boss-bar-container" class="hidden">
+            <div id="boss-name">GRANDMASTER KING</div>
+            <div id="boss-hp-track"><div id="boss-hp-fill"></div></div>
+        </div>
+
+        <!-- Title Screen Overlay -->
+        <div class="overlay-screen" id="title-screen">
+            <div class="overlay-card">
+                <h1 class="game-title">CHECKMATE<br>REALMS</h1>
+                <p class="subtitle">Explore a destructible checkerboard world, build your fortress, switch between Knight &amp; Queen, and survive relentless waves!</p>
+                <div class="controls-grid">
+                    <div><span>A / D / Arrows:</span> Move</div>
+                    <div><span>W / Space / Up:</span> Jump</div>
+                    <div><span>Q / E:</span> Switch Knight / Queen</div>
+                    <div><span>B:</span> Toggle Build Mode</div>
+                    <div><span>M:</span> Mine Mode</div>
+                    <div><span>Left Click / Tap:</span> Attack / Place</div>
+                    <div><span>Right Click:</span> Place / Bolt</div>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                    <button class="pixel-btn primary" id="btn-play">PLAY</button>
+                    <button class="pixel-btn" id="btn-title-account" style="font-size:8px; border-color:#c084fc; color:#c084fc;">SIGN IN / CREATE ACCOUNT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account / Sign In Overlay -->
+        <div class="overlay-screen hidden" id="account-screen">
+            <div class="overlay-card" style="max-width:440px; border-color:#c084fc;">
+                <h1 class="game-title" style="color:#c084fc; font-size:clamp(16px,3.4vw,22px);">ACCOUNT</h1>
+                <div id="account-form-wrap" style="margin-bottom:16px;">
+                    <p class="subtitle" style="margin-bottom:14px; color:#cbd5e1;">Sign in or create an account to save your coins &amp; best score.</p>
+                    <div style="text-align:left; margin-bottom:10px;">
+                        <label style="font-size:8px; color:#ffd166; display:block; margin-bottom:5px;">USERNAME</label>
+                        <input id="acc-username" type="text" maxlength="18" placeholder="Enter username..." style="width:100%; font-family:'Press Start 2P', monospace; font-size:9px; padding:9px; border-radius:6px; border:2px solid #475569; background:#0f172a; color:#f4efe6; outline:none;">
+                    </div>
+                    <div style="text-align:left; margin-bottom:12px;">
+                        <label style="font-size:8px; color:#ffd166; display:block; margin-bottom:5px;">PASSWORD</label>
+                        <input id="acc-password" type="password" maxlength="24" placeholder="Enter password..." style="width:100%; font-family:'Press Start 2P', monospace; font-size:9px; padding:9px; border-radius:6px; border:2px solid #475569; background:#0f172a; color:#f4efe6; outline:none;">
+                    </div>
+                    <div id="acc-error" style="font-size:7px; color:#ff4d6d; min-height:12px; margin-bottom:10px;"></div>
+                    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                        <button class="pixel-btn" id="btn-acc-signin" style="font-size:9px; padding:10px 16px; background:#7c3aed; border-color:#e9d5ff;">SIGN IN</button>
+                        <button class="pixel-btn" id="btn-acc-create" style="font-size:9px; padding:10px 16px; background:#0284c7; border-color:#bae6fd;">CREATE</button>
+                    </div>
+                </div>
+                <div id="account-signedin-wrap" class="hidden" style="margin-bottom:16px;">
+                    <div style="font-size:10px; color:#86efac; margin-bottom:12px;">Signed in as: <strong id="acc-current-name" style="color:#ffd166;"></strong></div>
+                    <!-- Friends List Section -->
+                    <div style="text-align:left; background:#0f172a; border:2px solid #475569; border-radius:6px; padding:10px; margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <div style="font-size:8px; color:#89d2dc;">ONLINE PLAYERS &amp; FRIENDS</div>
+                            <span id="mp-status-badge" style="font-size:6px; color:#fde047;">SOLO</span>
+                        </div>
+                        <div id="mp-room-bar" style="display:flex; gap:6px; margin-bottom:8px;">
+                            <input id="mp-room-input" type="text" maxlength="16" placeholder="Room code..." style="flex:1; min-width:0; font-family:'Press Start 2P', monospace; font-size:8px; padding:6px; border-radius:6px; border:2px solid #475569; background:#1e293b; color:#f4efe6; outline:none;">
+                            <button class="pixel-btn" id="btn-mp-join" style="font-size:7px; padding:6px 8px; background:#16a34a; border-color:#86efac;">PLAY</button>
+                            <button class="pixel-btn hidden" id="btn-mp-leave" style="font-size:7px; padding:6px 8px; background:#991b1b; border-color:#fca5a5;">LEAVE</button>
+                        </div>
+                        <div style="display:flex; gap:6px; margin-bottom:8px;">
+                            <input id="friend-input" type="text" maxlength="18" placeholder="Invite username..." style="flex:1; min-width:0; font-family:'Press Start 2P', monospace; font-size:8px; padding:7px; border-radius:6px; border:2px solid #475569; background:#1e293b; color:#f4efe6; outline:none;">
+                            <button class="pixel-btn" id="btn-add-friend" style="font-size:8px; padding:7px 10px; background:#0284c7; border-color:#89d2dc;">INVITE</button>
+                        </div>
+                        <div id="friend-msg" style="font-size:7px; color:#ff4d6d; min-height:10px; margin-bottom:6px;"></div>
+                        <div style="font-size:7px; color:#ffd166; margin-bottom:4px;">FRIEND REQUESTS</div>
+                        <div id="friend-requests-list" style="display:flex; flex-direction:column; gap:4px; max-height:70px; overflow-y:auto; margin-bottom:8px;"></div>
+                        <div style="font-size:7px; color:#86efac; margin-bottom:4px;">MY FRIENDS</div>
+                        <div id="friends-list" style="display:flex; flex-direction:column; gap:4px; max-height:90px; overflow-y:auto; margin-bottom:8px;"></div>
+                        <div style="font-size:7px; color:#c084fc; margin-bottom:4px;">PLAYER DIRECTORY</div>
+                        <div id="directory-list" style="display:flex; flex-direction:column; gap:4px; max-height:90px; overflow-y:auto;"></div>
+                    </div>
+                    <button class="pixel-btn" id="btn-acc-signout" style="font-size:9px; padding:10px 16px; background:#991b1b; border-color:#fca5a5;">SIGN OUT</button>
+                </div>
+                <button class="pixel-btn" id="btn-acc-close" style="font-size:9px; padding:10px 16px;">CLOSE</button>
+            </div>
+        </div>
+
+        <!-- Tutorial Prompt Overlay -->
+        <div class="overlay-screen hidden" id="tutorial-prompt-screen">
+            <div class="overlay-card" style="max-width:440px; border-color:#38bdf8;">
+                <h1 class="game-title" style="color:#38bdf8; text-shadow:4px 4px 0 #000; font-size:clamp(16px,3.4vw,22px);">HOW TO PLAY?</h1>
+                <p class="subtitle" style="margin-bottom:20px; color:#cbd5e1;">Would you like a quick interactive tutorial before Wave 1?</p>
+                <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    <button class="pixel-btn primary" id="btn-tut-yes" style="font-size:10px; padding:12px 20px; background:#0284c7; box-shadow:0 4px 0 #0369a1;">YES, TEACH ME</button>
+                    <button class="pixel-btn" id="btn-tut-no" style="font-size:10px; padding:12px 20px;">SKIP</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay-screen hidden" id="gameover-screen">
+            <div class="overlay-card" style="border-color:#e63946;">
+                <h1 class="game-title" style="color:#ff4d6d;">CHECKMATE</h1>
+                <div class="summary-stats">
+                    <div>WAVE<br><span id="go-wave" style="color:#ffd166;">1</span></div>
+                    <div>SCORE<br><span id="go-score" style="color:#ffd166;">0</span></div>
+                    <div>BEST<br><span id="go-best" style="color:#86efac;">0</span></div>
+                    <div>KILLS<br><span id="go-kills" style="color:#89d2dc;">0</span></div>
+                </div>
+                <button class="pixel-btn primary" id="btn-restart">PLAY AGAIN</button>
+            </div>
+        </div>
+
+        <!-- Victory Overlay -->
+        <div class="overlay-screen hidden" id="victory-screen">
+            <div class="overlay-card" style="border-color:#ffd166;">
+                <h1 class="game-title" style="color:#ffd166;">VICTORY!</h1>
+                <p class="subtitle">You defeated the Grandmaster Titan!</p>
+                <div class="summary-stats">
+                    <div>WAVE<br><span id="vic-wave" style="color:#ffd166;">100</span></div>
+                    <div>SCORE<br><span id="vic-score" style="color:#ffd166;">0</span></div>
+                    <div>BEST<br><span id="vic-best" style="color:#86efac;">0</span></div>
+                    <div>COINS<br><span id="vic-coins" style="color:#fde047;">0</span></div>
+                </div>
+                <button class="pixel-btn primary" id="btn-vic-restart">PLAY AGAIN</button>
+            </div>
+        </div>
+
+        <!-- Royal Shop Overlay -->
+        <div class="overlay-screen hidden" id="shop-screen">
+            <div class="overlay-card" style="max-width:620px; border-color:#fde047;">
+                <h1 class="game-title" style="color:#fde047; font-size:clamp(18px,3.6vw,26px);">ROYAL SHOP</h1>
+                <p class="subtitle" style="margin-bottom:14px;">COINS: <span id="shop-coins" style="color:#ffd166;">0</span></p>
+                <div id="shop-items" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; text-align:left; margin-bottom:18px;"></div>
+                <button class="pixel-btn primary" id="btn-shop-close" style="font-size:10px; padding:10px 22px;">CLOSE SHOP</button>
+            </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay-screen hidden" id="pause-screen">
+            <div class="overlay-card" style="max-width:480px;">
+                <h1 class="game-title" style="font-size:22px;">PAUSED</h1>
+                <div style="margin:12px 0; padding:10px; background:#0f172a; border:2px solid #475569; border-radius:6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                    <div style="text-align:left; font-size:8px; color:#cbd5e1;">
+                        PROFILE: <strong id="pause-profile-name" style="color:#ffd166;">GUEST</strong>
+                    </div>
+                    <button class="pixel-btn" id="btn-pause-account" style="font-size:8px; border-color:#c084fc; color:#c084fc;">SIGN IN / PROFILE</button>
+                </div>
+                <div class="controls-grid" style="margin:12px 0 18px;">
+                    <div><span>A / D / Arrows:</span> Move</div>
+                    <div><span>W / Space / Up:</span> Jump</div>
+                    <div><span>Shift:</span> Dash</div>
+                    <div><span>Q / E:</span> Switch Knight / Queen</div>
+                    <div><span>B:</span> Toggle Build Mode</div>
+                    <div><span>M:</span> Mine Mode</div>
+                    <div><span>Left Click / Tap:</span> Attack / Mine / Place</div>
+                    <div><span>Right Click:</span> Place / Bolt</div>
+                </div>
+                <button class="pixel-btn primary" id="btn-resume" style="font-size:11px; padding:12px 24px;">RESUME</button>
+            </div>
+        </div>
+    <script type="module">
+        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+        const SUPABASE_URL = "https://vbvfnvelibtcwubahfet.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_Lre5OkJdbYw8T3tY-DUceg_ZVG_K91W";
+        const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let onlineUsers = {};
+        let friendRequests = [];
+        let remotePlayers = {};
+        let currentRoom = '';
+        let roomPollTimer = null;
+        let mpSyncTimer = 0;
+
+        function safeId(str) {
+            return String(str || '').trim().replace(/[\/#?%]+/g, '_');
+        }
+
+        async function refreshDirectory() {
+            try {
+                const { data, error } = await sb.from('players').select('username, best, coins, friends');
+                if (error || !data) return;
+                onlineUsers = {};
+                data.forEach(p => { onlineUsers[p.username] = p; });
+                if (window.__renderOnlineLists) window.__renderOnlineLists();
+            } catch (e) {}
+        }
+
+        async function refreshRequests() {
+            try {
+                const { data, error } = await sb.from('friend_requests').select('*');
+                if (error || !data) return;
+                friendRequests = data.map(r => ({
+                    id: r.id,
+                    from: r.from_user,
+                    to: r.to_user,
+                    status: r.status
+                }));
+                if (window.__renderOnlineLists) window.__renderOnlineLists();
+            } catch (e) {}
+        }
+
+        async function initOnline() {
+            try {
+                window.__onlineReady = true;
+                await refreshDirectory();
+                await refreshRequests();
+                // Keep directory and friend requests fresh every 5 seconds
+                setInterval(() => {
+                    refreshDirectory();
+                    refreshRequests();
+                }, 5000);
+            } catch (e) {
+                console.warn('Supabase sync unavailable:', e);
+            }
+        }
+
+        window.__onlineAPI = {
+            getUsers: () => onlineUsers,
+            getRequests: () => friendRequests,
+            getRemotePlayers: () => remotePlayers,
+            getRoom: () => currentRoom,
+            registerAccount: async (username, password, best, coins) => {
+                const id = safeId(username);
+                if (!id) return { ok: false, error: 'Invalid username.' };
+                const { data: existing } = await sb.from('players').select('username').eq('username', id).maybeSingle();
+                if (existing) return { ok: false, error: 'Username already taken online!' };
+                const { error } = await sb.from('players').insert({
+                    username: id,
+                    password,
+                    best,
+                    coins,
+                    friends: [],
+                    updated_at: Date.now()
+                });
+                if (error) return { ok: false, error: error.message };
+                await refreshDirectory();
+                return { ok: true };
+            },
+            signInAccount: async (username, password) => {
+                const id = safeId(username);
+                if (!id) return { ok: false, error: 'Invalid username.' };
+                const { data, error } = await sb.from('players').select('*').eq('username', id).maybeSingle();
+                if (error) return { ok: false, error: error.message };
+                if (!data || data.password !== password) return { ok: false, error: 'Invalid username or password.' };
+                return { ok: true, data };
+            },
+            saveProgress: async (username, best, coins) => {
+                const id = safeId(username);
+                if (!id) return;
+                try {
+                    await sb.from('players').update({ best, coins, updated_at: Date.now() }).eq('username', id);
+                } catch (e) {}
+            },
+            sendInvite: async (fromUser, toUser) => {
+                const fromId = safeId(fromUser);
+                const toId = safeId(toUser);
+                if (!fromId || !toId) return { ok: false, error: 'Invalid username.' };
+                const id = `${fromId}__${toId}`;
+                const { error } = await sb.from('friend_requests').upsert({
+                    id,
+                    from_user: fromId,
+                    to_user: toId,
+                    status: 'pending',
+                    created_at: Date.now()
+                });
+                if (error) return { ok: false, error: error.message };
+                await refreshRequests();
+                return { ok: true };
+            },
+            acceptInvite: async (reqId, fromUser, toUser) => {
+                const fromId = safeId(fromUser);
+                const toId = safeId(toUser);
+                if (!fromId || !toId) return;
+                const { data: meData } = await sb.from('players').select('friends').eq('username', toId).maybeSingle();
+                const { data: frData } = await sb.from('players').select('friends').eq('username', fromId).maybeSingle();
+                const meFriends = new Set((meData && Array.isArray(meData.friends)) ? meData.friends : []);
+                const frFriends = new Set((frData && Array.isArray(frData.friends)) ? frData.friends : []);
+                meFriends.add(fromId);
+                frFriends.add(toId);
+                await sb.from('players').update({ friends: Array.from(meFriends) }).eq('username', toId);
+                await sb.from('players').update({ friends: Array.from(frFriends) }).eq('username', fromId);
+                await sb.from('friend_requests').delete().eq('id', safeId(reqId));
+                await refreshDirectory();
+                await refreshRequests();
+            },
+            declineInvite: async (reqId) => {
+                const id = safeId(reqId);
+                if (!id) return;
+                await sb.from('friend_requests').delete().eq('id', id);
+                await refreshRequests();
+            },
+            removeFriend: async (me, target) => {
+                const meId = safeId(me);
+                if (!meId) return;
+                const { data: meData } = await sb.from('players').select('friends').eq('username', meId).maybeSingle();
+                if (meData && Array.isArray(meData.friends)) {
+                    const next = meData.friends.filter(f => f !== target);
+                    await sb.from('players').update({ friends: next }).eq('username', meId);
+                    await refreshDirectory();
+                }
+            },
+            joinRoom: (roomCode, me) => {
+                if (!roomCode) return;
+                if (roomPollTimer) { clearInterval(roomPollTimer); roomPollTimer = null; }
+                currentRoom = safeId(roomCode).toUpperCase();
+                remotePlayers = {};
+                const fetchRoom = async () => {
+                    if (!currentRoom) return;
+                    try {
+                        const { data } = await sb.from('room_players').select('*').eq('room', currentRoom);
+                        const next = {};
+                        if (data) {
+                            const now = Date.now();
+                            data.forEach(p => {
+                                if (p.username !== me && (now - (p.updated_at || 0)) < 15000) {
+                                    next[p.username] = p;
+                                }
+                            });
+                        }
+                        remotePlayers = next;
+                    } catch (e) {}
+                };
+                fetchRoom();
+                roomPollTimer = setInterval(fetchRoom, 250);
+            },
+            leaveRoom: async (me) => {
+                if (roomPollTimer) { clearInterval(roomPollTimer); roomPollTimer = null; }
+                const meId = safeId(me);
+                if (currentRoom && meId) {
+                    try { await sb.from('room_players').delete().eq('room', currentRoom).eq('username', meId); } catch (e) {}
+                }
+                currentRoom = '';
+                remotePlayers = {};
+            },
+            syncPlayer: (me, payload) => {
+                if (!currentRoom || !me) return;
+                const meId = safeId(me);
+                if (!meId) return;
+                mpSyncTimer++;
+                if (mpSyncTimer % 10 !== 0) return;
+                sb.from('room_players').upsert({
+                    room: currentRoom,
+                    username: meId,
+                    x: payload.x,
+                    y: payload.y,
+                    facing: payload.facing,
+                    role: payload.role,
+                    hp: payload.hp,
+                    updated_at: Date.now()
+                }).then(() => {}).catch(() => {});
+            }
+        };
+
+        initOnline();
+    </script>
+
+    <script>
+        /* =========================================================
+           CHECKMATE REALMS - Responsive 2D Chess Sandbox Survival
+           Single-file HTML5 Canvas implementation (Mobile + Desktop)
+           ========================================================= */
+
+        const BEST_SCORE_KEY = 'checkmate_realms_best_v1';
+        const ACCOUNTS_KEY = 'checkmate_realms_accounts_v1';
+        const CURRENT_USER_KEY = 'checkmate_realms_user_v1';
+        let currentUser = null;
+
+        // --- Canvas & Viewport Setup ---
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        let viewW = window.innerWidth;
+        let viewH = window.innerHeight;
+        function resizeCanvas() {
+            viewW = window.innerWidth;
+            viewH = window.innerHeight;
+            canvas.width = viewW;
+            canvas.height = viewH;
+            ctx.imageSmoothingEnabled = false;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        // --- Web Audio API Sound Effects ---
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            toggleMute() {
+                this.muted = !this.muted;
+                return !this.muted;
+            }
+            tone(freq, dur, type = 'square', vol = 0.08, slide = 0) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq + slide), this.ctx.currentTime + dur);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + dur);
+                } catch (e) {}
+            }
+            jump() { this.tone(240, 0.14, 'square', 0.06, 200); }
+            swing() { this.tone(360, 0.09, 'sawtooth', 0.06, -200); }
+            hit() { this.tone(180, 0.08, 'square', 0.08, -90); }
+            kill() { this.tone(520, 0.18, 'square', 0.08, 300); }
+            hurt() { this.tone(140, 0.2, 'sawtooth', 0.1, -60); }
+            mine() { this.tone(220, 0.06, 'triangle', 0.07, -80); }
+            place() { this.tone(300, 0.07, 'triangle', 0.07, 90); }
+            bolt() { this.tone(620, 0.1, 'square', 0.05, -240); }
+            dash() { this.tone(420, 0.12, 'sawtooth', 0.05, -180); }
+            wave() { this.tone(392, 0.15, 'square', 0.07); setTimeout(() => this.tone(523, 0.22, 'square', 0.07), 120); }
+            powerup() { this.tone(440, 0.1, 'triangle', 0.08); setTimeout(() => this.tone(660, 0.16, 'triangle', 0.08), 80); }
+        }
+        const sfx = new SoundFX();
+
+        // --- World Constants & State ---
+        const TILE = 32;
+        const WORLD_W = 80;
+        const WORLD_H = 30;
+        const T_AIR = 0, T_LIGHT = 1, T_DARK = 2, T_MARBLE = 3, T_OBSIDIAN = 4;
+        let world = [];
+        let bgTiles = [];
+
+        const MINE_TIME = 48;
+        let pickaxeSpeed = 1.0;
+        let miningTarget = { tx: -1, ty: -1, progress: 0 };
+
+        let gameState = 'title';
+        let time = 0;
+        let score = 0;
+        let coins = 0;
+        let dmgBonus = 0;
+        let highScore = 0;
+        try { highScore = Number(localStorage.getItem(BEST_SCORE_KEY) || 0); } catch (e) {}
+        let wave = 1;
+        let waveEnemiesLeft = 0;
+        let spawnTimer = 0;
+        let kills = 0;
+        let comboCount = 0;
+        let comboTimer = 0;
+        let bannerTimer = 0;
+        let screenShake = 0;
+        let hitstop = 0;
+        let mineCooldown = 0;
+        let buildMode = false;
+        let mineMode = false;
+        let lastWeaponSlot = 0;
+        let shopAdvanceWave = false;
+        let tutorialActive = false;
+        let tutorialStep = 0;
+        let tutorialWaitShopClose = false;
+        let tutorialAdvancing = false;
+        let playerAttacker = null;
+        let playerAttackerTimer = 0;
+
+        let enemies = [];
+        let allies = [];
+        let projectiles = [];
+        let particles = [];
+        let floatingTexts = [];
+        let drops = [];
+        const MAX_FLOATING_TEXTS = 30;
+        const MAX_PARTICLES = 120;
+        const MAX_PROJECTILES = 80;
+        const MAX_DROPS = 40;
+        let lastProgressSave = 0;
+
+        const keys = {};
+        const mouse = { x: viewW / 2, y: viewH / 2, worldX: 0, worldY: 0, left: false, right: false };
+        const camera = { x: 0, y: 0 };
+
+        const player = {
+            x: WORLD_W * TILE / 2, y: 12 * TILE, w: 24, h: 32,
+            vx: 0, vy: 0, facing: 1, onGround: false,
+            hp: 100, maxHp: 100,
+            lightBlocks: 16, darkBlocks: 16, marbleBlocks: 0,
+            slot: 0, role: 'knight', invuln: 0,
+            attackCooldown: 0, boltCooldown: 0, placeCooldown: 0,
+            dashCooldown: 0, dashTimer: 0, dashDir: 1,
+            swingTimer: 0, swingDuration: 20, swingDir: 1, swingAngle: 0, swingAim: 0,
+            swingHitIds: new Set(), slashTrail: [], afterimages: [],
+            walkFrame: 0, superTimer: 0, speedTimer: 0, rapidTimer: 0
+        };
+
+        const queenPartner = {
+            x: player.x - 36, y: player.y - 18, w: 24, h: 32,
+            vx: 0, vy: 0, facing: 1, active: true, fireCooldown: 0
+        };
+
+        function getTile(tx, ty) {
+            if (tx < 0 || tx >= WORLD_W || ty < 0 || ty >= WORLD_H) return T_OBSIDIAN;
+            return world[ty][tx];
+        }
+        function setTile(tx, ty, t) {
+            if (tx < 0 || tx >= WORLD_W || ty < 0 || ty >= WORLD_H) return;
+            world[ty][tx] = t;
+        }
+        function isSolid(tx, ty) {
+            return getTile(tx, ty) !== T_AIR;
+        }
+        function spawnParticles(x, y, color, count = 6, speed = 2.5) {
+            for (let i = 0; i < count; i++) {
+                if (particles.length >= MAX_PARTICLES) particles.shift();
+                const ang = Math.random() * Math.PI * 2;
+                const spd = (0.4 + Math.random() * 0.8) * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 1,
+                    size: 3 + Math.random() * 3,
+                    color,
+                    life: 16 + Math.random() * 14
+                });
+            }
+        }
+        function spawnDrop(x, y, type) {
+            if (drops.length >= MAX_DROPS) drops.shift();
+            drops.push({ x, y, vx: (Math.random() - 0.5) * 3, vy: -4, type, life: 600 });
+        }
+        function spawnFloatingText(x, y, text, color = '#ffd166') {
+            if (floatingTexts.length >= MAX_FLOATING_TEXTS) floatingTexts.shift();
+            floatingTexts.push({ x, y, text, color, vy: -1.6, life: 55, maxLife: 55 });
+        }
+        function saveBestScore() {
+            if (score > highScore) {
+                highScore = score;
+                try { localStorage.setItem(BEST_SCORE_KEY, String(highScore)); } catch (e) {}
+            }
+            saveCurrentUserProgress();
+        }
+        function saveCurrentUserProgress(force = false) {
+            if (!currentUser) return;
+            const now = Date.now();
+            if (!force && now - lastProgressSave < 2500) return;
+            lastProgressSave = now;
+            const accs = loadAccounts();
+            if (accs[currentUser]) {
+                accs[currentUser].best = Math.max(accs[currentUser].best || 0, highScore);
+                accs[currentUser].coins = coins;
+                saveAccounts(accs);
+            }
+            if (window.__onlineAPI) window.__onlineAPI.saveProgress(currentUser, highScore, coins);
+        }
+        function generateWorld() {
+            world = [];
+            bgTiles = [];
+            for (let y = 0; y < WORLD_H; y++) {
+                world[y] = [];
+                bgTiles[y] = [];
+                for (let x = 0; x < WORLD_W; x++) {
+                    bgTiles[y][x] = false;
+                    if (y >= WORLD_H - 2) {
+                        world[y][x] = T_OBSIDIAN;
+                    } else if (y >= 16) {
+                        world[y][x] = (x + y) % 2 === 0 ? T_LIGHT : T_DARK;
+                    } else {
+                        world[y][x] = T_AIR;
+                    }
+                }
+            }
+            player.x = Math.floor(WORLD_W / 2) * TILE;
+            player.y = 14 * TILE;
+            player.vx = 0;
+            player.vy = 0;
+            player.hp = player.maxHp;
+            player.lightBlocks = 16;
+            player.darkBlocks = 16;
+            player.marbleBlocks = 0;
+            player.invuln = 0;
+            queenPartner.x = player.x - 36;
+            queenPartner.y = player.y - 18;
+        }
+        function saveAccounts(accs) {
+            try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (e) {}
+        }
+        function loadAccounts() {
+            try {
+                const raw = localStorage.getItem(ACCOUNTS_KEY);
+                if (raw) return JSON.parse(raw) || {};
+            } catch (e) {}
+            return {};
+        }
+        function syncAccountUI() {
+            const btn = document.getElementById('btn-account');
+            const titleBtn = document.getElementById('btn-title-account');
+            const formWrap = document.getElementById('account-form-wrap');
+            const signedWrap = document.getElementById('account-signedin-wrap');
+            const nameEl = document.getElementById('acc-current-name');
+            if (currentUser) {
+                if (btn) btn.textContent = currentUser.toUpperCase();
+                if (titleBtn) titleBtn.textContent = `ACCOUNT: ${currentUser.toUpperCase()}`;
+                if (formWrap) formWrap.classList.add('hidden');
+                if (signedWrap) signedWrap.classList.remove('hidden');
+                if (nameEl) nameEl.textContent = currentUser;
+                renderFriendsList();
+            } else {
+                if (btn) btn.textContent = 'SIGN IN';
+                if (titleBtn) titleBtn.textContent = 'SIGN IN / CREATE ACCOUNT';
+                if (formWrap) formWrap.classList.remove('hidden');
+                if (signedWrap) signedWrap.classList.add('hidden');
+            }
+        }
+        function renderFriendsList() {
+            const reqEl = document.getElementById('friend-requests-list');
+            const listEl = document.getElementById('friends-list');
+            const dirEl = document.getElementById('directory-list');
+            if (!listEl || !currentUser) return;
+            const api = window.__onlineAPI;
+            const onlineUsers = api ? api.getUsers() : {};
+            const meOnline = onlineUsers[currentUser];
+            const accs = loadAccounts();
+            const meLocal = accs[currentUser];
+            const friends = Array.from(new Set([
+                ...((meOnline && Array.isArray(meOnline.friends)) ? meOnline.friends : []),
+                ...((meLocal && Array.isArray(meLocal.friends)) ? meLocal.friends : [])
+            ]));
+
+            // Incoming Friend Requests
+            if (reqEl) {
+                const incoming = (api ? api.getRequests() : []).filter(r => r.to === currentUser && r.status === 'pending');
+                reqEl.innerHTML = '';
+                if (incoming.length === 0) {
+                    reqEl.innerHTML = '<div style="font-size:6px; color:#64748b;">No pending invites.</div>';
+                } else {
+                    incoming.forEach(req => {
+                        const row = document.createElement('div');
+                        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:4px; background:#1e293b; border:1px solid #ffd166; border-radius:4px; padding:5px 6px;';
+                        row.innerHTML = `<span style="font-size:7px; color:#ffd166;">${req.from}</span>
+                            <div style="display:flex; gap:4px;">
+                                <button class="pixel-btn" data-acc style="font-size:6px; padding:3px 5px; background:#16a34a;">YES</button>
+                                <button class="pixel-btn" data-dec style="font-size:6px; padding:3px 5px; background:#7f1d1d;">NO</button>
+                            </div>`;
+                        row.querySelector('[data-acc]').addEventListener('click', () => { if (api) api.acceptInvite(req.id, req.from, currentUser); });
+                        row.querySelector('[data-dec]').addEventListener('click', () => { if (api) api.declineInvite(req.id); });
+                        reqEl.appendChild(row);
+                    });
+                }
+            }
+
+            // Accepted Friends
+            listEl.innerHTML = '';
+            if (friends.length === 0) {
+                listEl.innerHTML = '<div style="font-size:6px; color:#64748b;">No friends yet. Invite someone below!</div>';
+            } else {
+                friends.forEach(fname => {
+                    const fAcc = onlineUsers[fname] || accs[fname];
+                    const stats = fAcc ? `BEST ${fAcc.best || 0} | COINS ${fAcc.coins || 0}` : 'Online';
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:6px; background:#1e293b; border:1px solid #334155; border-radius:4px; padding:5px 6px;';
+                    row.innerHTML = `
+                        <div style="min-width:0; overflow:hidden;">
+                            <div style="font-size:7px; color:#86efac; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${fname}</div>
+                            <div style="font-size:6px; color:#94a3b8; margin-top:2px;">${stats}</div>
+                        </div>
+                        <button class="pixel-btn" style="font-size:6px; padding:3px 5px; background:#7f1d1d; border-color:#fca5a5;">X</button>
+                    `;
+                    row.querySelector('button').addEventListener('click', () => {
+                        if (api) api.removeFriend(currentUser, fname);
+                        const updated = loadAccounts();
+                        if (updated[currentUser] && Array.isArray(updated[currentUser].friends)) {
+                            updated[currentUser].friends = updated[currentUser].friends.filter(f => f !== fname);
+                            saveAccounts(updated);
+                        }
+                        renderFriendsList();
+                    });
+                    listEl.appendChild(row);
+                });
+            }
+
+            // Online Player Directory
+            if (dirEl) {
+                const allNames = Object.keys(onlineUsers).filter(n => n !== currentUser && !friends.includes(n));
+                dirEl.innerHTML = '';
+                if (allNames.length === 0) {
+                    dirEl.innerHTML = '<div style="font-size:6px; color:#64748b;">No other players in directory yet.</div>';
+                } else {
+                    allNames.forEach(uname => {
+                        const u = onlineUsers[uname];
+                        const row = document.createElement('div');
+                        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:6px; background:#1e293b; border:1px solid #475569; border-radius:4px; padding:5px 6px;';
+                        row.innerHTML = `<div><div style="font-size:7px; color:#c084fc;">${uname}</div><div style="font-size:6px; color:#94a3b8;">BEST ${u.best || 0}</div></div>
+                            <button class="pixel-btn" style="font-size:6px; padding:3px 6px; background:#0284c7;">INVITE</button>`;
+                        row.querySelector('button').addEventListener('click', () => {
+                            if (api) api.sendInvite(currentUser, uname);
+                            const msg = document.getElementById('friend-msg');
+                            if (msg) { msg.style.color = '#86efac'; msg.textContent = `Invite sent to ${uname}!`; }
+                        });
+                        dirEl.appendChild(row);
+                    });
+                }
+            }
+        }
+        window.__renderOnlineLists = renderFriendsList;
+        function spawnFinalBoss() {
+            const side = Math.random() < 0.5 ? -1 : 1;
+            const ex = Math.max(TILE * 6, Math.min((WORLD_W - 6) * TILE, player.x + side * 340));
+            const tx = Math.floor(ex / TILE);
+            let ty = 4;
+            while (ty < WORLD_H - 2 && !isSolid(tx, ty)) ty++;
+            const ey = (ty - 6) * TILE;
+
+            const maxHp = 12000;
+            enemies.push({
+                type: 'titan',
+                isBoss: true,
+                isFinalBoss: true,
+                bossTier: 10,
+                bossName: 'GRANDMASTER TITAN',
+                x: ex, y: ey, w: 92, h: 120,
+                vx: 0, vy: 0, hp: maxHp, maxHp,
+                dmg: 45,
+                score: 50000,
+                color: '#1e1b4b',
+                facing: -side, onGround: false, aiTimer: 55, flash: 0
+            });
+            screenShake = 16;
+            spawnParticles(ex + 46, ey + 60, '#fde047', 24, 6);
+            spawnFloatingText(ex + 46, ey - 24, 'GRANDMASTER TITAN!', '#fde047');
+        }
+
+        function spawnBoss(w) {
+            const tier = Math.max(1, Math.floor(w / 10));
+            const side = Math.random() < 0.5 ? -1 : 1;
+            const ex = Math.max(TILE * 4, Math.min((WORLD_W - 4) * TILE, player.x + side * 320));
+            const tx = Math.floor(ex / TILE);
+            let ty = 4;
+            while (ty < WORLD_H - 2 && !isSolid(tx, ty)) ty++;
+            const ey = (ty - 4) * TILE;
+
+            const maxHp = 600 + (tier - 1) * 450;
+            enemies.push({
+                type: 'boss', isBoss: true, bossTier: tier,
+                bossName: `GRANDMASTER KING LV.${tier}`,
+                x: ex, y: ey, w: 44, h: 58,
+                vx: 0, vy: 0, hp: maxHp, maxHp,
+                dmg: 22 + (tier - 1) * 8,
+                score: 1500 * tier, color: '#7a1c33',
+                facing: -side, onGround: false, aiTimer: 50, flash: 0
+            });
+            screenShake = 10;
+            spawnParticles(ex + 22, ey + 29, '#ffd166', 24, 5);
+            spawnFloatingText(ex + 22, ey - 16, `BOSS LV.${tier}!`, '#ff4d6d');
+        }
+
+        function showBanner(text) {
+            const el = document.getElementById('wave-banner');
+            el.textContent = text;
+            el.classList.add('show');
+            bannerTimer = 110;
+        }
+
+        function startWave(w) {
+            wave = w;
+            waveEnemiesLeft = 4 + wave * 2;
+            spawnTimer = 30;
+            if (wave === 100) {
+                showBanner('FINAL BOSS: GRANDMASTER TITAN!');
+                spawnFinalBoss();
+                waveEnemiesLeft = 0;
+            } else if (wave % 10 === 0) {
+                showBanner(`WAVE ${wave} — BOSS!`);
+                spawnBoss(wave);
+            } else {
+                showBanner(`WAVE ${wave}`);
+            }
+            sfx.wave();
+            updateHUD();
+        }
+
+        function spawnEnemy() {
+            const types = ['pawn', 'rook', 'knight'];
+            if (wave >= 2) types.push('bishop');
+            if (wave >= 3 && Math.random() < 0.2) types.push('queen');
+
+            const type = types[Math.floor(Math.random() * types.length)];
+            const side = Math.random() < 0.5 ? -1 : 1;
+            const spawnDist = 260 + Math.random() * 140;
+            let ex = Math.max(TILE * 2, Math.min((WORLD_W - 2) * TILE, player.x + side * spawnDist));
+            let tx = Math.floor(ex / TILE);
+
+            let ty = 4;
+            while (ty < WORLD_H - 2 && !isSolid(tx, ty)) ty++;
+            let ey = (ty - 2) * TILE;
+
+            const stats = {
+                pawn:   { hp: 32 + wave * 5,  dmg: 11, w: 22, h: 28, score: 60,  color: '#c83e4d' },
+                rook:   { hp: 60 + wave * 9,  dmg: 16, w: 26, h: 32, score: 120, color: '#a82c3a' },
+                knight: { hp: 50 + wave * 8,  dmg: 14, w: 26, h: 32, score: 130, color: '#d45d3f' },
+                bishop: { hp: 42 + wave * 7,  dmg: 13, w: 24, h: 34, score: 140, color: '#8f44a8' },
+                queen:  { hp: 140 + wave * 20, dmg: 18, w: 30, h: 42, score: 650, color: '#e63946' }
+            }[type];
+
+            enemies.push({
+                type, x: ex, y: ey, w: stats.w, h: stats.h,
+                vx: 0, vy: 0, hp: stats.hp, maxHp: stats.hp,
+                dmg: stats.dmg, score: stats.score, color: stats.color,
+                facing: -side, onGround: false, aiTimer: 25 + Math.random() * 25, flash: 0
+            });
+            spawnParticles(ex + stats.w / 2, ey + stats.h / 2, stats.color, 10, 3);
+        }
+
+        function resolveEntityPhysics(ent, gravity = 0.48) {
+            ent.vy = Math.min(12, ent.vy + gravity);
+
+            ent.x += ent.vx;
+            let left = Math.floor(ent.x / TILE);
+            let right = Math.floor((ent.x + ent.w - 0.01) / TILE);
+            let top = Math.floor((ent.y + 2) / TILE);
+            let bottom = Math.floor((ent.y + ent.h - 3) / TILE);
+
+            if (ent.vx > 0) {
+                for (let ty = top; ty <= bottom; ty++) {
+                    if (isSolid(right, ty)) {
+                        ent.x = right * TILE - ent.w;
+                        ent.vx = 0;
+                        break;
+                    }
+                }
+            } else if (ent.vx < 0) {
+                for (let ty = top; ty <= bottom; ty++) {
+                    if (isSolid(left, ty)) {
+                        ent.x = (left + 1) * TILE;
+                        ent.vx = 0;
+                        break;
+                    }
+                }
+            }
+
+            ent.x = Math.max(TILE, Math.min((WORLD_W - 1) * TILE - ent.w, ent.x));
+            ent.y = Math.max(TILE, Math.min((WORLD_H - 1) * TILE - ent.h, ent.y));
+
+            ent.onGround = false;
+            ent.y += ent.vy;
+            left = Math.floor((ent.x + 2) / TILE);
+            right = Math.floor((ent.x + ent.w - 2) / TILE);
+            top = Math.floor(ent.y / TILE);
+            bottom = Math.floor((ent.y + ent.h - 0.01) / TILE);
+
+            if (ent.vy > 0) {
+                for (let tx = left; tx <= right; tx++) {
+                    if (isSolid(tx, bottom)) {
+                        ent.y = bottom * TILE - ent.h;
+                        ent.vy = 0;
+                        ent.onGround = true;
+                        break;
+                    }
+                }
+            } else if (ent.vy < 0) {
+                for (let tx = left; tx <= right; tx++) {
+                    if (isSolid(tx, top)) {
+                        ent.y = (top + 1) * TILE;
+                        ent.vy = 0;
+                        break;
+                    }
+                }
+            }
+        }
+
+        function aabbOverlap(a, b) {
+            return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        }
+
+        function prepareNewGame() {
+            sfx.init();
+            document.getElementById('title-screen').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('shop-screen').classList.add('hidden');
+            document.getElementById('pause-screen').classList.add('hidden');
+            document.getElementById('tutorial-banner').classList.add('hidden');
+            score = 0;
+            coins = 0;
+            dmgBonus = 0;
+            kills = 0;
+            comboCount = 0;
+            comboTimer = 0;
+            enemies = [];
+            allies = [];
+            projectiles = [];
+            particles = [];
+            floatingTexts = [];
+            drops = [];
+            playerAttacker = null;
+            playerAttackerTimer = 0;
+            player.maxHp = 100;
+            player.superTimer = 0;
+            player.speedTimer = 0;
+            player.rapidTimer = 0;
+            mineMode = false;
+            pickaxeSpeed = 1.0;
+            miningTarget = { tx: -1, ty: -1, progress: 0 };
+            generateWorld();
+            camera.x = Math.max(0, Math.min(WORLD_W * TILE - viewW, player.x + player.w / 2 - viewW / 2));
+            camera.y = Math.max(0, Math.min(WORLD_H * TILE - viewH, player.y + player.h / 2 - viewH / 2 - 40));
+            const pauseBtn = document.getElementById('btn-pause');
+            if (pauseBtn) pauseBtn.textContent = 'PAUSE';
+            updateHUD();
+        }
+
+        function promptTutorial() {
+            prepareNewGame();
+            gameState = 'prompt';
+            document.getElementById('tutorial-prompt-screen').classList.remove('hidden');
+        }
+
+        function startGame(withTutorial = false) {
+            prepareNewGame();
+            document.getElementById('tutorial-prompt-screen').classList.add('hidden');
+            gameState = 'playing';
+            if (withTutorial) {
+                startTutorial();
+            } else {
+                startWave(1);
+            }
+            updateHUD();
+        }
+
+        function toggleMineMode() {
+            mineMode = !mineMode;
+            if (mineMode) {
+                buildMode = false;
+                if (player.slot >= 2) lastWeaponSlot = 0;
+                player.slot = 1; // Switch to Pickaxe slot
+                if (tutorialActive && tutorialStep === 4) completeTutorialStep();
+            } else if (player.slot === 1) {
+                player.slot = lastWeaponSlot === 1 ? 0 : lastWeaponSlot;
+            }
+            updateHUD();
+        }
+
+        function fireQueenArrow(fromX, fromY, targetX, targetY, isSpread = false) {
+            const baseAng = Math.atan2(targetY - fromY, targetX - fromX);
+            const superMult = player.superTimer > 0 ? 2 : 1;
+            const angles = isSpread ? [baseAng - 0.12, baseAng + 0.12] : [baseAng];
+            angles.forEach(ang => {
+                projectiles.push({
+                    fromPlayer: true, isArrow: true, angle: ang,
+                    x: fromX - 5, y: fromY - 5, w: 11, h: 11,
+                    vx: Math.cos(ang) * 12.5, vy: Math.sin(ang) * 12.5,
+                    dmg: (40 + dmgBonus) * superMult, life: 95, color: '#c77dff'
+                });
+            });
+            sfx.bolt();
+        }
+
+        function performLeftAction() {
+            if (tutorialActive && tutorialStep === 2) completeTutorialStep();
+            if (mineMode) {
+                mineTileAtMouse();
+                return;
+            }
+
+            if (buildMode || player.slot === 2 || player.slot === 3 || player.slot === 4) {
+                const placeType = player.slot === 4 ? T_MARBLE : (player.slot === 3 ? T_DARK : T_LIGHT);
+                placeTileAtMouse(placeType);
+                return;
+            }
+
+            if (player.role === 'queen') {
+                if (player.attackCooldown <= 0) {
+                    player.attackCooldown = player.rapidTimer > 0 ? 6 : 11;
+                    const cx = player.x + player.w / 2;
+                    const cy = player.y + player.h / 2;
+                    player.facing = mouse.worldX >= cx ? 1 : -1;
+                    fireQueenArrow(cx, cy - 2, mouse.worldX, mouse.worldY, true);
+                }
+                return;
+            }
+
+            // Sword attack directed toward wherever the player clicked/tapped
+            if (player.attackCooldown <= 0) {
+                const cx = player.x + player.w / 2;
+                const cy = player.y + player.h / 2;
+                const dx = mouse.worldX - cx;
+                const dy = mouse.worldY - cy;
+                player.facing = dx >= 0 ? 1 : -1;
+                player.attackCooldown = player.rapidTimer > 0 ? 12 : 22;
+                player.swingDuration = 20;
+                player.swingTimer = player.swingDuration;
+                player.swingDir *= -1;
+                player.swingHitIds = new Set();
+                player.slashTrail = [];
+                player.swingAim = Math.max(-1.1, Math.min(1.1, Math.atan2(dy, Math.abs(dx) || 1)));
+                sfx.swing();
+            }
+        }
+
+        // --- Interactive Tutorial System ---
+        const TUTORIAL_STEPS = [
+            { title: 'MOVE',   msg: 'Move left or right using the D-pad or A/D / Arrow keys.' },
+            { title: 'JUMP',   msg: 'Jump using the Jump button or W / Up / Space.' },
+            { title: 'ATTACK', msg: 'Tap/click anywhere on the screen (or press ATK) to attack!' },
+            { title: 'HERO',   msg: 'Tap HERO (or press Q / E) to switch between Knight and Queen.' },
+            { title: 'MINE',   msg: 'Tap MINE (or press M) to toggle Mine Mode on.' },
+            { title: 'SHOP',   msg: 'Tap SHOP in the top bar to view upgrades, then close it.' }
+        ];
+
+        function startTutorial() {
+            tutorialActive = true;
+            tutorialStep = 0;
+            tutorialWaitShopClose = false;
+            tutorialAdvancing = false;
+            // Clear enemies while learning so the player can practice safely
+            enemies = [];
+            waveEnemiesLeft = 0;
+            document.getElementById('tutorial-banner').classList.remove('hidden', 'step-done');
+            updateTutorialUI();
+        }
+
+        function stopTutorial(startFirstWave = true) {
+            tutorialActive = false;
+            tutorialWaitShopClose = false;
+            tutorialAdvancing = false;
+            document.getElementById('tutorial-banner').classList.add('hidden');
+            document.getElementById('tutorial-banner').classList.remove('step-done');
+            if (startFirstWave && gameState === 'playing') {
+                startWave(1);
+            }
+        }
+
+        function updateTutorialUI() {
+            const step = TUTORIAL_STEPS[tutorialStep];
+            if (!step) return;
+            document.getElementById('tutorial-step-badge').textContent = `STEP ${tutorialStep + 1} / ${TUTORIAL_STEPS.length} — ${step.title}`;
+            document.getElementById('tutorial-msg').textContent = step.msg;
+            document.getElementById('tutorial-banner').classList.remove('step-done');
+        }
+
+        function completeTutorialStep() {
+            if (!tutorialActive || tutorialAdvancing) return;
+            tutorialAdvancing = true;
+            sfx.powerup();
+            const banner = document.getElementById('tutorial-banner');
+            banner.classList.add('step-done');
+            document.getElementById('tutorial-step-badge').textContent = `STEP ${tutorialStep + 1} COMPLETE ✓`;
+            document.getElementById('tutorial-msg').textContent = 'Great job!';
+
+            setTimeout(() => {
+                if (!tutorialActive) return;
+                tutorialAdvancing = false;
+                tutorialStep++;
+                if (tutorialStep >= TUTORIAL_STEPS.length) {
+                    banner.classList.add('hidden');
+                    banner.classList.remove('step-done');
+                    tutorialActive = false;
+                    showBanner('Tutorial Complete! Good luck, Champion!');
+                    startWave(1);
+                } else {
+                    updateTutorialUI();
+                }
+            }, 650);
+        }
+
+        function performRightAction() {
+            if (buildMode || player.slot === 2 || player.slot === 3 || player.slot === 4) {
+                const placeType = player.slot === 4 ? T_MARBLE : (player.slot === 3 ? T_DARK : T_LIGHT);
+                placeTileAtMouse(placeType);
+            } else if (player.boltCooldown <= 0) {
+                player.boltCooldown = player.rapidTimer > 0 ? 14 : 26;
+                const cx = player.x + player.w / 2;
+                const cy = player.y + player.h / 2;
+                const angle = Math.atan2(mouse.worldY - cy, mouse.worldX - cx);
+                projectiles.push({
+                    fromPlayer: true,
+                    x: cx - 5, y: cy - 5, w: 10, h: 10,
+                    vx: Math.cos(angle) * 8.5, vy: Math.sin(angle) * 8.5,
+                    dmg: 18, life: 75, color: '#ffd166'
+                });
+                sfx.bolt();
+            }
+        }
+
+        function mineTileAtMouse() {
+            const tx = Math.floor(mouse.worldX / TILE);
+            const ty = Math.floor(mouse.worldY / TILE);
+            const dist = Math.hypot((tx + 0.5) * TILE - (player.x + player.w / 2), (ty + 0.5) * TILE - (player.y + player.h / 2));
+            if (dist > TILE * 5.2) {
+                miningTarget.progress = 0;
+                return false;
+            }
+
+            const t = getTile(tx, ty);
+            if (t !== T_AIR && t !== T_OBSIDIAN) {
+                if (miningTarget.tx !== tx || miningTarget.ty !== ty) {
+                    miningTarget.tx = tx;
+                    miningTarget.ty = ty;
+                    miningTarget.progress = 0;
+                }
+                miningTarget.progress += pickaxeSpeed;
+                if (Math.floor(miningTarget.progress) % 10 === 0 && miningTarget.progress > 0) {
+                    const col = t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863';
+                    spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 3, 1.8);
+                    sfx.mine();
+                }
+                if (miningTarget.progress >= MINE_TIME) {
+                    setTile(tx, ty, T_AIR);
+                    sfx.mine();
+                    const col = t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863';
+                    spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 10, 2.8);
+                    if (t === T_MARBLE) player.marbleBlocks++;
+                    else if (t === T_LIGHT) player.lightBlocks++;
+                    else player.darkBlocks++;
+                    miningTarget.tx = -1;
+                    miningTarget.ty = -1;
+                    miningTarget.progress = 0;
+                    updateHUD();
+                    return true;
+                }
+                return false;
+            }
+            miningTarget.progress = 0;
+            return false;
+        }
+
+        // Mine the nearest removable block in front of / around the player (used by MINE button & M key)
+        function mineNearestBlock() {
+            if (gameState !== 'playing' || mineCooldown > 0) return;
+            const cx = player.x + player.w / 2;
+            const cy = player.y + player.h / 2;
+            const ptx = Math.floor(cx / TILE);
+            const pty = Math.floor(cy / TILE);
+
+            let best = null;
+            let bestScore = Infinity;
+
+            for (let dy = -3; dy <= 3; dy++) {
+                for (let dx = -4; dx <= 4; dx++) {
+                    const tx = ptx + dx;
+                    const ty = pty + dy;
+                    if (tx < 0 || tx >= WORLD_W || ty < 0 || ty >= WORLD_H) continue;
+                    const t = getTile(tx, ty);
+                    if (t === T_AIR || t === T_OBSIDIAN) continue;
+
+                    const bx = (tx + 0.5) * TILE;
+                    const by = (ty + 0.5) * TILE;
+                    const dist = Math.hypot(bx - cx, by - cy);
+                    if (dist > TILE * 4.2) continue;
+
+                    // Prefer blocks in front of the player
+                    const inFront = (bx - cx) * player.facing >= -8 ? 0 : TILE * 2.2;
+                    const scoreVal = dist + inFront;
+                    if (scoreVal < bestScore) {
+                        bestScore = scoreVal;
+                        best = { tx, ty, t, bx, by };
+                    }
+                }
+            }
+
+            if (best) {
+                setTile(best.tx, best.ty, T_AIR);
+                sfx.mine();
+                const col = best.t === T_LIGHT || best.t === T_MARBLE ? '#f0e6d2' : '#4f4863';
+                spawnParticles(best.bx, best.by, col, 10, 2.8);
+                if (best.t === T_MARBLE) player.marbleBlocks++;
+                else if (best.t === T_LIGHT) player.lightBlocks++;
+                else player.darkBlocks++;
+                score += 5;
+                saveBestScore();
+                mineCooldown = 14;
+                updateHUD();
+            }
+        }
+
+        function placeTileAtMouse(tileType) {
+            if (player.placeCooldown > 0) return;
+            const count = tileType === T_MARBLE ? player.marbleBlocks : (tileType === T_LIGHT ? player.lightBlocks : player.darkBlocks);
+            if (count <= 0) return;
+
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+            const tx = Math.floor(mouse.worldX / TILE);
+            const ty = Math.floor(mouse.worldY / TILE);
+            if (tx < 0 || tx >= WORLD_W || ty < 0 || ty >= WORLD_H) return;
+
+            const dist = Math.hypot((tx + 0.5) * TILE - (player.x + player.w / 2), (ty + 0.5) * TILE - (player.y + player.h / 2));
+            if (dist > TILE * 5.5) return;
+
+            if (getTile(tx, ty) === T_AIR) {
+                const tileBox = { x: tx * TILE, y: ty * TILE, w: TILE, h: TILE };
+                const hitsPlayer = aabbOverlap(player, tileBox);
+                const hitsEnemy = enemies.some(en => aabbOverlap(en, tileBox));
+                if (!hitsPlayer && !hitsEnemy) {
+                    setTile(tx, ty, tileType);
+                    if (tileType === T_MARBLE) player.marbleBlocks--;
+                    else if (tileType === T_LIGHT) player.lightBlocks--;
+                    else player.darkBlocks--;
+                    player.placeCooldown = 8;
+                    sfx.place();
+                    const col = tileType === T_MARBLE ? '#38bdf8' : (tileType === T_LIGHT ? '#f0e6d2' : '#4f4863');
+                    spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 6, 2);
+                    updateHUD();
+                }
+            }
+        }
+
+        function damageEnemy(en, dmg, kx, ky, hitX, hitY, isCrit = false) {
+            en.hp -= dmg;
+            en.vx = kx;
+            en.vy = ky;
+            en.flash = isCrit ? 12 : 9;
+            screenShake = Math.max(screenShake, isCrit ? 8.5 : 5.5);
+            hitstop = Math.max(hitstop, isCrit ? 5 : 3);
+            sfx.hit();
+
+            const sx = hitX !== undefined ? hitX : en.x + en.w / 2;
+            const sy = hitY !== undefined ? hitY : en.y + en.h / 2;
+            spawnParticles(sx, sy, isCrit ? '#ffd166' : en.color, isCrit ? 6 : 4, 3.2);
+            if (isCrit) {
+                spawnFloatingText(en.x + en.w / 2, en.y - 10, `CRIT! ${dmg}`, '#ffd166');
+            }
+
+            if (en.hp <= 0) {
+                comboCount++;
+                comboTimer = 210;
+                const mult = Math.min(4, 1 + Math.floor(comboCount / 3));
+                const gained = en.score * mult;
+                score += gained;
+                saveBestScore();
+                kills++;
+
+                // Award classic chess currency coins per capture
+                const coinRewards = {
+                    pawn: 1,
+                    knight: 3,
+                    bishop: 3,
+                    rook: 5,
+                    queen: 9,
+                    boss: 100,
+                    titan: 1000
+                };
+                const coinGain = coinRewards[en.type] || 1;
+                coins += coinGain;
+                saveCurrentUserProgress();
+                spawnFloatingText(en.x + en.w / 2, en.y - 10, `+${coinGain} COIN${coinGain === 1 ? '' : 'S'}`, '#fde047');
+
+                sfx.kill();
+                if (en.isFinalBoss) {
+                    gameState = 'victory';
+                    saveBestScore();
+                    document.getElementById('vic-wave').textContent = wave;
+                    document.getElementById('vic-score').textContent = score;
+                    document.getElementById('vic-best').textContent = highScore;
+                    document.getElementById('vic-coins').textContent = coins;
+                    document.getElementById('victory-screen').classList.remove('hidden');
+                    updateHUD();
+                    return;
+                }
+                if (mult > 1) {
+                    spawnFloatingText(en.x + en.w / 2, en.y - 24, `+${gained} (${mult}x!)`, '#89d2dc');
+                }
+                spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#ffd166', 14, 4);
+                recruitAlly(en.type, en.x, en.y);
+                const r = Math.random();
+                if (r < 0.12) spawnDrop(en.x + en.w / 2, en.y, 'crown');
+                else if (r < 0.22) spawnDrop(en.x + en.w / 2, en.y, 'speed');
+                else if (r < 0.32) spawnDrop(en.x + en.w / 2, en.y, 'rapid');
+                else if (r < 0.48) spawnDrop(en.x + en.w / 2, en.y, 'heart');
+                else if (r < 0.78) spawnDrop(en.x + en.w / 2, en.y, Math.random() < 0.5 ? 'light' : 'dark');
+                updateHUD();
+            }
+        }
+
+        function hurtPlayer(dmg, knockX, attacker = null) {
+            if (player.invuln > 0) return;
+            player.hp = Math.max(0, player.hp - dmg);
+            player.invuln = 48;
+            player.vx = knockX;
+            player.vy = -5;
+            if (attacker) {
+                playerAttacker = attacker;
+                playerAttackerTimer = 360;
+            }
+            screenShake = 8;
+            sfx.hurt();
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#c83e4d', 12, 3.5);
+            updateHUD();
+
+            if (player.hp <= 0) {
+                gameState = 'gameover';
+                saveBestScore();
+                document.getElementById('go-wave').textContent = wave;
+                document.getElementById('go-score').textContent = score;
+                document.getElementById('go-best').textContent = highScore;
+                document.getElementById('go-kills').textContent = kills;
+                document.getElementById('gameover-screen').classList.remove('hidden');
+            }
+        }
+
+        function update() {
+            time++;
+            if (bannerTimer > 0) {
+                bannerTimer--;
+                if (bannerTimer === 0) document.getElementById('wave-banner').classList.remove('show');
+            }
+            if (gameState !== 'playing') return;
+
+            if (hitstop > 0) {
+                hitstop--;
+                return;
+            }
+
+            if (screenShake > 0) screenShake *= 0.82;
+            if (player.invuln > 0) player.invuln--;
+            if (player.attackCooldown > 0) player.attackCooldown--;
+            if (player.boltCooldown > 0) player.boltCooldown--;
+            if (player.placeCooldown > 0) player.placeCooldown--;
+            if (mineCooldown > 0) mineCooldown--;
+            if (player.dashCooldown > 0) player.dashCooldown--;
+            if (player.superTimer > 0) player.superTimer--;
+            if (player.speedTimer > 0) player.speedTimer--;
+            if (player.rapidTimer > 0) player.rapidTimer--;
+            if (comboTimer > 0) {
+                comboTimer--;
+                if (comboTimer === 0) {
+                    comboCount = 0;
+                    updateHUD();
+                }
+            }
+            if (playerAttackerTimer > 0) {
+                playerAttackerTimer--;
+                if (playerAttackerTimer === 0) playerAttacker = null;
+            }
+            if (playerAttacker && playerAttacker.hp <= 0) {
+                playerAttacker = null;
+                playerAttackerTimer = 0;
+            }
+
+            // Sword swing animation & hitbox
+            if (player.swingTimer > 0) {
+                player.swingTimer--;
+                const t = 1 - player.swingTimer / player.swingDuration;
+                const dir = player.swingDir;
+                let arcNorm = 0;
+                if (t < 0.2) {
+                    arcNorm = -1.0 - 0.28 * Math.sin((t / 0.2) * Math.PI * 0.5);
+                } else if (t < 0.62) {
+                    const p = (t - 0.2) / 0.42;
+                    arcNorm = -1.28 + (1 - Math.pow(1 - p, 3)) * 2.58;
+                } else {
+                    const p = (t - 0.62) / 0.38;
+                    arcNorm = 1.30 - (1 - Math.pow(1 - p, 2)) * 0.18;
+                }
+                player.swingAngle = player.swingAim + arcNorm * 1.15 * dir;
+
+                const pivotX = player.x + player.w / 2 + player.facing * 5;
+                const pivotY = player.y + 14;
+                if (t >= 0.18 && t <= 0.72) {
+                    const worldAng = player.facing > 0 ? player.swingAngle : Math.PI - player.swingAngle;
+                    if (player.slashTrail.length > 6) player.slashTrail.shift();
+                    player.slashTrail.push({
+                        x: pivotX + Math.cos(worldAng) * 34,
+                        y: pivotY + Math.sin(worldAng) * 34,
+                        ang: worldAng, life: 7, maxLife: 7
+                    });
+
+                    const bladeReach = 38;
+                    const tipX = pivotX + Math.cos(worldAng) * bladeReach;
+                    const tipY = pivotY + Math.sin(worldAng) * bladeReach;
+                    const midX = pivotX + Math.cos(worldAng) * (bladeReach * 0.58);
+                    const midY = pivotY + Math.sin(worldAng) * (bladeReach * 0.58);
+                    const hitBox = {
+                        x: Math.min(pivotX, tipX, midX) - 10,
+                        y: Math.min(pivotY, tipY, midY) - 10,
+                        w: Math.max(24, Math.abs(tipX - pivotX) + 20),
+                        h: Math.max(24, Math.abs(tipY - pivotY) + 20)
+                    };
+
+                    enemies.forEach(en => {
+                        if (!player.swingHitIds.has(en) && aabbOverlap(hitBox, en)) {
+                            player.swingHitIds.add(en);
+                            const isCrit = !player.onGround;
+                            const superMult = player.superTimer > 0 ? 2 : 1;
+                            damageEnemy(
+                                en,
+                                ((isCrit ? 46 : 26) + dmgBonus) * superMult,
+                                player.facing * (isCrit ? 7.8 : 6.2),
+                                isCrit ? -5.6 : -4.2,
+                                (tipX + en.x + en.w / 2) / 2,
+                                (tipY + en.y + en.h / 2) / 2,
+                                isCrit
+                            );
+                        }
+                    });
+                }
+            }
+
+            for (let i = player.slashTrail.length - 1; i >= 0; i--) {
+                player.slashTrail[i].life--;
+                if (player.slashTrail[i].life <= 0) player.slashTrail.splice(i, 1);
+            }
+            for (let i = player.afterimages.length - 1; i >= 0; i--) {
+                player.afterimages[i].life--;
+                if (player.afterimages[i].life <= 0) player.afterimages.splice(i, 1);
+            }
+
+            let moveX = 0;
+            if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+            if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+            if (tutorialActive && tutorialStep === 0 && moveX !== 0) completeTutorialStep();
+            if ((keys['ShiftLeft'] || keys['ShiftRight']) && player.dashCooldown <= 0 && player.dashTimer <= 0) {
+                player.dashDir = moveX !== 0 ? moveX : player.facing;
+                player.facing = player.dashDir;
+                player.dashTimer = 11;
+                player.dashCooldown = 48;
+                player.invuln = Math.max(player.invuln, 14);
+                sfx.dash();
+                spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#89d2dc', 8, 2.5);
+            }
+
+            if (player.dashTimer > 0) {
+                player.dashTimer--;
+                player.vx = player.dashDir * 10.5;
+                player.vy = 0;
+                player.afterimages.push({ x: player.x, y: player.y, facing: player.facing, life: 10 });
+            } else if (moveX !== 0) {
+                const maxSpeed = player.speedTimer > 0 ? 6.2 : 4.4;
+                player.vx += (moveX * maxSpeed - player.vx) * 0.25;
+                if (player.swingTimer <= 0) player.facing = moveX;
+                if (player.onGround) player.walkFrame += 0.26;
+            } else {
+                player.vx *= player.onGround ? 0.72 : 0.92;
+                if (Math.abs(player.vx) < 0.05) player.vx = 0;
+            }
+
+            if ((keys['KeyW'] || keys['ArrowUp'] || keys['Space']) && player.onGround) {
+                player.vy = -10.8;
+                player.onGround = false;
+                sfx.jump();
+                spawnParticles(player.x + player.w / 2, player.y + player.h, '#cbd5e1', 5, 1.8);
+                if (tutorialActive && tutorialStep === 1) completeTutorialStep();
+            }
+
+            if (player.dashTimer <= 0) {
+                resolveEntityPhysics(player);
+            } else {
+                player.x = Math.max(TILE, Math.min((WORLD_W - 1) * TILE - player.w, player.x + player.vx));
+            }
+
+            // AI Partner follow & attack
+            if (player.role === 'knight') {
+                const targetX = player.x - player.facing * 36;
+                const targetY = player.y - 18 + Math.sin(time * 0.08) * 6;
+                queenPartner.vx += ((targetX - queenPartner.x) * 0.08 - queenPartner.vx) * 0.2;
+                queenPartner.vy += ((targetY - queenPartner.y) * 0.08 - queenPartner.vy) * 0.2;
+                queenPartner.x += queenPartner.vx;
+                queenPartner.y += queenPartner.vy;
+                queenPartner.facing = player.facing;
+
+                if (queenPartner.fireCooldown > 0) queenPartner.fireCooldown--;
+                if (queenPartner.fireCooldown <= 0 && enemies.length > 0) {
+                    let nearest = null;
+                    let bestDist = 420;
+                    for (const en of enemies) {
+                        const d = Math.hypot((en.x + en.w / 2) - (queenPartner.x + queenPartner.w / 2), (en.y + en.h / 2) - (queenPartner.y + queenPartner.h / 2));
+                        if (d < bestDist) {
+                            bestDist = d;
+                            nearest = en;
+                        }
+                    }
+                    if (nearest) {
+                        queenPartner.facing = (nearest.x + nearest.w / 2) >= (queenPartner.x + queenPartner.w / 2) ? 1 : -1;
+                        fireQueenArrow(
+                            queenPartner.x + queenPartner.w / 2,
+                            queenPartner.y + queenPartner.h / 2,
+                            nearest.x + nearest.w / 2,
+                            nearest.y + nearest.h / 2,
+                            false
+                        );
+                        queenPartner.fireCooldown = 52;
+                    }
+                }
+            } else {
+                // Knight stands behind the Queen when playing as Queen
+                const targetX = player.x - player.facing * 34;
+                const targetY = player.y;
+                queenPartner.vx += ((targetX - queenPartner.x) * 0.14 - queenPartner.vx) * 0.25;
+                queenPartner.vy += ((targetY - queenPartner.y) * 0.14 - queenPartner.vy) * 0.25;
+                queenPartner.x += queenPartner.vx;
+                queenPartner.y += queenPartner.vy;
+                queenPartner.facing = player.facing;
+            }
+
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+
+            if (mouse.left) performLeftAction();
+            else if (miningTarget.progress > 0) {
+                miningTarget.progress = 0;
+                miningTarget.tx = -1;
+                miningTarget.ty = -1;
+            }
+            if (mouse.right) performRightAction();
+            if (waveEnemiesLeft > 0) {
+                spawnTimer--;
+                if (spawnTimer <= 0 && enemies.length < 12) {
+                    spawnEnemy();
+                    waveEnemiesLeft--;
+                    spawnTimer = Math.max(35, 88 - wave * 5);
+                }
+            } else if (!tutorialActive && enemies.length === 0) {
+                if (wave % 5 === 0) {
+                    openShop(true);
+                } else {
+                    startWave(wave + 1);
+                }
+            }
+
+            // Allied army
+            for (let i = allies.length - 1; i >= 0; i--) {
+                const al = allies[i];
+                if (al.flash > 0) al.flash--;
+                if (al.atkCooldown > 0) al.atkCooldown--;
+                if (al.hp <= 0) {
+                    spawnParticles(al.x + al.w / 2, al.y + al.h / 2, '#f4efe6', 8, 2.5);
+                    allies.splice(i, 1);
+                    updateHUD();
+                    continue;
+                }
+
+                let target = null;
+                if (playerAttacker && playerAttacker.hp > 0 && enemies.includes(playerAttacker)) {
+                    target = playerAttacker;
+                } else {
+                    let bestDist = 420;
+                    for (const en of enemies) {
+                        const d = Math.hypot((en.x + en.w / 2) - (al.x + al.w / 2), (en.y + en.h / 2) - (al.y + al.h / 2));
+                        if (d < bestDist) {
+                            bestDist = d;
+                            target = en;
+                        }
+                    }
+                }
+
+                const goalX = target ? target.x : (player.x - player.facing * (34 + (i % 4) * 20));
+                const dx = goalX - al.x;
+                al.facing = dx >= 0 ? 1 : -1;
+
+                if (al.type === 'bishop' || al.type === 'queen') {
+                    const goalY = (target ? target.y : player.y - 26) + Math.sin(time * 0.08 + i) * 10;
+                    al.vx += (Math.sign(dx) * 3.1 - al.vx) * 0.1;
+                    al.vy += ((goalY - al.y) * 0.06 - al.vy) * 0.12;
+                    al.x += al.vx;
+                    al.y += al.vy;
+
+                    if (al.type === 'queen' && target && al.atkCooldown <= 0) {
+                        al.atkCooldown = 75;
+                        const ang = Math.atan2((target.y + target.h / 2) - (al.y + al.h / 2), (target.x + target.w / 2) - (al.x + al.w / 2));
+                        projectiles.push({
+                            fromPlayer: true,
+                            x: al.x + al.w / 2 - 4, y: al.y + al.h / 2 - 4, w: 8, h: 8,
+                            vx: Math.cos(ang) * 7.5, vy: Math.sin(ang) * 7.5,
+                            dmg: al.dmg, life: 70, color: '#89d2dc'
+                        });
+                    }
+                } else {
+                    const spd = al.type === 'knight' ? 3.2 : al.type === 'rook' ? 2.4 : 2.8;
+                    if (Math.abs(dx) > (target ? 16 : 24)) al.vx += (Math.sign(dx) * spd - al.vx) * 0.18;
+                    else al.vx *= 0.8;
+                    if (al.onGround && ((target && target.y < al.y - 20) || (Math.abs(al.vx) < 0.2 && Math.abs(dx) > 40))) {
+                        al.vy = -8.6;
+                    }
+                    resolveEntityPhysics(al);
+                }
+
+                if (target && al.atkCooldown <= 0 && aabbOverlap(al, target)) {
+                    al.atkCooldown = 36;
+                    damageEnemy(target, al.dmg, al.facing * 3.5, -2.5);
+                }
+            }
+
+            // Enemies
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const en = enemies[i];
+                if (en.flash > 0) en.flash--;
+                if (en.hp <= 0) {
+                    enemies.splice(i, 1);
+                    continue;
+                }
+
+                const dx = (player.x + player.w / 2) - (en.x + en.w / 2);
+                const dy = (player.y + player.h / 2) - (en.y + en.h / 2);
+                en.facing = dx >= 0 ? 1 : -1;
+                en.aiTimer--;
+
+                if (en.type === 'pawn') {
+                    en.vx += (en.facing * 1.9 - en.vx) * 0.12;
+                    if (en.onGround && !(en.mineProgress > 0) && (en.aiTimer <= 0 || (Math.abs(dx) < 80 && dy < -30))) {
+                        en.vy = -8.2;
+                        en.aiTimer = 65 + Math.random() * 40;
+                    }
+                    resolveEntityPhysics(en);
+                } else if (en.type === 'rook') {
+                    en.vx += (en.facing * 1.5 - en.vx) * 0.1;
+                    if (en.onGround && !(en.mineProgress > 0) && en.aiTimer <= 0) {
+                        en.vx = en.facing * 5.2;
+                        en.vy = -5.5;
+                        en.aiTimer = 75 + Math.random() * 35;
+                    }
+                    resolveEntityPhysics(en);
+                } else if (en.type === 'knight') {
+                    en.vx *= 0.94;
+                    if (en.onGround && !(en.mineProgress > 0) && en.aiTimer <= 0) {
+                        en.vx = en.facing * 5.8;
+                        en.vy = -9.6;
+                        en.aiTimer = 60 + Math.random() * 30;
+                    }
+                    resolveEntityPhysics(en);
+                } else if (en.type === 'bishop') {
+                    const targetX = player.x + (dx > 0 ? -120 : 120);
+                    const targetY = player.y - 70 + Math.sin(time * 0.06 + i) * 24;
+                    en.vx += ((targetX - en.x) * 0.03 - en.vx) * 0.08;
+                    en.vy += ((targetY - en.y) * 0.04 - en.vy) * 0.08;
+                    en.x += en.vx;
+                    en.y += en.vy;
+                    if (en.aiTimer <= 0) {
+                        en.aiTimer = 105;
+                        const ang = Math.atan2(dy, dx);
+                        projectiles.push({
+                            fromPlayer: false, owner: en,
+                            x: en.x + en.w / 2 - 5, y: en.y + en.h / 2 - 5, w: 10, h: 10,
+                            vx: Math.cos(ang) * 4.5, vy: Math.sin(ang) * 4.5,
+                            dmg: en.dmg, life: 110, color: '#c77dff'
+                        });
+                    }
+                } else if (en.type === 'queen') {
+                    const hoverY = player.y - 85 + Math.sin(time * 0.05 + i) * 26;
+                    en.vx += (Math.sign(dx) * 2.2 - en.vx) * 0.08;
+                    en.vy += ((hoverY - en.y) * 0.05 - en.vy) * 0.09;
+                    en.x += en.vx;
+                    en.y += en.vy;
+                    if (en.aiTimer <= 0) {
+                        en.aiTimer = 65;
+                        if (projectiles.length < MAX_PROJECTILES - 3) {
+                            const baseAng = Math.atan2(dy, dx);
+                            [-0.18, 0, 0.18].forEach(spread => {
+                                projectiles.push({
+                                    fromPlayer: false, owner: en,
+                                    x: en.x + en.w / 2 - 6, y: en.y + en.h / 2 - 6, w: 12, h: 12,
+                                    vx: Math.cos(baseAng + spread) * 4.8, vy: Math.sin(baseAng + spread) * 4.8,
+                                    dmg: en.dmg, life: 130, color: '#ff4d6d'
+                                });
+                            });
+                        }
+                    }
+                } else if (en.type === 'boss') {
+                    const tier = en.bossTier || 1;
+                    en.vx += (en.facing * (1.8 + tier * 0.2) - en.vx) * 0.08;
+                    if (en.onGround && Math.abs(dx) > 120 && en.aiTimer % 45 === 0) en.vy = -8.5;
+                    resolveEntityPhysics(en);
+                    if (en.aiTimer <= 0) {
+                        en.aiTimer = Math.max(48, 85 - tier * 8);
+                        if (projectiles.length < MAX_PROJECTILES - 6) {
+                            const shots = Math.min(8, 3 + tier);
+                            const baseAng = Math.atan2(dy, dx);
+                            for (let s = 0; s < shots; s++) {
+                                const spread = (s - (shots - 1) / 2) * 0.22;
+                                projectiles.push({
+                                    fromPlayer: false, owner: en,
+                                    x: en.x + en.w / 2 - 7, y: en.y + en.h / 2 - 7, w: 14, h: 14,
+                                    vx: Math.cos(baseAng + spread) * (4.8 + tier * 0.35),
+                                    vy: Math.sin(baseAng + spread) * (4.8 + tier * 0.35),
+                                    dmg: Math.floor(en.dmg * 0.75), life: 140, color: '#ffd166'
+                                });
+                            }
+                        }
+                    }
+                } else if (en.type === 'titan') {
+                    en.vx += (en.facing * 2.1 - en.vx) * 0.07;
+                    if (en.onGround && Math.abs(dx) > 140 && en.aiTimer % 40 === 0) {
+                        en.vy = -10.5;
+                        screenShake = Math.max(screenShake, 6);
+                    }
+                    resolveEntityPhysics(en);
+                    if (en.aiTimer <= 0) {
+                        en.aiTimer = 65;
+                        if (projectiles.length < MAX_PROJECTILES - 10) {
+                            const shots = 10;
+                            for (let s = 0; s < shots; s++) {
+                                const ang = (s / shots) * Math.PI * 2 + time * 0.05;
+                                projectiles.push({
+                                    fromPlayer: false, owner: en,
+                                    x: en.x + en.w / 2 - 8, y: en.y + en.h / 2 - 8, w: 16, h: 16,
+                                    vx: Math.cos(ang) * 5.2, vy: Math.sin(ang) * 5.2,
+                                    dmg: Math.floor(en.dmg * 0.7), life: 160, color: '#ff4d6d'
+                                });
+                            }
+                        }
+                    }
+                }
+
+                // Ground enemies with no firepower (pawn, rook, knight) slowly chip through blocks
+                // (both in front of them, and directly beneath them when the player is below)
+                if (en.type === 'pawn' || en.type === 'rook' || en.type === 'knight') {
+                    let targetTx = -1;
+                    let targetTy = -1;
+
+                    if (Math.abs(en.vx) < 0.25) {
+                        const frontX = en.facing > 0 ? Math.floor((en.x + en.w + 4) / TILE) : Math.floor((en.x - 4) / TILE);
+                        const midY = Math.floor((en.y + en.h * 0.5) / TILE);
+                        const ft = getTile(frontX, midY);
+                        if (ft !== T_AIR && ft !== T_OBSIDIAN) {
+                            targetTx = frontX;
+                            targetTy = midY;
+                        }
+                    }
+
+                    if (targetTx === -1 && en.onGround && dy > TILE * 0.8) {
+                        const belowX = Math.floor((en.x + en.w * 0.5) / TILE);
+                        const belowY = Math.floor((en.y + en.h + 2) / TILE);
+                        const bt = getTile(belowX, belowY);
+                        if (bt !== T_AIR && bt !== T_OBSIDIAN) {
+                            targetTx = belowX;
+                            targetTy = belowY;
+                        }
+                    }
+
+                    if (targetTx !== -1) {
+                        const t = getTile(targetTx, targetTy);
+                        if (en.mineTx !== targetTx || en.mineTy !== targetTy) {
+                            en.mineTx = targetTx;
+                            en.mineTy = targetTy;
+                            en.mineProgress = 0;
+                        }
+                        en.mineProgress = (en.mineProgress || 0) + 1;
+                        if (en.mineProgress % 22 === 0) {
+                            const col = t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863';
+                            spawnParticles((targetTx + 0.5) * TILE, (targetTy + 0.5) * TILE, col, 3, 1.8);
+                            sfx.mine();
+                        }
+                        const breakTime = t === T_MARBLE ? 285 : 95;
+                        if (en.mineProgress >= breakTime) {
+                            setTile(targetTx, targetTy, T_AIR);
+                            sfx.mine();
+                            const col = t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863';
+                            spawnParticles((targetTx + 0.5) * TILE, (targetTy + 0.5) * TILE, col, 8, 2.6);
+                            en.mineProgress = 0;
+                            en.mineTx = -1;
+                            en.mineTy = -1;
+                        }
+                    } else {
+                        en.mineProgress = 0;
+                    }
+                } else {
+                    en.mineProgress = 0;
+                }
+
+                if (aabbOverlap(en, player)) {
+                    hurtPlayer(en.dmg, en.facing * 5.5, en);
+                }
+            }
+
+            // Smooth camera
+            const targetCamX = player.x + player.w / 2 - viewW / 2;
+            const targetCamY = player.y + player.h / 2 - viewH / 2 - 30;
+            camera.x += (targetCamX - camera.x) * 0.12;
+            camera.y += (targetCamY - camera.y) * 0.12;
+            camera.x = Math.max(0, Math.min(WORLD_W * TILE - viewW, camera.x));
+            camera.y = Math.max(0, Math.min(WORLD_H * TILE - viewH, camera.y));
+
+            // Projectiles
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const p = projectiles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                const tx = Math.floor((p.x + p.w / 2) / TILE);
+                const ty = Math.floor((p.y + p.h / 2) / TILE);
+                if (p.life <= 0 || isSolid(tx, ty)) {
+                    if (!p.fromPlayer && isSolid(tx, ty)) {
+                        const t = getTile(tx, ty);
+                        if (t !== T_AIR && t !== T_OBSIDIAN && t !== T_MARBLE) {
+                            setTile(tx, ty, T_AIR);
+                            sfx.mine();
+                            const col = t === T_LIGHT ? '#f0e6d2' : '#4f4863';
+                            spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 8, 3);
+                        }
+                    }
+                    spawnParticles(p.x + p.w / 2, p.y + p.h / 2, p.color, 5, 2);
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+                if (p.fromPlayer) {
+                    let hit = false;
+                    for (const en of enemies) {
+                        if (aabbOverlap(p, en)) {
+                            damageEnemy(en, p.dmg, Math.sign(p.vx) * 3.5, -2.5);
+                            hit = true;
+                            break;
+                        }
+                    }
+                    if (hit) projectiles.splice(i, 1);
+                } else if (aabbOverlap(p, player)) {
+                    hurtPlayer(p.dmg, Math.sign(p.vx) * 4, p.owner || null);
+                    projectiles.splice(i, 1);
+                }
+            }
+
+            // Drops
+            for (let i = drops.length - 1; i >= 0; i--) {
+                const d = drops[i];
+                d.vy = Math.min(8, d.vy + 0.35);
+                d.x += d.vx;
+                d.y += d.vy;
+                d.vx *= 0.92;
+                d.life--;
+
+                const tx = Math.floor(d.x / TILE);
+                const ty = Math.floor((d.y + 8) / TILE);
+                if (isSolid(tx, ty)) {
+                    d.y = ty * TILE - 8;
+                    d.vy = 0;
+                }
+
+                if (aabbOverlap(player, { x: d.x - 8, y: d.y - 8, w: 16, h: 16 })) {
+                    if (d.type === 'heart') {
+                        player.hp = Math.min(player.maxHp, player.hp + 20);
+                        sfx.place();
+                    } else if (d.type === 'crown') {
+                        player.superTimer = 420;
+                        sfx.powerup();
+                        spawnFloatingText(player.x + player.w / 2, player.y - 18, '2x DAMAGE!', '#ffd166');
+                    } else if (d.type === 'speed') {
+                        player.speedTimer = 420;
+                        sfx.powerup();
+                        spawnFloatingText(player.x + player.w / 2, player.y - 18, 'SPEED UP!', '#89d2dc');
+                    } else if (d.type === 'rapid') {
+                        player.rapidTimer = 420;
+                        sfx.powerup();
+                        spawnFloatingText(player.x + player.w / 2, player.y - 18, 'RAPID FIRE!', '#86efac');
+                    } else if (d.type === 'light') {
+                        player.lightBlocks += 2;
+                        sfx.place();
+                    } else {
+                        player.darkBlocks += 2;
+                        sfx.place();
+                    }
+                    updateHUD();
+                    drops.splice(i, 1);
+                    continue;
+                }
+                if (d.life <= 0) drops.splice(i, 1);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.18;
+                pt.life--;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy;
+                ft.vy *= 0.94;
+                ft.life--;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        function drawTile(tx, ty, t) {
+            const x = tx * TILE;
+            const y = ty * TILE;
+            let main, hi, sh, inner;
+            if (t === T_LIGHT) { main = '#f0e6d2'; hi = '#fffaf0'; sh = '#c7b89c'; inner = '#e5d7be'; }
+            else if (t === T_DARK) { main = '#3a3548'; hi = '#544d66'; sh = '#211d29'; inner = '#302b3c'; }
+            else if (t === T_MARBLE) { main = '#dce3eb'; hi = '#ffffff'; sh = '#9aa8b8'; inner = '#c7d3df'; }
+            else { main = '#221e2b'; hi = '#383145'; sh = '#120f17'; inner = '#1a1621'; }
+            ctx.fillStyle = main;
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.fillStyle = hi;
+            ctx.fillRect(x, y, TILE, 3);
+            ctx.fillRect(x, y, 3, TILE);
+            ctx.fillStyle = sh;
+            ctx.fillRect(x, y + TILE - 3, TILE, 3);
+            ctx.fillRect(x + TILE - 3, y, 3, TILE);
+            ctx.fillStyle = inner;
+            ctx.fillRect(x + 6, y + 6, TILE - 12, TILE - 12);
+        }
+
+        function drawSlashTrail() {
+            if (!player.slashTrail || player.slashTrail.length === 0) return;
+            ctx.save();
+            for (const pt of player.slashTrail) {
+                const alpha = pt.life / pt.maxLife;
+                const size = 4 + alpha * 10;
+                ctx.save();
+                ctx.translate(pt.x, pt.y);
+                ctx.rotate(pt.ang);
+                ctx.globalAlpha = alpha * 0.85;
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-size * 0.9, -size * 0.5, size * 0.7, size);
+                ctx.fillStyle = '#89d2dc';
+                ctx.fillRect(-size * 0.4, -size * 0.4, size * 0.8, size * 0.8);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, -size * 0.25, size * 0.5, size * 0.5);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        function drawPlayer() {
+            const px = Math.floor(player.x);
+            const py = Math.floor(player.y);
+            const barW = 28, barH = 5;
+            const barX = Math.floor(px + player.w / 2 - barW / 2);
+            const barY = py - 14;
+            const hpRatio = Math.max(0, player.hp / player.maxHp);
+            ctx.fillStyle = '#09080d';
+            ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
+            ctx.fillStyle = '#3a3548';
+            ctx.fillRect(barX, barY, barW, barH);
+            ctx.fillStyle = hpRatio > 0.5 ? '#52b788' : hpRatio > 0.25 ? '#ffd166' : '#e63946';
+            ctx.fillRect(barX, barY, Math.ceil(barW * hpRatio), barH);
+
+            ctx.save();
+            ctx.translate(px + player.w / 2, py + player.h / 2);
+            ctx.scale(player.facing, 1);
+            if (player.invuln > 0 && Math.floor(player.invuln / 4) % 2 === 0) ctx.globalAlpha = 0.45;
+
+            const legOffset = Math.abs(player.vx) > 0.2 ? Math.sin(player.walkFrame) * 4 : 0;
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-6, 7 + legOffset * 0.4, 5, 8);
+            ctx.fillRect(1, 7 - legOffset * 0.4, 5, 8);
+            ctx.fillStyle = '#c83e4d';
+            ctx.fillRect(-10, -5, 5, 13);
+            ctx.fillStyle = '#5da9b8';
+            ctx.fillRect(-7, -5, 14, 13);
+            ctx.fillStyle = '#89d2dc';
+            ctx.fillRect(-5, -3, 10, 8);
+
+            if (player.role === 'queen') {
+                ctx.fillStyle = '#fff4c2';
+                ctx.fillRect(-7, -5, 14, 15);
+                ctx.fillStyle = '#c83e4d';
+                ctx.fillRect(-5, 0, 10, 10);
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-6, -14, 12, 10);
+                ctx.fillStyle = '#262233';
+                ctx.fillRect(1, -11, 3, 3);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-6, -18, 3, 4);
+                ctx.fillRect(-1, -20, 3, 6);
+                ctx.fillRect(4, -18, 3, 4);
+                ctx.fillStyle = '#8c5a32';
+                ctx.fillRect(7, -8, 3, 18);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(9, -6, 2, 14);
+                ctx.fillStyle = '#e6f2ff';
+                ctx.fillRect(5, -7, 1, 16);
+            } else {
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-7, -15, 14, 11);
+                ctx.fillStyle = '#262233';
+                ctx.fillRect(0, -11, 6, 4);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-6, -18, 3, 4);
+                ctx.fillRect(-1, -19, 3, 5);
+                ctx.fillRect(4, -18, 3, 4);
+
+                if (player.slot === 0) {
+                    ctx.save();
+                    ctx.translate(5, -1);
+                    const restAng = -0.35 + Math.sin(time * 0.08) * 0.06;
+                    ctx.rotate(player.swingTimer > 0 ? player.swingAngle : restAng);
+                    ctx.fillStyle = '#ffd166';
+                    ctx.fillRect(-4, -2, 3, 4);
+                    ctx.fillStyle = '#6b4423';
+                    ctx.fillRect(-1, -1.5, 6, 3);
+                    ctx.fillStyle = '#ffd166';
+                    ctx.fillRect(5, -5, 3, 10);
+                    ctx.fillStyle = '#9bc0e6';
+                    ctx.fillRect(8, -2.5, 22, 5);
+                    ctx.fillStyle = '#e6f2ff';
+                    ctx.fillRect(8, -1.5, 20, 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(28, -1.5, 5, 3);
+                    ctx.restore();
+                } else if (player.slot === 1) {
+                    ctx.fillStyle = '#6b4423';
+                    ctx.fillRect(6, -6, 3, 14);
+                    ctx.fillStyle = '#89d2dc';
+                    ctx.fillRect(3, -8, 10, 3);
+                } else {
+                    ctx.fillStyle = player.slot === 2 ? '#f0e6d2' : '#3a3548';
+                    ctx.fillRect(7, -4, 9, 9);
+                    ctx.strokeStyle = '#ffd166';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(7, -4, 9, 9);
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawEnemy(en) {
+            const x = Math.floor(en.x);
+            const y = Math.floor(en.y);
+            const col = en.flash > 0 ? '#ffffff' : en.color;
+
+            ctx.save();
+            ctx.translate(x + en.w / 2, y + en.h);
+            ctx.fillStyle = col;
+            ctx.fillRect(-en.w / 2, -6, en.w, 6);
+
+            if (en.type === 'pawn') {
+                ctx.fillRect(-7, -18, 14, 12);
+                ctx.fillRect(-6, -26, 12, 8);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(en.facing > 0 ? 1 : -4, -23, 3, 3);
+            } else if (en.type === 'rook') {
+                ctx.fillRect(-10, -24, 20, 18);
+                ctx.fillRect(-12, -31, 6, 7);
+                ctx.fillRect(-3, -31, 6, 7);
+                ctx.fillRect(6, -31, 6, 7);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-3, -19, 6, 5);
+            } else if (en.type === 'knight') {
+                ctx.fillRect(-8, -22, 16, 16);
+                ctx.fillRect(en.facing > 0 ? -4 : -10, -30, 14, 10);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(en.facing > 0 ? 3 : -6, -27, 3, 3);
+            } else if (en.type === 'bishop') {
+                ctx.fillRect(-8, -22, 16, 16);
+                ctx.fillRect(-6, -30, 12, 8);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-2, -35, 4, 6);
+                ctx.fillRect(-4, -33, 8, 2);
+            } else if (en.type === 'queen') {
+                ctx.fillRect(-11, -28, 22, 22);
+                ctx.fillRect(-10, -38, 20, 10);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-10, -43, 4, 5);
+                ctx.fillRect(-2, -45, 4, 7);
+                ctx.fillRect(6, -43, 4, 5);
+            } else if (en.type === 'boss') {
+                ctx.fillRect(-16, -38, 32, 32);
+                ctx.fillRect(-14, -50, 28, 12);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-14, -56, 6, 6);
+                ctx.fillRect(-3, -60, 6, 10);
+                ctx.fillRect(8, -56, 6, 6);
+                ctx.fillRect(-7, -64, 14, 3);
+                ctx.fillRect(-2, -68, 4, 10);
+                ctx.fillStyle = '#ff4d6d';
+                ctx.fillRect(en.facing > 0 ? 2 : -10, -44, 6, 4);
+            } else if (en.type === 'titan') {
+                // Massive Giant Obsidian King
+                ctx.fillStyle = en.flash > 0 ? '#ffffff' : '#1e1b4b';
+                ctx.fillRect(-36, -80, 72, 72);
+                ctx.fillRect(-30, -104, 60, 24);
+                ctx.fillStyle = '#312e81';
+                ctx.fillRect(-24, -74, 48, 56);
+                // Giant golden crown & cross
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(-30, -116, 12, 12);
+                ctx.fillRect(-6, -124, 12, 20);
+                ctx.fillRect(18, -116, 12, 12);
+                ctx.fillRect(-14, -132, 28, 6);
+                ctx.fillRect(-4, -142, 8, 18);
+                // Glowing crimson eyes
+                ctx.fillStyle = '#ff4d6d';
+                ctx.fillRect(en.facing > 0 ? 4 : -22, -92, 12, 8);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(en.facing > 0 ? 10 : -20, -90, 4, 4);
+            }
+            ctx.restore();
+
+            if (!en.isBoss && en.hp < en.maxHp) {
+                const bw = en.w;
+                ctx.fillStyle = '#09080d';
+                ctx.fillRect(x, y - 8, bw, 4);
+                ctx.fillStyle = '#e63946';
+                ctx.fillRect(x, y - 8, Math.ceil(bw * Math.max(0, en.hp / en.maxHp)), 4);
+            }
+        }
+
+        function drawBackground() {
+            const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+            grad.addColorStop(0, '#0f172a');
+            grad.addColorStop(0.55, '#1e293b');
+            grad.addColorStop(1, '#312e81');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            ctx.fillStyle = '#f4efe6';
+            for (let i = 0; i < 16; i++) {
+                const sx = (i * 197 + 43) % Math.max(1, viewW);
+                const sy = (i * 89 + 19) % Math.max(1, Math.floor(viewH * 0.55));
+                ctx.globalAlpha = 0.25 + (i % 4) * 0.12;
+                ctx.fillRect(sx, sy, 2, 2);
+            }
+            ctx.globalAlpha = 1;
+
+            const offset = -(camera.x * 0.15) % 160;
+            ctx.fillStyle = '#111827';
+            for (let x = offset - 160; x < viewW + 160; x += 160) {
+                const h = 110 + (Math.abs(Math.floor((x - offset) / 160)) % 3) * 35;
+                ctx.fillRect(x, viewH - h, 56, h);
+                ctx.fillRect(x - 6, viewH - h, 16, 18);
+                ctx.fillRect(x + 20, viewH - h, 16, 18);
+                ctx.fillRect(x + 46, viewH - h, 16, 18);
+            }
+        }
+
+        function draw() {
+            drawBackground();
+
+            ctx.save();
+            const shakeX = screenShake > 0.3 ? (Math.random() - 0.5) * screenShake : 0;
+            const shakeY = screenShake > 0.3 ? (Math.random() - 0.5) * screenShake : 0;
+            ctx.translate(-Math.floor(camera.x + shakeX), -Math.floor(camera.y + shakeY));
+
+            const startX = Math.max(0, Math.floor(camera.x / TILE) - 1);
+            const endX = Math.min(WORLD_W - 1, Math.ceil((camera.x + viewW) / TILE) + 1);
+            const startY = Math.max(0, Math.floor(camera.y / TILE) - 1);
+            const endY = Math.min(WORLD_H - 1, Math.ceil((camera.y + viewH) / TILE) + 1);
+
+            for (let y = startY; y <= endY; y++) {
+                for (let x = startX; x <= endX; x++) {
+                    if (bgTiles[y][x] && world[y][x] === T_AIR) {
+                        ctx.fillStyle = (x + y) % 2 === 0 ? '#1e293b' : '#0f172a';
+                        ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+                    }
+                    if (world[y][x] !== T_AIR) drawTile(x, y, world[y][x]);
+                }
+            }
+
+            // Minecraft-style progressive block cracks while mining
+            if (miningTarget.progress > 0 && miningTarget.tx >= 0 && miningTarget.ty >= 0) {
+                const ratio = Math.min(1, miningTarget.progress / MINE_TIME);
+                const stage = Math.floor(ratio * 5); // 0..4 crack stages
+                const mx = miningTarget.tx * TILE;
+                const my = miningTarget.ty * TILE;
+                ctx.save();
+                ctx.fillStyle = 'rgba(9, 8, 13, 0.72)';
+                if (stage >= 0) {
+                    ctx.fillRect(mx + 14, my + 12, 3, 8);
+                    ctx.fillRect(mx + 16, my + 18, 4, 2);
+                }
+                if (stage >= 1) {
+                    ctx.fillRect(mx + 10, my + 8, 4, 3);
+                    ctx.fillRect(mx + 18, my + 10, 5, 3);
+                    ctx.fillRect(mx + 12, my + 20, 4, 3);
+                }
+                if (stage >= 2) {
+                    ctx.fillRect(mx + 6, my + 6, 5, 3);
+                    ctx.fillRect(mx + 22, my + 8, 4, 6);
+                    ctx.fillRect(mx + 8, my + 22, 6, 4);
+                    ctx.fillRect(mx + 20, my + 20, 5, 4);
+                }
+                if (stage >= 3) {
+                    ctx.fillRect(mx + 4, my + 14, 7, 3);
+                    ctx.fillRect(mx + 22, my + 15, 6, 3);
+                    ctx.fillRect(mx + 14, my + 4, 3, 8);
+                    ctx.fillRect(mx + 14, my + 23, 3, 6);
+                }
+                if (stage >= 4) {
+                    ctx.fillStyle = 'rgba(9, 8, 13, 0.45)';
+                    ctx.fillRect(mx + 2, my + 2, TILE - 4, TILE - 4);
+                }
+                ctx.restore();
+            }
+
+            // Cracks on blocks being slowly broken by melee enemies
+            enemies.forEach(en => {
+                if (en.mineProgress > 0 && en.mineTx >= 0 && en.mineTy >= 0) {
+                    const ratio = Math.min(1, en.mineProgress / 95);
+                    const stage = Math.floor(ratio * 4);
+                    const mx = en.mineTx * TILE;
+                    const my = en.mineTy * TILE;
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(200, 62, 77, 0.55)';
+                    ctx.fillRect(mx + 14, my + 12, 3, 8);
+                    if (stage >= 1) {
+                        ctx.fillRect(mx + 10, my + 8, 4, 3);
+                        ctx.fillRect(mx + 18, my + 10, 5, 3);
+                    }
+                    if (stage >= 2) {
+                        ctx.fillRect(mx + 6, my + 6, 5, 3);
+                        ctx.fillRect(mx + 20, my + 20, 5, 4);
+                    }
+                    if (stage >= 3) {
+                        ctx.fillStyle = 'rgba(9, 8, 13, 0.45)';
+                        ctx.fillRect(mx + 2, my + 2, TILE - 4, TILE - 4);
+                    }
+                    ctx.restore();
+                }
+            });
+
+            // Color-coded block placement / mining cursor highlight
+            if (gameState === 'playing' && (mineMode || buildMode || player.slot === 1 || player.slot === 2 || player.slot === 3 || player.slot === 4)) {
+                const tx = Math.floor(mouse.worldX / TILE);
+                const ty = Math.floor(mouse.worldY / TILE);
+                const inBounds = tx >= 0 && tx < WORLD_W && ty >= 0 && ty < WORLD_H;
+                const dist = Math.hypot((tx + 0.5) * TILE - (player.x + player.w / 2), (ty + 0.5) * TILE - (player.y + player.h / 2));
+                const tileBox = { x: tx * TILE, y: ty * TILE, w: TILE, h: TILE };
+                const hitsEntity = aabbOverlap(player, tileBox) || enemies.some(en => aabbOverlap(en, tileBox));
+                const isMiningCursor = mineMode || (!buildMode && player.slot === 1);
+                const canAct = isMiningCursor
+                    ? (inBounds && dist <= TILE * 5.2 && getTile(tx, ty) !== T_AIR && getTile(tx, ty) !== T_OBSIDIAN)
+                    : (inBounds && dist <= TILE * 5.5 && getTile(tx, ty) === T_AIR && !hitsEntity);
+                ctx.strokeStyle = canAct ? (isMiningCursor ? '#89d2dc' : '#ffd166') : '#e63946';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(tx * TILE + 1, ty * TILE + 1, TILE - 2, TILE - 2);
+            }
+
+            drops.forEach(d => {
+                const bob = Math.sin(time * 0.12 + d.x) * 3;
+                if (d.type === 'heart') {
+                    ctx.fillStyle = '#ff4d6d';
+                    ctx.fillRect(d.x - 6, d.y - 6 + bob, 12, 10);
+                } else if (d.type === 'crown') {
+                    ctx.fillStyle = '#ffd166';
+                    ctx.fillRect(d.x - 7, d.y - 3 + bob, 14, 7);
+                    ctx.fillRect(d.x - 7, d.y - 8 + bob, 4, 5);
+                    ctx.fillRect(d.x - 2, d.y - 9 + bob, 4, 6);
+                    ctx.fillRect(d.x + 3, d.y - 8 + bob, 4, 5);
+                } else if (d.type === 'speed') {
+                    ctx.fillStyle = '#89d2dc';
+                    ctx.fillRect(d.x - 5, d.y - 4 + bob, 10, 10);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(d.x - 3, d.y - 8 + bob, 6, 4);
+                } else if (d.type === 'rapid') {
+                    ctx.fillStyle = '#86efac';
+                    ctx.fillRect(d.x - 5, d.y - 5 + bob, 10, 10);
+                    ctx.fillStyle = '#14532d';
+                    ctx.fillRect(d.x - 2, d.y - 2 + bob, 4, 4);
+                } else {
+                    ctx.fillStyle = d.type === 'light' ? '#f0e6d2' : '#3a3548';
+                    ctx.fillRect(d.x - 6, d.y - 6 + bob, 12, 12);
+                    ctx.strokeStyle = '#ffd166';
+                    ctx.strokeRect(d.x - 6, d.y - 6 + bob, 12, 12);
+                }
+            });
+
+            player.afterimages.forEach(ai => {
+                ctx.save();
+                ctx.globalAlpha = (ai.life / 10) * 0.45;
+                ctx.fillStyle = '#89d2dc';
+                ctx.fillRect(ai.x, ai.y, player.w, player.h);
+                ctx.restore();
+            });
+
+            drawSlashTrail();
+            // Draw online co-op friends in the same room with smooth interpolation & full hero sprites
+            if (window.__onlineAPI) {
+                const remotes = window.__onlineAPI.getRemotePlayers();
+                if (!window.__remoteVisuals) window.__remoteVisuals = {};
+                const activeNames = new Set(Object.keys(remotes));
+                Object.keys(window.__remoteVisuals).forEach(k => {
+                    if (!activeNames.has(k)) delete window.__remoteVisuals[k];
+                });
+
+                Object.keys(remotes).forEach(rName => {
+                    const rp = remotes[rName];
+                    if (!rp || typeof rp.x !== 'number') return;
+
+                    // Smoothly glide toward the latest network position to prevent teleporting/glitching
+                    if (!window.__remoteVisuals[rName]) {
+                        window.__remoteVisuals[rName] = { x: rp.x, y: rp.y };
+                    }
+                    const vis = window.__remoteVisuals[rName];
+                    const dist = Math.hypot(rp.x - vis.x, rp.y - vis.y);
+                    if (dist > 220) {
+                        vis.x = rp.x;
+                        vis.y = rp.y;
+                    } else {
+                        vis.x += (rp.x - vis.x) * 0.22;
+                        vis.y += (rp.y - vis.y) * 0.22;
+                    }
+
+                    const facing = rp.facing || 1;
+                    const role = rp.role === 'queen' ? 'queen' : 'knight';
+
+                    ctx.save();
+                    ctx.translate(Math.floor(vis.x + player.w / 2), Math.floor(vis.y + player.h / 2));
+                    ctx.scale(facing, 1);
+
+                    // Legs
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(-6, 7, 5, 8);
+                    ctx.fillRect(1, 7, 5, 8);
+                    // Cape
+                    ctx.fillStyle = '#c83e4d';
+                    ctx.fillRect(-10, -5, 5, 13);
+
+                    if (role === 'queen') {
+                        ctx.fillStyle = '#fff4c2';
+                        ctx.fillRect(-7, -5, 14, 15);
+                        ctx.fillStyle = '#c83e4d';
+                        ctx.fillRect(-5, 0, 10, 10);
+                        ctx.fillStyle = '#f4efe6';
+                        ctx.fillRect(-6, -14, 12, 10);
+                        ctx.fillStyle = '#262233';
+                        ctx.fillRect(1, -11, 3, 3);
+                        ctx.fillStyle = '#ffd166';
+                        ctx.fillRect(-6, -18, 3, 4);
+                        ctx.fillRect(-1, -20, 3, 6);
+                        ctx.fillRect(4, -18, 3, 4);
+                        // Bow
+                        ctx.fillStyle = '#8c5a32';
+                        ctx.fillRect(7, -8, 3, 18);
+                        ctx.fillStyle = '#ffd166';
+                        ctx.fillRect(9, -6, 2, 14);
+                        ctx.fillStyle = '#e6f2ff';
+                        ctx.fillRect(5, -7, 1, 16);
+                    } else {
+                        ctx.fillStyle = '#5da9b8';
+                        ctx.fillRect(-7, -5, 14, 13);
+                        ctx.fillStyle = '#89d2dc';
+                        ctx.fillRect(-5, -3, 10, 8);
+                        ctx.fillStyle = '#f4efe6';
+                        ctx.fillRect(-7, -15, 14, 11);
+                        ctx.fillStyle = '#262233';
+                        ctx.fillRect(0, -11, 6, 4);
+                        ctx.fillStyle = '#ffd166';
+                        ctx.fillRect(-6, -18, 3, 4);
+                        ctx.fillRect(-1, -19, 3, 5);
+                        ctx.fillRect(4, -18, 3, 4);
+                        // Sword
+                        ctx.fillStyle = '#9bc0e6';
+                        ctx.fillRect(6, -6, 4, 14);
+                        ctx.fillStyle = '#ffd166';
+                        ctx.fillRect(5, 4, 6, 2);
+                    }
+                    ctx.restore();
+
+                    // Nametag & HP bar
+                    const hpRatio = Math.max(0, Math.min(1, (typeof rp.hp === 'number' ? rp.hp : 100) / 100));
+                    ctx.save();
+                    ctx.fillStyle = '#09080d';
+                    ctx.fillRect(Math.floor(vis.x - 3), Math.floor(vis.y - 15), 30, 6);
+                    ctx.fillStyle = '#3a3548';
+                    ctx.fillRect(Math.floor(vis.x - 2), Math.floor(vis.y - 14), 28, 4);
+                    ctx.fillStyle = '#86efac';
+                    ctx.fillRect(Math.floor(vis.x - 2), Math.floor(vis.y - 14), Math.ceil(28 * hpRatio), 4);
+                    ctx.font = '8px "Press Start 2P", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#09080d';
+                    ctx.fillText(rName, Math.floor(vis.x + 13), Math.floor(vis.y - 20));
+                    ctx.fillStyle = '#86efac';
+                    ctx.fillText(rName, Math.floor(vis.x + 12), Math.floor(vis.y - 21));
+                    ctx.restore();
+                });
+            }
+            allies.forEach(al => {
+                drawEnemy(al);
+                ctx.fillStyle = '#89d2dc';
+                ctx.fillRect(Math.floor(al.x + al.w / 2 - 3), Math.floor(al.y - 14), 6, 4);
+            });
+            drawPlayer();
+
+            if (player.role === 'knight') {
+                ctx.save();
+                ctx.translate(Math.floor(queenPartner.x + queenPartner.w / 2), Math.floor(queenPartner.y + queenPartner.h / 2));
+                ctx.scale(queenPartner.facing, 1);
+                ctx.fillStyle = '#fff4c2';
+                ctx.fillRect(-6, -4, 12, 13);
+                ctx.fillStyle = '#c83e4d';
+                ctx.fillRect(-4, 0, 8, 9);
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-5, -13, 10, 9);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-5, -16, 2, 3);
+                ctx.fillRect(-1, -18, 2, 5);
+                ctx.fillRect(3, -16, 2, 3);
+                ctx.fillStyle = '#8c5a32';
+                ctx.fillRect(6, -6, 2, 14);
+                ctx.fillStyle = '#e6f2ff';
+                ctx.fillRect(4, -5, 1, 12);
+                ctx.restore();
+            } else {
+                // Draw Knight partner standing behind the Queen
+                ctx.save();
+                ctx.translate(Math.floor(queenPartner.x + queenPartner.w / 2), Math.floor(queenPartner.y + queenPartner.h / 2));
+                ctx.scale(queenPartner.facing, 1);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-6, 7, 5, 8);
+                ctx.fillRect(1, 7, 5, 8);
+                ctx.fillStyle = '#c83e4d';
+                ctx.fillRect(-10, -5, 5, 13);
+                ctx.fillStyle = '#5da9b8';
+                ctx.fillRect(-7, -5, 14, 13);
+                ctx.fillStyle = '#89d2dc';
+                ctx.fillRect(-5, -3, 10, 8);
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-7, -15, 14, 11);
+                ctx.fillStyle = '#262233';
+                ctx.fillRect(0, -11, 6, 4);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-6, -18, 3, 4);
+                ctx.fillRect(-1, -19, 3, 5);
+                ctx.fillRect(4, -18, 3, 4);
+                ctx.fillStyle = '#9bc0e6';
+                ctx.fillRect(6, -6, 4, 14);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(5, 4, 6, 2);
+                ctx.restore();
+            }
+
+            enemies.forEach(drawEnemy);
+
+            projectiles.forEach(p => {
+                if (p.isArrow) {
+                    ctx.save();
+                    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+                    ctx.rotate(p.angle || 0);
+                    ctx.fillStyle = '#6b4423';
+                    ctx.fillRect(-8, -1.5, 14, 3);
+                    ctx.fillStyle = '#ffd166';
+                    ctx.fillRect(5, -3, 5, 6);
+                    ctx.fillStyle = '#e6f2ff';
+                    ctx.fillRect(-10, -3, 3, 6);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.w, p.h);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, p.h - 4);
+                }
+            });
+
+            particles.forEach(pt => {
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+            });
+
+            floatingTexts.forEach(ft => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.font = '11px "Press Start 2P", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#09080d';
+                ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            ctx.restore();
+
+            const boss = enemies.find(en => en.isBoss);
+            const bossBar = document.getElementById('boss-bar-container');
+            if (boss && gameState === 'playing') {
+                bossBar.classList.remove('hidden');
+                document.getElementById('boss-name').textContent = `${boss.bossName}  ${Math.max(0, Math.ceil(boss.hp))}/${boss.maxHp}`;
+                document.getElementById('boss-hp-fill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+            } else {
+                bossBar.classList.add('hidden');
+            }
+        }
+
+        function loop() {
+            try {
+                update();
+                if (gameState === 'playing' && currentUser && window.__onlineAPI && window.__onlineAPI.getRoom()) {
+                    window.__onlineAPI.syncPlayer(currentUser, {
+                        x: Math.round(player.x),
+                        y: Math.round(player.y),
+                        facing: player.facing,
+                        role: player.role,
+                        hp: player.hp
+                    });
+                }
+                draw();
+            } catch (e) {
+                console.warn('Frame error caught:', e);
+            }
+            requestAnimationFrame(loop);
+        }
+
+        function updateHUD() {
+            document.getElementById('hp-text').textContent = `${player.hp}/${player.maxHp}`;
+            document.getElementById('wave-text').textContent = wave;
+            document.getElementById('score-text').textContent = score;
+            document.getElementById('best-text').textContent = highScore;
+            document.getElementById('coins-text').textContent = coins;
+            document.getElementById('kills-text').textContent = kills;
+            document.getElementById('army-text').textContent = allies.length;
+            document.getElementById('count-light').textContent = player.lightBlocks;
+            document.getElementById('count-dark').textContent = player.darkBlocks;
+            const marbleEl = document.getElementById('count-marble');
+            if (marbleEl) marbleEl.textContent = player.marbleBlocks;
+            const comboBadge = document.getElementById('combo-badge');
+            if (comboBadge) {
+                if (comboCount >= 3) {
+                    const mult = Math.min(4, 1 + Math.floor(comboCount / 3));
+                    comboBadge.textContent = `x${mult}`;
+                    comboBadge.style.display = 'inline';
+                } else {
+                    comboBadge.style.display = 'none';
+                }
+            }
+
+            const buffRow = document.getElementById('buff-row');
+            const buffText = document.getElementById('buff-text');
+            const buffs = [];
+            if (player.superTimer > 0) buffs.push(`2x DMG ${Math.ceil(player.superTimer / 60)}s`);
+            if (player.speedTimer > 0) buffs.push(`SPD ${Math.ceil(player.speedTimer / 60)}s`);
+            if (player.rapidTimer > 0) buffs.push(`RAPID ${Math.ceil(player.rapidTimer / 60)}s`);
+            if (buffs.length > 0) {
+                buffText.textContent = buffs.join(' | ');
+                buffRow.style.display = 'flex';
+            } else {
+                buffRow.style.display = 'none';
+            }
+
+            const btnSwitch = document.getElementById('btn-switch');
+            btnSwitch.textContent = `HERO: ${player.role === 'queen' ? 'QUEEN' : 'KNIGHT'} [Q]`;
+            const isQueen = player.role === 'queen';
+            const swordIcon = document.getElementById('slot-0-sword');
+            const bowIcon = document.getElementById('slot-0-bow');
+            const slot0Label = document.getElementById('slot-0-label');
+            if (swordIcon && bowIcon && slot0Label) {
+                swordIcon.style.display = isQueen ? 'none' : 'block';
+                bowIcon.style.display = isQueen ? 'block' : 'none';
+                slot0Label.textContent = isQueen ? 'BOW' : 'BLADE';
+            }
+            const btnBuild = document.getElementById('btn-build');
+            btnBuild.textContent = `BUILD: ${buildMode ? 'ON' : 'OFF'} [B]`;
+            btnBuild.classList.toggle('active-mode', buildMode);
+
+            const touchBuild = document.getElementById('touch-build');
+            if (touchBuild) touchBuild.classList.toggle('active-mode', buildMode);
+            const touchMine = document.getElementById('touch-mine');
+            if (touchMine) touchMine.classList.toggle('active-mode', mineMode);
+
+            document.querySelectorAll('.slot').forEach(el => {
+                el.classList.toggle('active', Number(el.dataset.slot) === player.slot);
+            });
+
+            const hearts = document.getElementById('hearts-container');
+            const totalHearts = 5;
+            const hpPerHeart = player.maxHp / totalHearts;
+            hearts.innerHTML = '';
+            for (let i = 0; i < totalHearts; i++) {
+                const filled = player.hp >= (i + 1) * hpPerHeart;
+                const half = !filled && player.hp > i * hpPerHeart;
+                const color = filled ? '#ff4d6d' : (half ? '#c83e4d' : '#334155');
+                const h = document.createElement('span');
+                h.className = 'heart';
+                h.innerHTML = `<svg viewBox="0 0 16 16" width="15" height="15" style="image-rendering:pixelated;"><path fill="${color}" d="M2 5h2V3h3v2h2V3h3v2h2v4h-2v2h-2v2H9v2H7v-2H6v-2H4V9H2z"/></svg>`;
+                hearts.appendChild(h);
+            }
+        }
+
+        const SHOP_ITEMS = [
+            {
+                id: 'heal',
+                name: 'Royal Potion',
+                desc: 'Heal +40 HP',
+                cost: 50,
+                buy: () => {
+                    player.hp = Math.min(player.maxHp, player.hp + 40);
+                }
+            },
+            {
+                id: 'blocks',
+                name: 'Fortress Pack',
+                desc: '+16 Light & +16 Dark Blocks',
+                cost: 60,
+                buy: () => {
+                    player.lightBlocks += 16;
+                    player.darkBlocks += 16;
+                }
+            },
+            {
+                id: 'marble_block',
+                name: 'Reinforced Block',
+                desc: '1x Ultra-Strong Block (3x harder to break, blast-proof)',
+                cost: 10,
+                buy: () => {
+                    player.marbleBlocks += 1;
+                }
+            },
+            {
+                id: 'rapid',
+                name: 'Swift Strike',
+                desc: 'Rapid Fire & Speed for 15s',
+                cost: 75,
+                buy: () => {
+                    player.rapidTimer = Math.max(player.rapidTimer, 900);
+                    player.speedTimer = Math.max(player.speedTimer, 900);
+                }
+            },
+            {
+                id: 'super',
+                name: 'Crown Surge',
+                desc: '2x Damage for 15s',
+                cost: 90,
+                buy: () => {
+                    player.superTimer = Math.max(player.superTimer, 900);
+                }
+            },
+            {
+                id: 'dmg',
+                name: 'Sharp Blade',
+                desc: '+8 Sword & Arrow Damage',
+                cost: 175,
+                buy: () => {
+                    dmgBonus += 8;
+                }
+            },
+            {
+                id: 'dmg2',
+                name: 'Knight Greatsword',
+                desc: '+18 Sword & Arrow Damage',
+                cost: 325,
+                buy: () => {
+                    dmgBonus += 18;
+                }
+            },
+            {
+                id: 'dmg3',
+                name: 'Royal Excalibur',
+                desc: '+35 Sword & Arrow Damage',
+                cost: 550,
+                buy: () => {
+                    dmgBonus += 35;
+                }
+            },
+            {
+                id: 'maxhp',
+                name: 'Golden Armor',
+                desc: '+20 Max HP & Heal +20',
+                cost: 200,
+                buy: () => {
+                    player.maxHp += 20;
+                    player.hp = Math.min(player.maxHp, player.hp + 20);
+                }
+            },
+            {
+                id: 'armor2',
+                name: 'Diamond Plate',
+                desc: '+45 Max HP & Heal +45',
+                cost: 375,
+                buy: () => {
+                    player.maxHp += 45;
+                    player.hp = Math.min(player.maxHp, player.hp + 45);
+                }
+            },
+            {
+                id: 'armor3',
+                name: 'Grandmaster Aegis',
+                desc: '+80 Max HP & Full Heal',
+                cost: 600,
+                buy: () => {
+                    player.maxHp += 80;
+                    player.hp = player.maxHp;
+                }
+            },
+            {
+                id: 'pick1',
+                name: 'Iron Pickaxe',
+                desc: 'Mine Blocks 1.6x Faster',
+                cost: 120,
+                buy: () => {
+                    pickaxeSpeed = Math.max(pickaxeSpeed, 1.6);
+                }
+            },
+            {
+                id: 'pick2',
+                name: 'Gold Pickaxe',
+                desc: 'Mine Blocks 2.5x Faster',
+                cost: 280,
+                buy: () => {
+                    pickaxeSpeed = Math.max(pickaxeSpeed, 2.5);
+                }
+            },
+            {
+                id: 'pick3',
+                name: 'Diamond Pickaxe',
+                desc: 'Mine Blocks 4x Faster',
+                cost: 480,
+                buy: () => {
+                    pickaxeSpeed = Math.max(pickaxeSpeed, 4.0);
+                }
+            }
+        ];
+
+        function renderShop() {
+            document.getElementById('shop-coins').textContent = coins;
+            const wrap = document.getElementById('shop-items');
+            wrap.innerHTML = '';
+            SHOP_ITEMS.forEach(item => {
+                const canAfford = coins >= item.cost;
+                const card = document.createElement('div');
+                card.style.cssText = 'background:#0f172a; border:2px solid #475569; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:6px; justify-content:space-between;';
+                card.innerHTML = `
+                    <div>
+                        <div style="font-size:9px; color:#ffd166; margin-bottom:4px;">${item.name}</div>
+                        <div style="font-size:7px; color:#cbd5e1; line-height:1.5;">${item.desc}</div>
+                    </div>
+                    <button class="pixel-btn" style="width:100%; font-size:8px; padding:7px 6px; ${canAfford ? 'background:#0284c7; border-color:#fde047;' : 'opacity:0.45; cursor:not-allowed;'}" ${canAfford ? '' : 'disabled'}>
+                        ${item.cost} COINS
+                    </button>
+                `;
+                const btn = card.querySelector('button');
+                if (canAfford) {
+                    btn.addEventListener('click', () => {
+                        if (coins < item.cost) return;
+                        coins -= item.cost;
+                        item.buy();
+                        sfx.powerup();
+                        updateHUD();
+                        renderShop();
+                    });
+                }
+                wrap.appendChild(card);
+            });
+        }
+
+        function openShop(advanceWave = false) {
+            shopAdvanceWave = advanceWave;
+            if (tutorialActive && tutorialStep === 5) tutorialWaitShopClose = true;
+            gameState = 'shop';
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            mouse.left = false;
+            mouse.right = false;
+            renderShop();
+            document.getElementById('shop-screen').classList.remove('hidden');
+            sfx.wave();
+        }
+
+        function closeShop() {
+            document.getElementById('shop-screen').classList.add('hidden');
+            gameState = 'playing';
+            if (tutorialActive && tutorialStep === 5 && tutorialWaitShopClose) {
+                tutorialWaitShopClose = false;
+                completeTutorialStep();
+            } else if (shopAdvanceWave) {
+                shopAdvanceWave = false;
+                startWave(wave + 1);
+            }
+            updateHUD();
+        }
+
+        function togglePause() {
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                Object.keys(keys).forEach(k => { keys[k] = false; });
+                mouse.left = false;
+                mouse.right = false;
+                const nameEl = document.getElementById('pause-profile-name');
+                const accBtn = document.getElementById('btn-pause-account');
+                if (nameEl) nameEl.textContent = currentUser ? currentUser.toUpperCase() : 'GUEST';
+                if (accBtn) accBtn.textContent = currentUser ? 'VIEW PROFILE' : 'SIGN IN';
+                document.getElementById('pause-screen').classList.remove('hidden');
+                const btn = document.getElementById('btn-pause');
+                if (btn) btn.textContent = 'RESUME';
+            } else if (gameState === 'paused') {
+                gameState = 'playing';
+                document.getElementById('pause-screen').classList.add('hidden');
+                const btn = document.getElementById('btn-pause');
+                if (btn) btn.textContent = 'PAUSE';
+            }
+        }
+
+        function togglePartner() {
+            player.role = player.role === 'knight' ? 'queen' : 'knight';
+            queenPartner.active = true;
+            queenPartner.x = player.x - player.facing * 34;
+            queenPartner.y = player.y - (player.role === 'knight' ? 18 : 0);
+            sfx.powerup();
+            if (tutorialActive && tutorialStep === 3) completeTutorialStep();
+            updateHUD();
+        }
+
+        function toggleBuildMode() {
+            buildMode = !buildMode;
+            if (buildMode) {
+                mineMode = false;
+                if (player.slot < 2) {
+                    lastWeaponSlot = player.slot;
+                    player.slot = 2;
+                }
+            } else if (player.slot >= 2) {
+                player.slot = lastWeaponSlot;
+            }
+            updateHUD();
+        }
+
+        // --- Desktop Keyboard & Mouse Events ---
+        window.addEventListener('keydown', e => {
+            if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+            keys[e.code] = true;
+            if (e.code === 'Digit1') { player.slot = 0; buildMode = false; mineMode = false; updateHUD(); }
+            if (e.code === 'Digit2') { player.slot = 1; buildMode = false; mineMode = true; updateHUD(); }
+            if (e.code === 'Digit3') { player.slot = 2; buildMode = true; mineMode = false; updateHUD(); }
+            if (e.code === 'Digit4') { player.slot = 3; buildMode = true; mineMode = false; updateHUD(); }
+            if (e.code === 'Digit5') { player.slot = 4; buildMode = true; mineMode = false; updateHUD(); }
+            if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) togglePartner();
+            if (e.code === 'KeyB' && !e.repeat) toggleBuildMode();
+            if (e.code === 'KeyM' && !e.repeat) toggleMineMode();
+            if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) togglePause();
+        });
+        window.addEventListener('keyup', e => { keys[e.code] = false; });
+        window.addEventListener('blur', () => {
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            mouse.left = false;
+            mouse.right = false;
+        });
+
+        canvas.addEventListener('mousemove', e => {
+            const pos = getCanvasPos(e);
+            mouse.x = pos.x;
+            mouse.y = pos.y;
+        });
+        canvas.addEventListener('mousedown', e => {
+            sfx.init();
+            const pos = getCanvasPos(e);
+            mouse.x = pos.x;
+            mouse.y = pos.y;
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+            if (e.button === 0) {
+                mouse.left = true;
+                if (gameState === 'playing') performLeftAction();
+            }
+            if (e.button === 2) {
+                mouse.right = true;
+                if (gameState === 'playing') performRightAction();
+            }
+        });
+        window.addEventListener('mouseup', e => {
+            if (e.button === 0) mouse.left = false;
+            if (e.button === 2) mouse.right = false;
+        });
+
+        // Direct canvas touch support (tap/drag to aim & attack/place block)
+        canvas.addEventListener('touchstart', e => {
+            if (gameState !== 'playing') return;
+            e.preventDefault();
+            sfx.init();
+            const pos = getCanvasPos(e);
+            mouse.x = pos.x;
+            mouse.y = pos.y;
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+            mouse.left = true;
+            performLeftAction();
+        }, { passive: false });
+        canvas.addEventListener('touchmove', e => {
+            if (gameState !== 'playing') return;
+            e.preventDefault();
+            const pos = getCanvasPos(e);
+            mouse.x = pos.x;
+            mouse.y = pos.y;
+        }, { passive: false });
+        canvas.addEventListener('touchend', () => { mouse.left = false; });
+        canvas.addEventListener('touchcancel', () => { mouse.left = false; });
+
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+        canvas.addEventListener('wheel', e => {
+            if (gameState !== 'playing') return;
+            player.slot = (player.slot + (e.deltaY > 0 ? 1 : 4)) % 5;
+            buildMode = player.slot >= 2;
+            mineMode = player.slot === 1;
+            updateHUD();
+        });
+
+        document.querySelectorAll('.slot').forEach(el => {
+            el.addEventListener('click', () => {
+                player.slot = Number(el.dataset.slot);
+                buildMode = player.slot >= 2;
+                mineMode = player.slot === 1;
+                updateHUD();
+            });
+        });
+
+        document.getElementById('btn-play').addEventListener('click', promptTutorial);
+        document.getElementById('btn-restart').addEventListener('click', promptTutorial);
+        document.getElementById('btn-vic-restart').addEventListener('click', promptTutorial);
+        document.getElementById('btn-tut-yes').addEventListener('click', () => startGame(true));
+        document.getElementById('btn-tut-no').addEventListener('click', () => startGame(false));
+        document.getElementById('btn-tut-skip').addEventListener('click', () => stopTutorial(true));
+        document.getElementById('btn-tutorial').addEventListener('click', () => {
+            sfx.init();
+            if (gameState === 'playing') startTutorial();
+        });
+        const openAccountScreen = () => {
+            sfx.init();
+            document.getElementById('acc-error').textContent = '';
+            document.getElementById('account-screen').classList.remove('hidden');
+            syncAccountUI();
+        };
+        document.getElementById('btn-account').addEventListener('click', openAccountScreen);
+        document.getElementById('btn-title-account').addEventListener('click', openAccountScreen);
+        document.getElementById('btn-pause').addEventListener('click', () => { sfx.init(); togglePause(); });
+        document.getElementById('btn-resume').addEventListener('click', () => { sfx.init(); togglePause(); });
+        document.getElementById('btn-pause-account').addEventListener('click', openAccountScreen);
+        document.getElementById('btn-switch').addEventListener('click', () => { sfx.init(); togglePartner(); });
+        document.getElementById('btn-build').addEventListener('click', () => { sfx.init(); toggleBuildMode(); });
+        document.getElementById('btn-shop').addEventListener('click', () => { sfx.init(); if (gameState === 'playing') openShop(false); });
+        document.getElementById('btn-shop-close').addEventListener('click', closeShop);
+        document.getElementById('btn-mute').addEventListener('click', () => {
+            sfx.init();
+            const on = sfx.toggleMute();
+            document.getElementById('btn-mute').textContent = `SFX: ${on ? 'ON' : 'OFF'}`;
+        });
+        document.getElementById('btn-acc-close').addEventListener('click', () => {
+            document.getElementById('account-screen').classList.add('hidden');
+        });
+        document.getElementById('btn-acc-create').addEventListener('click', async () => {
+            const u = document.getElementById('acc-username').value.trim();
+            const p = document.getElementById('acc-password').value;
+            const err = document.getElementById('acc-error');
+            if (u.length < 2) { err.textContent = 'Username must be at least 2 chars.'; return; }
+            if (p.length < 3) { err.textContent = 'Password must be at least 3 chars.'; return; }
+            if (window.__onlineAPI) {
+                const res = await window.__onlineAPI.registerAccount(u, p, highScore, coins);
+                if (!res.ok && !res.offline) { err.textContent = res.error; return; }
+            }
+            const accs = loadAccounts();
+            accs[u] = { password: p, best: highScore, coins: coins, friends: [] };
+            saveAccounts(accs);
+            currentUser = u;
+            try { localStorage.setItem(CURRENT_USER_KEY, u); } catch (e) {}
+            sfx.powerup();
+            syncAccountUI();
+            updateHUD();
+            document.getElementById('account-screen').classList.add('hidden');
+        });
+        document.getElementById('btn-acc-signin').addEventListener('click', async () => {
+            const u = document.getElementById('acc-username').value.trim();
+            const p = document.getElementById('acc-password').value;
+            const err = document.getElementById('acc-error');
+            if (window.__onlineAPI) {
+                const res = await window.__onlineAPI.signInAccount(u, p);
+                if (res.ok && res.data) {
+                    currentUser = u;
+                    highScore = Math.max(highScore, res.data.best || 0);
+                    coins = res.data.coins || 0;
+                    try { localStorage.setItem(CURRENT_USER_KEY, u); } catch (e) {}
+                    sfx.powerup();
+                    syncAccountUI();
+                    updateHUD();
+                    document.getElementById('account-screen').classList.add('hidden');
+                    return;
+                } else if (!res.offline) {
+                    err.textContent = res.error;
+                    return;
+                }
+            }
+            const accs = loadAccounts();
+            if (!accs[u] || accs[u].password !== p) {
+                err.textContent = 'Invalid username or password.';
+                return;
+            }
+            currentUser = u;
+            try { localStorage.setItem(CURRENT_USER_KEY, u); } catch (e) {}
+            highScore = Math.max(highScore, accs[u].best || 0);
+            coins = accs[u].coins || 0;
+            sfx.powerup();
+            syncAccountUI();
+            updateHUD();
+            document.getElementById('account-screen').classList.add('hidden');
+        });
+        document.getElementById('btn-acc-signout').addEventListener('click', () => {
+            saveCurrentUserProgress(true);
+            if (window.__onlineAPI) window.__onlineAPI.leaveRoom(currentUser);
+            currentUser = null;
+            try { localStorage.removeItem(CURRENT_USER_KEY); } catch (e) {}
+            syncAccountUI();
+        });
+
+        document.getElementById('btn-mp-join').addEventListener('click', () => {
+            if (!currentUser || !window.__onlineAPI) return;
+            const code = (document.getElementById('mp-room-input').value.trim() || 'LOBBY').toUpperCase();
+            window.__onlineAPI.joinRoom(code, currentUser);
+            document.getElementById('mp-status-badge').textContent = `ROOM: ${code}`;
+            document.getElementById('btn-mp-leave').classList.remove('hidden');
+            sfx.powerup();
+        });
+        document.getElementById('btn-mp-leave').addEventListener('click', () => {
+            if (window.__onlineAPI) window.__onlineAPI.leaveRoom(currentUser);
+            document.getElementById('mp-status-badge').textContent = 'SOLO';
+            document.getElementById('btn-mp-leave').classList.add('hidden');
+        });
+
+        document.getElementById('btn-add-friend').addEventListener('click', async () => {
+            if (!currentUser) return;
+            const input = document.getElementById('friend-input');
+            const msg = document.getElementById('friend-msg');
+            const target = input.value.trim();
+            msg.style.color = '#ff4d6d';
+            if (target.length < 2) { msg.textContent = 'Enter a valid username.'; return; }
+            if (target === currentUser) { msg.textContent = "You can't invite yourself!"; return; }
+            if (window.__onlineAPI) {
+                const res = await window.__onlineAPI.sendInvite(currentUser, target);
+                if (!res.ok) { msg.textContent = res.error; return; }
+            }
+            input.value = '';
+            msg.style.color = '#86efac';
+            msg.textContent = `Invite sent to ${target}!`;
+            sfx.powerup();
+            renderFriendsList();
+        });
+        // Auto-restore signed-in account on load
+        try {
+            const savedUser = localStorage.getItem(CURRENT_USER_KEY);
+            const accs = loadAccounts();
+            if (savedUser && accs[savedUser]) {
+                currentUser = savedUser;
+                highScore = Math.max(highScore, accs[savedUser].best || 0);
+                coins = accs[savedUser].coins || 0;
+            }
+        } catch (e) {}
+        syncAccountUI();
+
+        // --- Mobile Touch Controls ---
+        const touchControls = document.getElementById('touch-controls');
+        const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+        if (isTouchDevice && touchControls) touchControls.classList.add('show');
+
+        document.getElementById('btn-touch-toggle').addEventListener('click', () => {
+            if (touchControls) touchControls.classList.toggle('show');
+        });
+
+        function bindHoldKey(id, code) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('touchstart', e => { e.preventDefault(); sfx.init(); keys[code] = true; }, { passive: false });
+            el.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; });
+            el.addEventListener('touchcancel', () => { keys[code] = false; });
+            el.addEventListener('mousedown', () => { sfx.init(); keys[code] = true; });
+            el.addEventListener('mouseup', () => { keys[code] = false; });
+            el.addEventListener('mouseleave', () => { keys[code] = false; });
+        }
+        bindHoldKey('touch-left', 'KeyA');
+        bindHoldKey('touch-right', 'KeyD');
+        bindHoldKey('touch-jump', 'Space');
+
+        document.getElementById('touch-attack').addEventListener('touchstart', e => {
+            e.preventDefault();
+            sfx.init();
+            mouse.left = true;
+            if (gameState === 'playing') performLeftAction();
+        }, { passive: false });
+        document.getElementById('touch-attack').addEventListener('touchend', () => { mouse.left = false; });
+        document.getElementById('touch-attack').addEventListener('touchcancel', () => { mouse.left = false; });
+        document.getElementById('touch-attack').addEventListener('mousedown', () => {
+            sfx.init();
+            mouse.left = true;
+            if (gameState === 'playing') performLeftAction();
+        });
+        document.getElementById('touch-attack').addEventListener('mouseup', () => { mouse.left = false; });
+
+        document.getElementById('touch-build').addEventListener('click', () => {
+            sfx.init();
+            toggleBuildMode();
+        });
+        document.getElementById('touch-switch').addEventListener('click', () => {
+            sfx.init();
+            togglePartner();
+        });
+        document.getElementById('touch-mine').addEventListener('click', () => {
+            sfx.init();
+            toggleMineMode();
+        });
+
+        // --- Start World & Render Loop ---
+        generateWorld();
+        updateHUD();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
