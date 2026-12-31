@@ -741,7 +741,7 @@
                 <div class="pixel-panel">
                     <div class="stat-row">
                         <span style="color:#ffd166;">HP</span>
-                        <span id="hp-text">200/200</span>
+                        <span id="hp-text">KING 400/400</span>
                     </div>
                     <div class="hearts" id="hearts-container"></div>
                 </div>
@@ -860,6 +860,29 @@
                             <rect x="6" y="6" width="4" height="4" fill="#38bdf8"/>
                         </svg>
                         <span class="slot-count" id="count-marble">0</span>
+                    </div>
+                    <div class="slot" data-slot="5" title="Catapult (Place & Click to Fire)">
+                        <span class="slot-key">6</span>
+                        <svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;">
+                            <rect x="2" y="11" width="12" height="3" fill="#8c5a32"/>
+                            <rect x="3" y="12" width="3" height="3" fill="#475569"/>
+                            <rect x="10" y="12" width="3" height="3" fill="#475569"/>
+                            <rect x="7" y="7" width="2" height="5" fill="#6b4423"/>
+                            <rect x="4" y="5" width="9" height="2" fill="#a16207"/>
+                            <rect x="2" y="3" width="4" height="3" fill="#cbd5e1"/>
+                        </svg>
+                        <span class="slot-count" id="count-catapult">0</span>
+                    </div>
+                    <div class="slot" data-slot="6" title="Window Block (Shoot Through, Easy to Break)">
+                        <span class="slot-key">7</span>
+                        <svg width="22" height="22" viewBox="0 0 16 16" style="image-rendering:pixelated;">
+                            <rect x="1" y="1" width="14" height="14" fill="#64748b"/>
+                            <rect x="3" y="3" width="10" height="10" fill="#bae6fd" fill-opacity="0.65"/>
+                            <rect x="7" y="1" width="2" height="14" fill="#64748b"/>
+                            <rect x="1" y="7" width="14" height="2" fill="#64748b"/>
+                            <rect x="4" y="4" width="2" height="2" fill="#ffffff" fill-opacity="0.8"/>
+                        </svg>
+                        <span class="slot-count" id="count-window">0</span>
                     </div>
                 </div>
                 <div class="hint-bar">A/D: Move &bull; W/Space: Jump &bull; Shift: Dash &bull; Q/E: Switch Hero &bull; B: Build Mode &bull; M: Mine &bull; LMB: Attack/Build &bull; RMB: Place/Bolt</div>
@@ -1086,7 +1109,28 @@
                     <div><span>Left Click / Tap:</span> Attack / Mine / Place</div>
                     <div><span>Right Click:</span> Place / Bolt</div>
                 </div>
-                <button class="pixel-btn primary" id="btn-resume" style="font-size:11px; padding:12px 24px;">RESUME</button>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button class="pixel-btn primary" id="btn-resume" style="font-size:11px; padding:12px 24px;">RESUME</button>
+                    <button class="pixel-btn" id="btn-patch-notes" style="font-size:10px; padding:12px 18px; border-color:#38bdf8; color:#38bdf8;">PATCH NOTES</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patch Notes Overlay -->
+        <div class="overlay-screen hidden" id="patch-notes-screen">
+            <div class="overlay-card" style="max-width:480px; border-color:#38bdf8;">
+                <h1 class="game-title" style="color:#38bdf8; text-shadow:4px 4px 0 #000; font-size:clamp(16px,3.4vw,22px);">PATCH NOTES</h1>
+                <div style="text-align:left; font-size:8px; line-height:1.9; color:#f8fafc; background:#0f172a; border:2px solid #475569; border-radius:6px; padding:14px; margin:14px 0 18px;">
+                    <div style="color:#86efac; margin-bottom:4px;">NEW:</div>
+                    <div style="margin-bottom:10px; color:#cbd5e1;">Catapult, items icon, Mega Heal and Max Heal</div>
+                    <div style="color:#ff4d6d; margin-bottom:4px;">NERF NOTES:</div>
+                    <div style="margin-bottom:10px; color:#cbd5e1;">The waves will be longer</div>
+                    <div style="color:#fde047; margin-bottom:4px;">UPGRADES:</div>
+                    <div style="margin-bottom:10px; color:#cbd5e1;">Armour or weapon upgrades now last 5 waves</div>
+                    <div style="color:#38bdf8; margin-bottom:4px;">FEATURED:</div>
+                    <div style="color:#cbd5e1;">Windows — a block that breaks easily but can be shot through</div>
+                </div>
+                <button class="pixel-btn primary" id="btn-patch-close" style="font-size:10px; padding:10px 22px; background:#0284c7; box-shadow:0 4px 0 #0369a1;">CLOSE</button>
             </div>
         </div>
     <script type="module">
@@ -1403,7 +1447,7 @@
         const TILE = 32;
         const WORLD_W = 80;
         const WORLD_H = 30;
-        const T_AIR = 0, T_LIGHT = 1, T_DARK = 2, T_MARBLE = 3, T_OBSIDIAN = 4;
+        const T_AIR = 0, T_LIGHT = 1, T_DARK = 2, T_MARBLE = 3, T_OBSIDIAN = 4, T_WINDOW = 5;
         let world = [];
         let bgTiles = [];
 
@@ -1448,6 +1492,8 @@
         let wittyAliens = [];
 
         let enemies = [];
+        let catapults = [];
+        let tempUpgrades = [];
         let allies = [];
             wittyAliens = [];
             alienBossDefeated = false;
@@ -1468,8 +1514,10 @@
         const player = {
             x: WORLD_W * TILE / 2, y: 12 * TILE, w: 24, h: 32,
             vx: 0, vy: 0, facing: 1, onGround: false,
-            hp: 200, maxHp: 200,
-            lightBlocks: 16, darkBlocks: 16, marbleBlocks: 0,
+            hp: 400, maxHp: 400,
+            knightHp: 400, knightMaxHp: 400,
+            queenHp: 200, queenMaxHp: 200,
+            lightBlocks: 16, darkBlocks: 16, marbleBlocks: 0, windowBlocks: 0, catapults: 0,
             slot: 0, role: 'knight', invuln: 0,
             attackCooldown: 0, boltCooldown: 0, placeCooldown: 0,
             dashCooldown: 0, dashTimer: 0, dashDir: 1,
@@ -1601,7 +1649,12 @@
                     if (y >= WORLD_H - 2) {
                         world[y][x] = T_OBSIDIAN;
                     } else if (y >= 16) {
-                        world[y][x] = (x + y) % 2 === 0 ? T_LIGHT : T_DARK;
+                        // 8% chance for reinforced (marble) blocks underground (below surface layer)
+                        if (y >= 17 && Math.random() < 0.08) {
+                            world[y][x] = T_MARBLE;
+                        } else {
+                            world[y][x] = (x + y) % 2 === 0 ? T_LIGHT : T_DARK;
+                        }
                     } else {
                         world[y][x] = T_AIR;
                     }
@@ -1611,10 +1664,15 @@
             player.y = 14 * TILE;
             player.vx = 0;
             player.vy = 0;
-            player.hp = player.maxHp;
+            player.knightHp = player.knightMaxHp;
+            player.queenHp = player.queenMaxHp;
+            player.maxHp = player.role === 'queen' ? player.queenMaxHp : player.knightMaxHp;
+            player.hp = player.role === 'queen' ? player.queenHp : player.knightHp;
             player.lightBlocks = 16;
             player.darkBlocks = 16;
             player.marbleBlocks = 0;
+            player.windowBlocks = 0;
+            player.catapults = 0;
             player.invuln = 0;
             queenPartner.x = player.x - 36;
             queenPartner.y = player.y - 18;
@@ -1858,7 +1916,33 @@
 
         function startWave(w) {
             wave = w;
-            waveEnemiesLeft = 4 + wave * 2;
+            // Reload catapults every new wave
+            catapults.forEach(c => { c.ready = true; });
+            // Tick down 5-wave sword/bow & armor upgrades
+            if (tempUpgrades.length > 0) {
+                for (let i = tempUpgrades.length - 1; i >= 0; i--) {
+                    const u = tempUpgrades[i];
+                    u.wavesLeft--;
+                    if (u.wavesLeft <= 0) {
+                        if (u.type === 'dmg') {
+                            dmgBonus = Math.max(0, dmgBonus - u.amount);
+                        } else if (u.type === 'maxhp') {
+                            player.maxHp = Math.max(50, player.maxHp - u.amount);
+                            player.hp = Math.min(player.hp, player.maxHp);
+                            if (player.role === 'knight') {
+                                player.knightMaxHp = player.maxHp;
+                                player.knightHp = player.hp;
+                            } else {
+                                player.queenMaxHp = player.maxHp;
+                                player.queenHp = player.hp;
+                            }
+                        }
+                        spawnFloatingText(player.x + player.w / 2, player.y - 26, `${u.name} EXPIRED`, '#f87171');
+                        tempUpgrades.splice(i, 1);
+                    }
+                }
+            }
+            waveEnemiesLeft = 8 + wave * 4;
             spawnTimer = 30;
             if (wave === 100) {
                 showBanner('FINAL BOSS: GRANDMASTER TITAN!');
@@ -1991,13 +2075,20 @@
             comboTimer = 0;
             enemies = [];
             allies = [];
+            catapults = [];
+            tempUpgrades = [];
             projectiles = [];
             particles = [];
             floatingTexts = [];
             drops = [];
             playerAttacker = null;
             playerAttackerTimer = 0;
-            player.maxHp = 200;
+            player.knightMaxHp = 400;
+            player.queenMaxHp = 200;
+            player.knightHp = 400;
+            player.queenHp = 200;
+            player.maxHp = player.role === 'queen' ? 200 : 400;
+            player.hp = player.maxHp;
             player.superTimer = 0;
             player.speedTimer = 0;
             player.rapidTimer = 0;
@@ -2084,15 +2175,88 @@
             sfx.bolt();
         }
 
+
+        function placeCatapultAtMouse() {
+            if (player.catapults <= 0) return;
+            const tx = Math.floor(mouse.worldX / TILE);
+            const ty = Math.floor(mouse.worldY / TILE);
+            const dist = Math.hypot((tx + 0.5) * TILE - (player.x + player.w / 2), (ty + 0.5) * TILE - (player.y + player.h / 2));
+            if (dist > TILE * 6) return;
+            // Snap to ground below cursor if air, or right above solid tile
+            let gy = ty;
+            while (gy < WORLD_H - 1 && !isSolid(tx, gy + 1)) gy++;
+            // Occupies 2 blocks of space: tx and tx + 1
+            const cx = (tx + 1) * TILE;
+            const cy = (gy + 1) * TILE;
+            catapults.push({
+                x: cx, y: cy, w: TILE * 2, h: TILE,
+                ready: true, fireAnim: 0
+            });
+            player.catapults--;
+            sfx.place();
+            spawnParticles(cx, cy - 10, '#a16207', 8, 2.5);
+            spawnFloatingText(cx, cy - 30, 'CATAPULT PLACED!', '#fde047');
+            updateHUD();
+        }
+
+        function tryClickCatapult() {
+            for (const c of catapults) {
+                const hit = mouse.worldX >= c.x - TILE && mouse.worldX <= c.x + TILE &&
+                            mouse.worldY >= c.y - 44 && mouse.worldY <= c.y + 8;
+                if (hit) {
+                    if (!c.ready) {
+                        spawnFloatingText(c.x, c.y - 34, 'RELOADING (1 WAVE)', '#f87171');
+                        return true;
+                    }
+                    c.ready = false;
+                    c.fireAnim = 18;
+                    sfx.kill();
+                    screenShake = Math.max(screenShake, 10);
+                    // Fire AoE boulder at nearest enemy (or in front of catapult)
+                    let tx = c.x + player.facing * 180;
+                    let ty = c.y - 16;
+                    if (enemies.length > 0) {
+                        let nearest = null;
+                        let bestD = Infinity;
+                        for (const en of enemies) {
+                            const d = Math.hypot((en.x + en.w / 2) - c.x, (en.y + en.h / 2) - c.y);
+                            if (d < bestD) { bestD = d; nearest = en; }
+                        }
+                        if (nearest) {
+                            tx = nearest.x + nearest.w / 2;
+                            ty = nearest.y + nearest.h / 2;
+                        }
+                    }
+                    const aoeRadius = 150;
+                    spawnParticles(tx, ty, '#fbbf24', 24, 5.5);
+                    spawnParticles(tx, ty, '#94a3b8', 16, 4.5);
+                    spawnFloatingText(tx, ty - 24, 'BOOM! 260 DMG!', '#fde047');
+                    for (const en of enemies) {
+                        const d = Math.hypot((en.x + en.w / 2) - tx, (en.y + en.h / 2) - ty);
+                        if (d <= aoeRadius) {
+                            damageEnemy(en, 260, Math.sign((en.x + en.w / 2) - tx || 1) * 8, -5.5, tx, ty, true);
+                        }
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
         function performLeftAction() {
             if (tutorialActive && tutorialStep === 2) completeTutorialStep();
+            if (tryClickCatapult()) return;
+            if (player.slot === 5) {
+                placeCatapultAtMouse();
+                return;
+            }
             if (mineMode) {
                 mineTileAtMouse();
                 return;
             }
 
-            if (buildMode || player.slot === 2 || player.slot === 3 || player.slot === 4) {
-                const placeType = player.slot === 4 ? T_MARBLE : (player.slot === 3 ? T_DARK : T_LIGHT);
+            if (buildMode || player.slot === 2 || player.slot === 3 || player.slot === 4 || player.slot === 6) {
+                const placeType = player.slot === 6 ? T_WINDOW : (player.slot === 4 ? T_MARBLE : (player.slot === 3 ? T_DARK : T_LIGHT));
                 placeTileAtMouse(placeType);
                 return;
             }
@@ -2193,8 +2357,8 @@
         }
 
         function performRightAction() {
-            if (buildMode || player.slot === 2 || player.slot === 3 || player.slot === 4) {
-                const placeType = player.slot === 4 ? T_MARBLE : (player.slot === 3 ? T_DARK : T_LIGHT);
+            if (buildMode || player.slot === 2 || player.slot === 3 || player.slot === 4 || player.slot === 6) {
+                const placeType = player.slot === 6 ? T_WINDOW : (player.slot === 4 ? T_MARBLE : (player.slot === 3 ? T_DARK : T_LIGHT));
                 placeTileAtMouse(placeType);
             } else if (player.boltCooldown <= 0) {
                 player.boltCooldown = player.rapidTimer > 0 ? 14 : 26;
@@ -2227,18 +2391,19 @@
                     miningTarget.ty = ty;
                     miningTarget.progress = 0;
                 }
-                miningTarget.progress += pickaxeSpeed;
+                miningTarget.progress += (t === T_WINDOW ? pickaxeSpeed * 3.5 : pickaxeSpeed);
                 if (Math.floor(miningTarget.progress) % 10 === 0 && miningTarget.progress > 0) {
-                    const col = t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863';
+                    const col = t === T_WINDOW ? '#bae6fd' : (t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863');
                     spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 3, 1.8);
                     sfx.mine();
                 }
-                if (miningTarget.progress >= MINE_TIME) {
+                if (miningTarget.progress >= (t === T_WINDOW ? 16 : MINE_TIME)) {
                     setTile(tx, ty, T_AIR);
                     sfx.mine();
-                    const col = t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863';
+                    const col = t === T_WINDOW ? '#bae6fd' : (t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863');
                     spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 10, 2.8);
-                    if (t === T_MARBLE) player.marbleBlocks++;
+                    if (t === T_WINDOW) player.windowBlocks++;
+                    else if (t === T_MARBLE) player.marbleBlocks++;
                     else if (t === T_LIGHT) player.lightBlocks++;
                     else player.darkBlocks++;
                     miningTarget.tx = -1;
@@ -2292,7 +2457,8 @@
                 sfx.mine();
                 const col = best.t === T_LIGHT || best.t === T_MARBLE ? '#f0e6d2' : '#4f4863';
                 spawnParticles(best.bx, best.by, col, 10, 2.8);
-                if (best.t === T_MARBLE) player.marbleBlocks++;
+                if (best.t === T_WINDOW) player.windowBlocks++;
+                else if (best.t === T_MARBLE) player.marbleBlocks++;
                 else if (best.t === T_LIGHT) player.lightBlocks++;
                 else player.darkBlocks++;
                 score += 5;
@@ -2304,7 +2470,7 @@
 
         function placeTileAtMouse(tileType) {
             if (player.placeCooldown > 0) return;
-            const count = tileType === T_MARBLE ? player.marbleBlocks : (tileType === T_LIGHT ? player.lightBlocks : player.darkBlocks);
+            const count = tileType === T_WINDOW ? player.windowBlocks : (tileType === T_MARBLE ? player.marbleBlocks : (tileType === T_LIGHT ? player.lightBlocks : player.darkBlocks));
             if (count <= 0) return;
 
             mouse.worldX = mouse.x + camera.x;
@@ -2322,12 +2488,13 @@
                 const hitsEnemy = enemies.some(en => aabbOverlap(en, tileBox));
                 if (!hitsPlayer && !hitsEnemy) {
                     setTile(tx, ty, tileType);
-                    if (tileType === T_MARBLE) player.marbleBlocks--;
+                    if (tileType === T_WINDOW) player.windowBlocks--;
+                    else if (tileType === T_MARBLE) player.marbleBlocks--;
                     else if (tileType === T_LIGHT) player.lightBlocks--;
                     else player.darkBlocks--;
                     player.placeCooldown = 8;
                     sfx.place();
-                    const col = tileType === T_MARBLE ? '#38bdf8' : (tileType === T_LIGHT ? '#f0e6d2' : '#4f4863');
+                    const col = tileType === T_WINDOW ? '#bae6fd' : (tileType === T_MARBLE ? '#38bdf8' : (tileType === T_LIGHT ? '#f0e6d2' : '#4f4863'));
                     spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 6, 2);
                     updateHUD();
                 }
@@ -2433,14 +2600,41 @@
             updateHUD();
 
             if (player.hp <= 0) {
-                gameState = 'gameover';
-                saveLastGameCoins();
-                saveBestScore();
-                document.getElementById('go-wave').textContent = wave;
-                document.getElementById('go-score').textContent = score;
-                document.getElementById('go-best').textContent = highScore;
-                document.getElementById('go-kills').textContent = kills;
-                document.getElementById('gameover-screen').classList.remove('hidden');
+                // Save fallen hero's HP as 0
+                if (player.role === 'knight') {
+                    player.knightHp = 0;
+                    player.knightMaxHp = player.maxHp;
+                } else {
+                    player.queenHp = 0;
+                    player.queenMaxHp = player.maxHp;
+                }
+
+                const otherRole = player.role === 'knight' ? 'queen' : 'knight';
+                const otherHp = otherRole === 'knight' ? player.knightHp : player.queenHp;
+
+                if (otherHp > 0) {
+                    // Auto-switch to the surviving hero
+                    const fallenName = player.role === 'knight' ? 'KING' : 'QUEEN';
+                    player.role = otherRole;
+                    player.hp = otherRole === 'knight' ? player.knightHp : player.queenHp;
+                    player.maxHp = otherRole === 'knight' ? player.knightMaxHp : player.queenMaxHp;
+                    player.invuln = 90;
+                    queenPartner.active = false;
+                    sfx.hurt();
+                    spawnFloatingText(player.x + player.w / 2, player.y - 26, `${fallenName} FALLEN! SWITCHED TO ${otherRole === 'knight' ? 'KING' : 'QUEEN'}!`, '#fde047');
+                    spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#fde047', 16, 4);
+                    updateHUD();
+                } else {
+                    // No other hero left -> CHECKMATE
+                    gameState = 'gameover';
+                    saveLastGameCoins();
+                    saveBestScore();
+                    document.getElementById('go-wave').textContent = wave;
+                    document.getElementById('go-score').textContent = score;
+                    document.getElementById('go-best').textContent = highScore;
+                    document.getElementById('go-kills').textContent = kills;
+                    document.getElementById('gameover-screen').classList.remove('hidden');
+                }
             }
         }
 
@@ -2530,7 +2724,7 @@
                             const superMult = player.superTimer > 0 ? 2 : 1;
                             damageEnemy(
                                 en,
-                                ((isCrit ? 46 : 26) + dmgBonus) * superMult,
+                                ((isCrit ? 70 : 45) + dmgBonus) * superMult,
                                 player.facing * (isCrit ? 7.8 : 6.2),
                                 isCrit ? -5.6 : -4.2,
                                 (tipX + en.x + en.w / 2) / 2,
@@ -2650,10 +2844,10 @@
             if (mouse.right) performRightAction();
             if (waveEnemiesLeft > 0) {
                 spawnTimer--;
-                if (spawnTimer <= 0 && enemies.length < 12) {
+                if (spawnTimer <= 0 && enemies.length < 22) {
                     spawnEnemy();
                     waveEnemiesLeft--;
-                    spawnTimer = Math.max(35, 88 - wave * 5);
+                    spawnTimer = Math.max(20, 56 - wave * 4);
                 }
             } else if (!tutorialActive && !intermissionActive && enemies.length === 0) {
                 const isClient = currentUser && window.__onlineAPI && window.__onlineAPI.getRoom() && !window.__onlineAPI.isHost(currentUser);
@@ -2875,27 +3069,7 @@
                             });
                         }
                     }
-                } else if (en.type === 'alienboss') {
-                // Saucer + glowing green dome
-                ctx.fillStyle = en.flash > 0 ? '#ffffff' : '#334155';
-                ctx.fillRect(-26, -24, 52, 16);
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(-20, -28, 40, 6);
-                // Green alien head inside dome
-                ctx.fillStyle = '#22c55e';
-                ctx.fillRect(-12, -46, 24, 18);
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(-8, -40, 6, 7);
-                ctx.fillRect(2, -40, 6, 7);
-                ctx.fillStyle = '#fef08a';
-                ctx.fillRect(-22, -16, 6, 4);
-                ctx.fillRect(-3, -16, 6, 4);
-                ctx.fillRect(16, -16, 6, 4);
-                // Antenna
-                ctx.fillStyle = '#86efac';
-                ctx.fillRect(-2, -56, 4, 10);
-                ctx.fillRect(-4, -58, 8, 4);
-            } else if (en.type === 'titan') {
+                } else if (en.type === 'titan') {
                     en.vx += (en.facing * 2.1 - en.vx) * 0.07;
                     if (en.onGround && Math.abs(dx) > 140 && en.aiTimer % 40 === 0) {
                         en.vy = -10.5;
@@ -2958,7 +3132,7 @@
                             spawnParticles((targetTx + 0.5) * TILE, (targetTy + 0.5) * TILE, col, 3, 1.8);
                             sfx.mine();
                         }
-                        const breakTime = t === T_MARBLE ? 285 : 95;
+                        const breakTime = t === T_MARBLE ? 285 : (t === T_WINDOW ? 30 : 95);
                         if (en.mineProgress >= breakTime) {
                             setTile(targetTx, targetTy, T_AIR);
                             sfx.mine();
@@ -2996,7 +3170,8 @@
                 p.life--;
                 const tx = Math.floor((p.x + p.w / 2) / TILE);
                 const ty = Math.floor((p.y + p.h / 2) / TILE);
-                if (p.life <= 0 || isSolid(tx, ty)) {
+                const hitTile = getTile(tx, ty);
+                if (p.life <= 0 || (hitTile !== T_AIR && hitTile !== T_WINDOW)) {
                     if (!p.fromPlayer && isSolid(tx, ty)) {
                         const t = getTile(tx, ty);
                         if (t !== T_AIR && t !== T_OBSIDIAN && t !== T_MARBLE) {
@@ -3093,6 +3268,22 @@
         function drawTile(tx, ty, t) {
             const x = tx * TILE;
             const y = ty * TILE;
+            if (t === T_WINDOW) {
+                // Semi-transparent glass pane with wooden/iron frame & crossbars
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+                ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.fillRect(x + 5, y + 5, 5, 5);
+                ctx.fillRect(x + 19, y + 19, 4, 4);
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(x, y, TILE, 3);
+                ctx.fillRect(x, y + TILE - 3, TILE, 3);
+                ctx.fillRect(x, y, 3, TILE);
+                ctx.fillRect(x + TILE - 3, y, 3, TILE);
+                ctx.fillRect(x + TILE / 2 - 1, y, 2, TILE);
+                ctx.fillRect(x, y + TILE / 2 - 1, TILE, 2);
+                return;
+            }
             let main, hi, sh, inner;
             if (t === T_LIGHT) { main = '#f0e6d2'; hi = '#fffaf0'; sh = '#c7b89c'; inner = '#e5d7be'; }
             else if (t === T_DARK) { main = '#3a3548'; hi = '#544d66'; sh = '#211d29'; inner = '#302b3c'; }
@@ -3275,6 +3466,66 @@
                 ctx.fillRect(-2, -68, 4, 10);
                 ctx.fillStyle = '#ff4d6d';
                 ctx.fillRect(en.facing > 0 ? 2 : -10, -44, 6, 4);
+            } else if (en.type === 'alienboss') {
+                // Witty Alien Mothership Boss — custom pixel art
+                const hoverBob = Math.sin(time * 0.12) * 3;
+                ctx.translate(0, hoverBob);
+                const f = en.flash > 0;
+                // Tractor beam glow underneath saucer
+                ctx.fillStyle = 'rgba(74, 222, 128, 0.22)';
+                ctx.fillRect(-16, -4, 32, 10);
+                // Saucer landing skids
+                ctx.fillStyle = f ? '#ffffff' : '#1e293b';
+                ctx.fillRect(-22, -8, 10, 4);
+                ctx.fillRect(12, -8, 10, 4);
+                // Main saucer body
+                ctx.fillStyle = f ? '#ffffff' : '#334155';
+                ctx.fillRect(-30, -24, 60, 14);
+                ctx.fillStyle = f ? '#ffffff' : '#475569';
+                ctx.fillRect(-24, -29, 48, 6);
+                ctx.fillStyle = f ? '#ffffff' : '#64748b';
+                ctx.fillRect(-20, -32, 40, 4);
+                // Rim bevel highlight
+                ctx.fillStyle = f ? '#ffffff' : '#94a3b8';
+                ctx.fillRect(-28, -22, 56, 2);
+                // Pulsing saucer rim lights
+                const lightCol = Math.floor(time / 10) % 2 === 0 ? '#fef08a' : '#4ade80';
+                ctx.fillStyle = lightCol;
+                ctx.fillRect(-24, -17, 6, 4);
+                ctx.fillRect(-11, -17, 6, 4);
+                ctx.fillRect(5, -17, 6, 4);
+                ctx.fillRect(18, -17, 6, 4);
+                // Translucent glass dome
+                ctx.fillStyle = f ? '#ffffff' : 'rgba(134, 239, 172, 0.28)';
+                ctx.fillRect(-18, -50, 36, 18);
+                ctx.fillStyle = f ? '#ffffff' : 'rgba(187, 247, 208, 0.45)';
+                ctx.fillRect(-14, -52, 28, 4);
+                // Dome shine
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.fillRect(-14, -48, 4, 8);
+                // Witty green alien head inside dome
+                ctx.fillStyle = f ? '#ffffff' : '#16a34a';
+                ctx.fillRect(-11, -48, 22, 16);
+                ctx.fillStyle = f ? '#ffffff' : '#22c55e';
+                ctx.fillRect(-9, -46, 18, 12);
+                // Big dark eyes with white glint
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-8, -43, 6, 7);
+                ctx.fillRect(2, -43, 6, 7);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-6, -42, 2, 2);
+                ctx.fillRect(4, -42, 2, 2);
+                // Witty smirk
+                ctx.fillStyle = '#14532d';
+                ctx.fillRect(-4, -34, 7, 2);
+                ctx.fillRect(3, -36, 2, 2);
+                // Twin glowing antennae
+                ctx.fillStyle = '#86efac';
+                ctx.fillRect(-10, -59, 3, 7);
+                ctx.fillRect(7, -59, 3, 7);
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(-11, -62, 5, 4);
+                ctx.fillRect(6, -62, 5, 4);
             } else if (en.type === 'titan') {
                 // Massive Giant Obsidian King
                 ctx.fillStyle = en.flash > 0 ? '#ffffff' : '#1e1b4b';
@@ -3420,7 +3671,7 @@
             });
 
             // Color-coded block placement / mining cursor highlight
-            if (gameState === 'playing' && (mineMode || buildMode || player.slot === 1 || player.slot === 2 || player.slot === 3 || player.slot === 4)) {
+            if (gameState === 'playing' && (mineMode || buildMode || player.slot === 1 || player.slot === 2 || player.slot === 3 || player.slot === 4 || player.slot === 6)) {
                 const tx = Math.floor(mouse.worldX / TILE);
                 const ty = Math.floor(mouse.worldY / TILE);
                 const inBounds = tx >= 0 && tx < WORLD_W && ty >= 0 && ty < WORLD_H;
@@ -3579,6 +3830,36 @@
                 drawEnemy(al);
                 ctx.fillStyle = '#89d2dc';
                 ctx.fillRect(Math.floor(al.x + al.w / 2 - 3), Math.floor(al.y - 14), 6, 4);
+            });
+            catapults.forEach(c => {
+                if (c.fireAnim > 0) c.fireAnim--;
+                const cx = Math.floor(c.x);
+                const cy = Math.floor(c.y);
+                ctx.save();
+                // 2-block-wide wooden frame (64px)
+                ctx.fillStyle = '#8c5a32';
+                ctx.fillRect(cx - 30, cy - 14, 60, 10);
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(cx - 24, cy - 8, 12, 8);
+                ctx.fillRect(cx + 12, cy - 8, 12, 8);
+                ctx.fillStyle = '#6b4423';
+                ctx.fillRect(cx - 5, cy - 28, 10, 16);
+                ctx.fillStyle = c.ready ? '#eab308' : '#64748b';
+                if (c.fireAnim > 0) {
+                    ctx.fillRect(cx - 4, cy - 38, 28, 6);
+                } else {
+                    ctx.fillRect(cx - 28, cy - 28, 32, 6);
+                }
+                if (c.ready) {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx - 31, cy - 36, 12, 9);
+                } else {
+                    ctx.font = '7px "Press Start 2P", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#f87171';
+                    ctx.fillText('RELOAD', cx, cy - 38);
+                }
+                ctx.restore();
             });
             drawPlayer();
             wittyAliens.forEach(wa => {
@@ -3750,7 +4031,8 @@
         }
 
         function updateHUD() {
-            document.getElementById('hp-text').textContent = `${player.hp}/${player.maxHp}`;
+            const roleLabel = player.role === 'queen' ? 'QUEEN' : 'KING';
+            document.getElementById('hp-text').textContent = `${roleLabel} ${player.hp}/${player.maxHp}`;
             document.getElementById('wave-text').textContent = wave;
             document.getElementById('score-text').textContent = score;
             document.getElementById('best-text').textContent = highScore;
@@ -3760,6 +4042,10 @@
             document.getElementById('count-dark').textContent = player.darkBlocks;
             const marbleEl = document.getElementById('count-marble');
             if (marbleEl) marbleEl.textContent = player.marbleBlocks;
+            const catEl = document.getElementById('count-catapult');
+            if (catEl) catEl.textContent = player.catapults;
+            const winEl = document.getElementById('count-window');
+            if (winEl) winEl.textContent = player.windowBlocks;
             const comboBadge = document.getElementById('combo-badge');
             if (comboBadge) {
                 if (comboCount >= 3) {
@@ -3836,10 +4122,28 @@
             {
                 id: 'heal',
                 name: 'Royal Potion',
-                desc: 'Heal +40 HP',
+                desc: 'Heal +40 HP (active hero)',
                 cost: 50,
                 buy: () => {
                     player.hp = Math.min(player.maxHp, player.hp + 40);
+                }
+            },
+            {
+                id: 'mega_heal',
+                name: 'Mega Heal',
+                desc: 'Heal +100 HP (active hero only)',
+                cost: 75,
+                buy: () => {
+                    player.hp = Math.min(player.maxHp, player.hp + 100);
+                }
+            },
+            {
+                id: 'max_heal',
+                name: 'Max Heal',
+                desc: 'Heal to Full HP (active hero only)',
+                cost: 150,
+                buy: () => {
+                    player.hp = player.maxHp;
                 }
             },
             {
@@ -3859,6 +4163,15 @@
                 cost: 10,
                 buy: () => {
                     player.marbleBlocks += 1;
+                }
+            },
+            {
+                id: 'window_block',
+                name: 'Window Block',
+                desc: 'Shoot right through it! Easy to break (slot 7)',
+                cost: 15,
+                buy: () => {
+                    player.windowBlocks += 1;
                 }
             },
             {
@@ -3892,60 +4205,76 @@
                 }
             },
             {
+                id: 'catapult',
+                name: 'Catapult',
+                desc: 'Place from slot 6 & click to fire AoE (1 wave reload)',
+                cost: 300,
+                buy: () => {
+                    player.catapults += 1;
+                    spawnFloatingText(player.x + player.w / 2, player.y - 24, 'CATAPULT ADDED (SLOT 6)!', '#fde047');
+                }
+            },
+            {
                 id: 'dmg',
                 name: 'Sharp Blade',
-                desc: '+8 Sword & Arrow Damage',
+                desc: '+8 Sword & Bow Damage (5 waves)',
                 cost: 175,
                 buy: () => {
                     dmgBonus += 8;
+                    tempUpgrades.push({ type: 'dmg', name: 'Sharp Blade', amount: 8, wavesLeft: 5 });
                 }
             },
             {
                 id: 'dmg2',
                 name: 'Knight Greatsword',
-                desc: '+18 Sword & Arrow Damage',
+                desc: '+18 Sword & Bow Damage (5 waves)',
                 cost: 325,
                 buy: () => {
                     dmgBonus += 18;
+                    tempUpgrades.push({ type: 'dmg', name: 'Knight Greatsword', amount: 18, wavesLeft: 5 });
                 }
             },
             {
                 id: 'dmg3',
                 name: 'Royal Excalibur',
-                desc: '+35 Sword & Arrow Damage',
+                desc: '+35 Sword & Bow Damage (5 waves)',
                 cost: 550,
                 buy: () => {
                     dmgBonus += 35;
+                    tempUpgrades.push({ type: 'dmg', name: 'Royal Excalibur', amount: 35, wavesLeft: 5 });
                 }
             },
             {
                 id: 'maxhp',
                 name: 'Golden Armor',
-                desc: '+20 Max HP & Heal +20',
+                desc: '+20 Max HP & Heal +20 (5 waves)',
                 cost: 200,
                 buy: () => {
                     player.maxHp += 20;
                     player.hp = Math.min(player.maxHp, player.hp + 20);
+                    tempUpgrades.push({ type: 'maxhp', name: 'Golden Armor', amount: 20, wavesLeft: 5 });
                 }
             },
             {
                 id: 'armor2',
                 name: 'Diamond Plate',
-                desc: '+45 Max HP & Heal +45',
+                desc: '+45 Max HP & Heal +45 (5 waves)',
                 cost: 375,
                 buy: () => {
                     player.maxHp += 45;
                     player.hp = Math.min(player.maxHp, player.hp + 45);
+                    tempUpgrades.push({ type: 'maxhp', name: 'Diamond Plate', amount: 45, wavesLeft: 5 });
                 }
             },
             {
                 id: 'armor3',
                 name: 'Grandmaster Aegis',
-                desc: '+80 Max HP & Full Heal',
+                desc: '+80 Max HP & Full Heal (5 waves)',
                 cost: 600,
                 buy: () => {
                     player.maxHp += 80;
                     player.hp = player.maxHp;
+                    tempUpgrades.push({ type: 'maxhp', name: 'Grandmaster Aegis', amount: 80, wavesLeft: 5 });
                 }
             },
             {
@@ -3977,6 +4306,52 @@
             }
         ];
 
+        function getShopIconSvg(id) {
+            const s = 'width="32" height="32" viewBox="0 0 16 16" style="image-rendering:pixelated; display:block; flex-shrink:0;"';
+            switch (id) {
+                case 'heal':
+                    return `<svg ${s}><rect x="6" y="2" width="4" height="2" fill="#d6c9b4"/><rect x="5" y="4" width="6" height="2" fill="#e2e8f0"/><rect x="3" y="6" width="10" height="8" rx="1" fill="#f87171"/><rect x="4" y="7" width="8" height="6" fill="#ef4444"/><rect x="5" y="8" width="2" height="3" fill="#fca5a5"/></svg>`;
+                case 'mega_heal':
+                    return `<svg ${s}><rect x="6" y="1" width="4" height="2" fill="#fde047"/><rect x="5" y="3" width="6" height="2" fill="#e2e8f0"/><rect x="2" y="5" width="12" height="9" rx="1" fill="#fb7185"/><rect x="4" y="7" width="8" height="6" fill="#e11d48"/><rect x="7" y="7" width="2" height="6" fill="#fff"/><rect x="5" y="9" width="6" height="2" fill="#fff"/></svg>`;
+                case 'max_heal':
+                    return `<svg ${s}><rect x="5" y="1" width="6" height="2" fill="#fde047"/><rect x="4" y="3" width="8" height="2" fill="#f8fafc"/><rect x="2" y="5" width="12" height="9" rx="1" fill="#4ade80"/><rect x="4" y="7" width="8" height="6" fill="#16a34a"/><rect x="7" y="6" width="2" height="7" fill="#fef08a"/><rect x="4" y="9" width="8" height="2" fill="#fef08a"/></svg>`;
+                case 'blocks':
+                    return `<svg ${s}><rect x="1" y="5" width="8" height="8" fill="#f0e6d2"/><rect x="1" y="5" width="8" height="2" fill="#fffaf0"/><rect x="7" y="2" width="8" height="8" fill="#3a3548"/><rect x="7" y="2" width="8" height="2" fill="#64748b"/></svg>`;
+                case 'window_block':
+                    return `<svg ${s}><rect x="1" y="1" width="14" height="14" fill="#475569"/><rect x="3" y="3" width="10" height="10" fill="#bae6fd" fill-opacity="0.65"/><rect x="7" y="1" width="2" height="14" fill="#475569"/><rect x="1" y="7" width="14" height="2" fill="#475569"/><rect x="4" y="4" width="2" height="2" fill="#fff"/></svg>`;
+                case 'marble_block':
+                    return `<svg ${s}><rect x="2" y="2" width="12" height="12" fill="#94a3b8"/><rect x="2" y="2" width="12" height="2" fill="#e2e8f0"/><rect x="2" y="12" width="12" height="2" fill="#475569"/><rect x="5" y="5" width="6" height="6" fill="#cbd5e1"/><rect x="6" y="6" width="4" height="4" fill="#38bdf8"/></svg>`;
+                case 'rapid':
+                    return `<svg ${s}><rect x="8" y="1" width="3" height="5" fill="#fde047"/><rect x="5" y="5" width="6" height="3" fill="#fde047"/><rect x="7" y="8" width="4" height="3" fill="#f59e0b"/><rect x="5" y="11" width="3" height="4" fill="#f59e0b"/></svg>`;
+                case 'witty_alien':
+                    return `<svg ${s}><rect x="7" y="1" width="2" height="3" fill="#86efac"/><rect x="6" y="0" width="4" height="2" fill="#fde047"/><rect x="3" y="4" width="10" height="7" fill="#22c55e"/><rect x="5" y="6" width="2" height="3" fill="#0f172a"/><rect x="9" y="6" width="2" height="3" fill="#0f172a"/><rect x="2" y="11" width="12" height="3" fill="#64748b"/><rect x="4" y="12" width="2" height="1" fill="#4ade80"/><rect x="10" y="12" width="2" height="1" fill="#4ade80"/></svg>`;
+                case 'super':
+                    return `<svg ${s}><rect x="2" y="8" width="12" height="5" fill="#eab308"/><rect x="2" y="4" width="3" height="4" fill="#fde047"/><rect x="6" y="2" width="4" height="6" fill="#fde047"/><rect x="11" y="4" width="3" height="4" fill="#fde047"/><rect x="4" y="9" width="2" height="2" fill="#ef4444"/><rect x="10" y="9" width="2" height="2" fill="#38bdf8"/></svg>`;
+                case 'catapult':
+                    return `<svg ${s}><rect x="1" y="10" width="14" height="3" fill="#8c5a32"/><rect x="2" y="11" width="3" height="4" fill="#475569"/><rect x="11" y="11" width="3" height="4" fill="#475569"/><rect x="7" y="6" width="2" height="5" fill="#6b4423"/><rect x="3" y="5" width="10" height="2" fill="#eab308"/><rect x="1" y="2" width="4" height="4" fill="#cbd5e1"/></svg>`;
+                case 'dmg':
+                    return `<svg ${s}><rect x="11" y="1" width="3" height="3" fill="#e6f2ff"/><rect x="9" y="3" width="3" height="3" fill="#cbd5e1"/><rect x="7" y="5" width="3" height="3" fill="#94a3b8"/><rect x="5" y="7" width="3" height="3" fill="#64748b"/><rect x="3" y="8" width="2" height="2" fill="#ffd166"/><rect x="6" y="11" width="2" height="2" fill="#ffd166"/><rect x="3" y="11" width="3" height="3" fill="#6b4423"/></svg>`;
+                case 'dmg2':
+                    return `<svg ${s}><rect x="11" y="1" width="4" height="4" fill="#7dd3fc"/><rect x="8" y="3" width="4" height="4" fill="#38bdf8"/><rect x="6" y="5" width="4" height="4" fill="#0284c7"/><rect x="2" y="7" width="4" height="2" fill="#fde047"/><rect x="7" y="10" width="2" height="4" fill="#fde047"/><rect x="2" y="10" width="4" height="4" fill="#78350f"/></svg>`;
+                case 'dmg3':
+                    return `<svg ${s}><rect x="10" y="0" width="5" height="5" fill="#fef08a"/><rect x="8" y="2" width="5" height="5" fill="#fde047"/><rect x="5" y="5" width="5" height="5" fill="#f59e0b"/><rect x="2" y="6" width="5" height="3" fill="#e2e8f0"/><rect x="7" y="9" width="3" height="5" fill="#e2e8f0"/><rect x="1" y="11" width="4" height="4" fill="#7c2d12"/></svg>`;
+                case 'maxhp':
+                    return `<svg ${s}><rect x="3" y="2" width="10" height="4" fill="#fde047"/><rect x="2" y="6" width="12" height="5" fill="#eab308"/><rect x="4" y="11" width="8" height="3" fill="#ca8a04"/><rect x="6" y="4" width="4" height="6" fill="#fef08a"/></svg>`;
+                case 'armor2':
+                    return `<svg ${s}><rect x="3" y="2" width="10" height="4" fill="#bae6fd"/><rect x="2" y="6" width="12" height="5" fill="#38bdf8"/><rect x="4" y="11" width="8" height="3" fill="#0284c7"/><rect x="6" y="4" width="4" height="6" fill="#e0f2fe"/></svg>`;
+                case 'armor3':
+                    return `<svg ${s}><rect x="3" y="1" width="10" height="5" fill="#e9d5ff"/><rect x="1" y="5" width="14" height="6" fill="#a855f7"/><rect x="4" y="11" width="8" height="4" fill="#6b21a8"/><rect x="6" y="4" width="4" height="6" fill="#fde047"/></svg>`;
+                case 'pick1':
+                    return `<svg ${s}><rect x="4" y="2" width="8" height="2" fill="#cbd5e1"/><rect x="2" y="3" width="3" height="2" fill="#94a3b8"/><rect x="11" y="3" width="3" height="2" fill="#94a3b8"/><rect x="7" y="4" width="2" height="10" fill="#8c5a32"/></svg>`;
+                case 'pick2':
+                    return `<svg ${s}><rect x="4" y="2" width="8" height="2" fill="#fde047"/><rect x="2" y="3" width="3" height="2" fill="#eab308"/><rect x="11" y="3" width="3" height="2" fill="#eab308"/><rect x="7" y="4" width="2" height="10" fill="#8c5a32"/></svg>`;
+                case 'pick3':
+                    return `<svg ${s}><rect x="4" y="2" width="8" height="2" fill="#7dd3fc"/><rect x="2" y="3" width="3" height="2" fill="#38bdf8"/><rect x="11" y="3" width="3" height="2" fill="#38bdf8"/><rect x="7" y="4" width="2" height="10" fill="#6b4423"/></svg>`;
+                default:
+                    return `<svg ${s}><rect x="2" y="2" width="12" height="12" fill="#475569"/><rect x="5" y="5" width="6" height="6" fill="#ffd166"/></svg>`;
+            }
+        }
+
         function renderShop() {
             document.getElementById('shop-coins').textContent = coins;
             const wrap = document.getElementById('shop-items');
@@ -3986,9 +4361,14 @@
                 const card = document.createElement('div');
                 card.style.cssText = 'background:#0f172a; border:2px solid #475569; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:6px; justify-content:space-between;';
                 card.innerHTML = `
-                    <div>
-                        <div style="font-size:9px; color:#ffd166; margin-bottom:4px;">${item.name}</div>
-                        <div style="font-size:7px; color:#cbd5e1; line-height:1.5;">${item.desc}</div>
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                        <div style="background:#1e293b; border:2px solid #334155; border-radius:6px; padding:4px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            ${getShopIconSvg(item.id)}
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:9px; color:#ffd166; margin-bottom:4px;">${item.name}</div>
+                            <div style="font-size:7px; color:#cbd5e1; line-height:1.5;">${item.desc}</div>
+                        </div>
                     </div>
                     <button class="pixel-btn" style="width:100%; font-size:8px; padding:7px 6px; ${canAfford ? 'background:#0284c7; border-color:#fde047;' : 'opacity:0.45; cursor:not-allowed;'}" ${canAfford ? '' : 'disabled'}>
                         ${item.cost} COINS
@@ -4056,7 +4436,27 @@
         }
 
         function togglePartner() {
+            const targetRole = player.role === 'knight' ? 'queen' : 'knight';
+            const targetHp = targetRole === 'knight' ? player.knightHp : player.queenHp;
+            if (targetHp <= 0) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 24, `${targetRole === 'knight' ? 'KING' : 'QUEEN'} IS DOWN!`, '#f87171');
+                return;
+            }
+            if (player.role === 'knight') {
+                player.knightHp = player.hp;
+                player.knightMaxHp = player.maxHp;
+            } else {
+                player.queenHp = player.hp;
+                player.queenMaxHp = player.maxHp;
+            }
             player.role = player.role === 'knight' ? 'queen' : 'knight';
+            if (player.role === 'knight') {
+                player.hp = player.knightHp;
+                player.maxHp = player.knightMaxHp;
+            } else {
+                player.hp = player.queenHp;
+                player.maxHp = player.queenMaxHp;
+            }
             queenPartner.active = true;
             queenPartner.x = player.x - player.facing * 34;
             queenPartner.y = player.y - (player.role === 'knight' ? 18 : 0);
@@ -4088,6 +4488,8 @@
             if (e.code === 'Digit3') { player.slot = 2; buildMode = true; mineMode = false; updateHUD(); }
             if (e.code === 'Digit4') { player.slot = 3; buildMode = true; mineMode = false; updateHUD(); }
             if (e.code === 'Digit5') { player.slot = 4; buildMode = true; mineMode = false; updateHUD(); }
+            if (e.code === 'Digit6') { player.slot = 5; buildMode = false; mineMode = false; updateHUD(); }
+            if (e.code === 'Digit7') { player.slot = 6; buildMode = true; mineMode = false; updateHUD(); }
             if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) togglePartner();
             if (e.code === 'KeyB' && !e.repeat) toggleBuildMode();
             if (e.code === 'KeyM' && !e.repeat) toggleMineMode();
@@ -4198,7 +4600,7 @@
         canvas.addEventListener('contextmenu', e => e.preventDefault());
         canvas.addEventListener('wheel', e => {
             if (gameState !== 'playing') return;
-            player.slot = (player.slot + (e.deltaY > 0 ? 1 : 4)) % 5;
+            player.slot = (player.slot + (e.deltaY > 0 ? 1 : 6)) % 7;
             buildMode = player.slot >= 2;
             mineMode = player.slot === 1;
             updateHUD();
@@ -4240,6 +4642,14 @@
         document.getElementById('btn-title-account').addEventListener('click', openAccountScreen);
         document.getElementById('btn-pause').addEventListener('click', () => { sfx.init(); togglePause(); });
         document.getElementById('btn-resume').addEventListener('click', () => { sfx.init(); togglePause(); });
+        document.getElementById('btn-patch-notes').addEventListener('click', () => {
+            sfx.init();
+            document.getElementById('patch-notes-screen').classList.remove('hidden');
+        });
+        document.getElementById('btn-patch-close').addEventListener('click', () => {
+            sfx.init();
+            document.getElementById('patch-notes-screen').classList.add('hidden');
+        });
         document.getElementById('btn-pause-account').addEventListener('click', openAccountScreen);
         document.getElementById('btn-switch').addEventListener('click', () => { sfx.init(); togglePartner(); });
         document.getElementById('btn-build').addEventListener('click', () => { sfx.init(); toggleBuildMode(); });
