@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Checkmate Realms</title>
-    <!-- v11 -->
+    <!-- v12 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -3727,20 +3727,20 @@
             {
                 id: 'rapid',
                 name: 'Swift Strike',
-                desc: 'Rapid Fire & Speed for 15s',
+                desc: 'Rapid Fire & Speed for 2m',
                 cost: 75,
                 buy: () => {
-                    player.rapidTimer = Math.max(player.rapidTimer, 900);
-                    player.speedTimer = Math.max(player.speedTimer, 900);
+                    player.rapidTimer = Math.max(player.rapidTimer, 7200);
+                    player.speedTimer = Math.max(player.speedTimer, 7200);
                 }
             },
             {
                 id: 'super',
                 name: 'Crown Surge',
-                desc: '2x Damage for 15s',
+                desc: '2x Damage for 2m',
                 cost: 90,
                 buy: () => {
-                    player.superTimer = Math.max(player.superTimer, 900);
+                    player.superTimer = Math.max(player.superTimer, 7200);
                 }
             },
             {
