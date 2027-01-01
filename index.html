@@ -729,6 +729,121 @@
             #intermission-bar .inter-text { font-size: 7px; }
             #intermission-bar .inter-badge { font-size: 6px; }
         }
+
+        /* In-Game Co-op Chat */
+        #chat-panel {
+            position: absolute;
+            left: max(12px, env(safe-area-inset-left));
+            bottom: max(78px, calc(env(safe-area-inset-bottom) + 66px));
+            width: min(300px, 84vw);
+            height: 220px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 3px solid #d6c9b4;
+            box-shadow: 0 5px 0 #09080d, inset 0 0 0 2px #334155;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            z-index: 25;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+
+        #chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 8px;
+            background: #1e293b;
+            border-bottom: 2px solid #475569;
+            font-size: 8px;
+            color: #38bdf8;
+        }
+
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 7px;
+            line-height: 1.5;
+            text-align: left;
+            word-break: break-word;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .chat-msg .chat-author {
+            color: #ffd166;
+        }
+
+        .chat-msg.system {
+            color: #86efac;
+            font-style: italic;
+        }
+
+        #chat-form {
+            display: flex;
+            gap: 4px;
+            padding: 6px;
+            background: #0f172a;
+            border-top: 2px solid #475569;
+        }
+
+        #chat-input {
+            flex: 1;
+            min-width: 0;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 6px;
+            border-radius: 4px;
+            border: 2px solid #475569;
+            background: #1e293b;
+            color: #f4efe6;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        #chat-input:focus {
+            border-color: #38bdf8;
+        }
+
+        #btn-chat.has-unread {
+            border-color: #4ade80 !important;
+            color: #4ade80 !important;
+        }
+
+        @media (orientation: landscape) and (max-height: 550px) {
+            #chat-panel {
+                bottom: max(54px, calc(env(safe-area-inset-bottom) + 46px));
+                height: 165px;
+                width: min(260px, 60vw);
+            }
+        }
+
+        .lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 8px;
+        }
+        .lb-row.me {
+            border-color: #86efac;
+            background: #14282b;
+        }
+        .lb-row.top1 { border-color: #ffd166; }
+        .lb-row.top2 { border-color: #cbd5e1; }
+        .lb-row.top3 { border-color: #d97706; }
+        .lb-rank { width: 30px; color: #ffd166; flex-shrink: 0; }
+        .lb-name { flex: 1; color: #f4efe6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lb-score { color: #86efac; flex-shrink: 0; }
     </style>
 </head>
 <body>
@@ -771,7 +886,9 @@
                 </div>
 
                 <div class="hud-controls-top">
+                    <button class="pixel-btn" id="btn-chat" title="Toggle Chat (T)">CHAT</button>
                     <button class="pixel-btn" id="btn-account" title="Account / Sign In" style="border-color:#c084fc; color:#c084fc;">GUEST</button>
+                    <button class="pixel-btn" id="btn-leaderboard" title="Leaderboard" style="border-color:#ffd166; color:#ffd166;">RANK</button>
                     <button class="pixel-btn" id="btn-switch" title="Switch Hero (Q/E)">HERO: KNIGHT [Q]</button>
                     <button class="pixel-btn" id="btn-build" title="Toggle Build Mode (B)">BUILD: OFF [B]</button>
                     <button class="pixel-btn" id="btn-shop" title="Open Royal Shop" style="border-color:#fde047; color:#fde047;">SHOP</button>
@@ -939,6 +1056,7 @@
                 <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
                     <button class="pixel-btn primary" id="btn-play">PLAY</button>
                     <button class="pixel-btn" id="btn-title-account" style="font-size:8px; border-color:#c084fc; color:#c084fc;">SIGN IN / CREATE ACCOUNT</button>
+                    <button class="pixel-btn" id="btn-title-leaderboard" style="font-size:8px; border-color:#ffd166; color:#ffd166;">LEADERBOARD</button>
                 </div>
             </div>
         </div>
@@ -1122,16 +1240,42 @@
                 <h1 class="game-title" style="color:#38bdf8; text-shadow:4px 4px 0 #000; font-size:clamp(16px,3.4vw,22px);">PATCH NOTES</h1>
                 <div style="text-align:left; font-size:8px; line-height:1.9; color:#f8fafc; background:#0f172a; border:2px solid #475569; border-radius:6px; padding:14px; margin:14px 0 18px;">
                     <div style="color:#86efac; margin-bottom:4px;">NEW:</div>
-                    <div style="margin-bottom:10px; color:#cbd5e1;">Catapult, items icon, Mega Heal, Max Heal, and random reinforced blocks spawn randomly underground</div>
-                    <div style="color:#ff4d6d; margin-bottom:4px;">NERF NOTES:</div>
-                    <div style="margin-bottom:10px; color:#cbd5e1;">The waves will be longer</div>
-                    <div style="color:#fde047; margin-bottom:4px;">UPGRADES:</div>
-                    <div style="margin-bottom:10px; color:#cbd5e1;">Armour or weapon upgrades now last 5 waves, King and Queen have separate HPs, and King now does more damage than before and has 400 HP</div>
-                    <div style="color:#38bdf8; margin-bottom:4px;">FEATURED:</div>
-                    <div style="color:#cbd5e1;">Windows — a block that breaks easily but can be shot through</div>
+                    <div style="color:#cbd5e1;">Leaderboard and chat</div>
                 </div>
                 <button class="pixel-btn primary" id="btn-patch-close" style="font-size:10px; padding:10px 22px; background:#0284c7; box-shadow:0 4px 0 #0369a1;">CLOSE</button>
             </div>
+        </div>
+        <!-- Leaderboard Overlay -->
+        <div class="overlay-screen hidden" id="leaderboard-screen">
+            <div class="overlay-card" style="max-width:480px; border-color:#ffd166;">
+                <h1 class="game-title" style="color:#ffd166; font-size:clamp(16px,3.4vw,22px);">LEADERBOARD</h1>
+                <p class="subtitle" id="lb-subtitle" style="margin-bottom:10px; color:#cbd5e1;">Top players ranked by best score</p>
+                <div style="display:flex; gap:8px; justify-content:center; margin-bottom:12px;">
+                    <button class="pixel-btn active-mode" id="btn-lb-sort-score" style="font-size:8px; padding:7px 12px;">BEST SCORE</button>
+                    <button class="pixel-btn" id="btn-lb-sort-coins" style="font-size:8px; padding:7px 12px;">COINS</button>
+                </div>
+                <div id="leaderboard-list" style="display:flex; flex-direction:column; gap:6px; text-align:left; max-height:300px; overflow-y:auto; margin-bottom:16px; background:#0f172a; border:2px solid #475569; border-radius:6px; padding:10px;">
+                    <div style="font-size:7px; color:#64748b; text-align:center;">Loading...</div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button class="pixel-btn" id="btn-lb-refresh" style="font-size:9px; padding:10px 14px; border-color:#38bdf8; color:#38bdf8;">REFRESH</button>
+                    <button class="pixel-btn" id="btn-lb-close" style="font-size:9px; padding:10px 16px;">CLOSE</button>
+                </div>
+            </div>
+        </div>
+        <!-- In-Game Co-op Chat Panel -->
+        <div id="chat-panel" class="hidden">
+            <div id="chat-header">
+                <span id="chat-room-label">CHAT &bull; SOLO</span>
+                <button class="pixel-btn" id="btn-chat-close" style="font-size:6px; padding:3px 6px;">X</button>
+            </div>
+            <div id="chat-messages">
+                <div class="chat-msg system">Join a room in ACCOUNT to chat live with friends!</div>
+            </div>
+            <form id="chat-form" autocomplete="off">
+                <input id="chat-input" type="text" maxlength="140" placeholder="Type message...">
+                <button class="pixel-btn" type="submit" style="font-size:7px; padding:5px 7px; background:#0284c7;">SEND</button>
+            </form>
         </div>
     <script type="module">
         import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -1351,6 +1495,9 @@
                         if (payload && payload.room) {
                             clearRoomBans(payload.room);
                         }
+                    })
+                    .on('broadcast', { event: 'chat' }, ({ payload }) => {
+                        if (window.__onCoopChat) window.__onCoopChat(payload);
                     })
                     .subscribe();
 
@@ -1843,7 +1990,15 @@
                 }
             }
         }
-        window.__renderOnlineLists = renderFriendsList;
+        window.__renderOnlineLists = function() {
+            renderFriendsList();
+            if (typeof renderLeaderboard === 'function') {
+                const lbScreen = document.getElementById('leaderboard-screen');
+                if (lbScreen && !lbScreen.classList.contains('hidden')) {
+                    renderLeaderboard();
+                }
+            }
+        };
         function spawnFinalBoss() {
             const side = Math.random() < 0.5 ? -1 : 1;
             const ex = Math.max(TILE * 6, Math.min((WORLD_W - 6) * TILE, player.x + side * 340));
@@ -4545,6 +4700,15 @@
 
         // --- Desktop Keyboard & Mouse Events ---
         window.addEventListener('keydown', e => {
+            if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                if (e.code === 'Escape') document.activeElement.blur();
+                return;
+            }
+            if (e.code === 'KeyT' && !e.repeat && gameState === 'playing') {
+                e.preventDefault();
+                toggleChat(true);
+                return;
+            }
             if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
             keys[e.code] = true;
             if (e.code === 'Digit1') { player.slot = 0; buildMode = false; mineMode = false; updateHUD(); }
@@ -4843,6 +5007,122 @@
         } catch (e) {}
         syncAccountUI();
 
+        // --- Score Leaderboard ---
+        let lbSortBy = 'best';
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            const subEl = document.getElementById('lb-subtitle');
+            const scoreBtn = document.getElementById('btn-lb-sort-score');
+            const coinsBtn = document.getElementById('btn-lb-sort-coins');
+            if (!listEl) return;
+
+            if (subEl) {
+                subEl.textContent = lbSortBy === 'coins'
+                    ? 'Top players ranked by coins'
+                    : 'Top players ranked by best score';
+            }
+            if (scoreBtn) scoreBtn.classList.toggle('active-mode', lbSortBy === 'best');
+            if (coinsBtn) coinsBtn.classList.toggle('active-mode', lbSortBy === 'coins');
+
+            const api = window.__onlineAPI;
+            const onlineUsers = api ? api.getUsers() : {};
+            const localAccs = loadAccounts();
+
+            // Merge online + local players so it works both online and offline
+            const merged = {};
+            Object.keys(localAccs).forEach(name => {
+                merged[name] = {
+                    username: name,
+                    best: Number(localAccs[name].best || 0),
+                    coins: Number(localAccs[name].coins || 0)
+                };
+            });
+            Object.keys(onlineUsers).forEach(name => {
+                const u = onlineUsers[name];
+                const prevBest = merged[name] ? merged[name].best : 0;
+                const prevCoins = merged[name] ? merged[name].coins : 0;
+                merged[name] = {
+                    username: name,
+                    best: Math.max(prevBest, Number(u.best || 0)),
+                    coins: Math.max(prevCoins, Number(u.coins || 0))
+                };
+            });
+
+            // Include the current guest/player if their best score or coins aren't saved yet
+            const meLabel = currentUser || 'GUEST';
+            const mePrev = merged[meLabel] || { best: 0, coins: 0 };
+            merged[meLabel] = {
+                username: meLabel,
+                best: Math.max(highScore, mePrev.best),
+                coins: Math.max(coins, mePrev.coins)
+            };
+
+            // Sort strictly by selected metric (highest first)
+            const sorted = Object.values(merged).sort((a, b) =>
+                lbSortBy === 'coins' ? b.coins - a.coins : b.best - a.best
+            );
+
+            listEl.innerHTML = '';
+            if (sorted.length === 0) {
+                listEl.innerHTML = '<div style="font-size:7px; color:#64748b; text-align:center;">No scores yet!</div>';
+                return;
+            }
+
+            sorted.slice(0, 50).forEach((entry, idx) => {
+                const rank = idx + 1;
+                const row = document.createElement('div');
+                const isMe = entry.username === meLabel;
+                row.className = `lb-row${isMe ? ' me' : ''}${rank <= 3 ? ` top${rank}` : ''}`;
+
+                const rankSpan = document.createElement('span');
+                rankSpan.className = 'lb-rank';
+                rankSpan.textContent = `#${rank}`;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'lb-name';
+                nameSpan.textContent = entry.username + (isMe ? ' (YOU)' : '');
+
+                const valSpan = document.createElement('span');
+                valSpan.className = 'lb-score';
+                if (lbSortBy === 'coins') {
+                    valSpan.style.color = '#fde047';
+                    valSpan.textContent = `${entry.coins.toLocaleString()} C`;
+                } else {
+                    valSpan.style.color = '#86efac';
+                    valSpan.textContent = `${entry.best.toLocaleString()}`;
+                }
+
+                row.appendChild(rankSpan);
+                row.appendChild(nameSpan);
+                row.appendChild(valSpan);
+                listEl.appendChild(row);
+            });
+        }
+
+        function openLeaderboard() {
+            sfx.init();
+            document.getElementById('leaderboard-screen').classList.remove('hidden');
+            renderLeaderboard();
+        }
+
+        document.getElementById('btn-leaderboard')?.addEventListener('click', openLeaderboard);
+        document.getElementById('btn-title-leaderboard')?.addEventListener('click', openLeaderboard);
+        document.getElementById('btn-lb-sort-score')?.addEventListener('click', () => {
+            sfx.init();
+            lbSortBy = 'best';
+            renderLeaderboard();
+        });
+        document.getElementById('btn-lb-sort-coins')?.addEventListener('click', () => {
+            sfx.init();
+            lbSortBy = 'coins';
+            renderLeaderboard();
+        });
+        document.getElementById('btn-lb-refresh')?.addEventListener('click', renderLeaderboard);
+        document.getElementById('btn-lb-close')?.addEventListener('click', () => {
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+        });
+
         // --- Mobile Touch Controls ---
         const touchControls = document.getElementById('touch-controls');
         const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
@@ -4938,6 +5218,87 @@
         generateWorld();
         updateHUD();
         requestAnimationFrame(loop);
+
+        // --- In-Game Co-op Chat ---
+        const chatPanel = document.getElementById('chat-panel');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatRoomLabel = document.getElementById('chat-room-label');
+        const btnChat = document.getElementById('btn-chat');
+
+        function appendChatMessage(author, text, isSystem = false) {
+            if (!chatMessages) return;
+            const row = document.createElement('div');
+            row.className = isSystem ? 'chat-msg system' : 'chat-msg';
+            if (isSystem) {
+                row.textContent = text;
+            } else {
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'chat-author';
+                nameSpan.textContent = `${author}: `;
+                const bodySpan = document.createElement('span');
+                bodySpan.textContent = text;
+                row.appendChild(nameSpan);
+                row.appendChild(bodySpan);
+            }
+            chatMessages.appendChild(row);
+            while (chatMessages.children.length > 60) {
+                chatMessages.removeChild(chatMessages.firstChild);
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            if (chatPanel && chatPanel.classList.contains('hidden') && !isSystem && btnChat) {
+                btnChat.classList.add('has-unread');
+            }
+        }
+
+        function updateChatRoomLabel() {
+            if (!chatRoomLabel) return;
+            const room = (window.__onlineAPI && window.__onlineAPI.getRoom()) || '';
+            chatRoomLabel.textContent = room ? `CHAT • ROOM ${room}` : 'CHAT • SOLO';
+        }
+
+        function toggleChat(forceFocus = false) {
+            if (!chatPanel) return;
+            const isHidden = chatPanel.classList.contains('hidden');
+            if (isHidden) {
+                chatPanel.classList.remove('hidden');
+                if (btnChat) btnChat.classList.remove('has-unread');
+                updateChatRoomLabel();
+                if (forceFocus && chatInput) setTimeout(() => chatInput.focus(), 10);
+            } else if (!forceFocus) {
+                chatPanel.classList.add('hidden');
+                if (chatInput) chatInput.blur();
+            } else if (chatInput) {
+                chatInput.focus();
+            }
+        }
+
+        window.__onCoopChat = (payload) => {
+            if (!payload || !payload.text) return;
+            appendChatMessage(payload.author || 'Player', String(payload.text).slice(0, 140), false);
+        };
+
+        if (btnChat) btnChat.addEventListener('click', () => { sfx.init(); toggleChat(false); });
+        document.getElementById('btn-chat-close')?.addEventListener('click', () => {
+            chatPanel.classList.add('hidden');
+            if (chatInput) chatInput.blur();
+        });
+
+        chatForm?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text) return;
+            const author = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : 'GUEST';
+            const room = window.__onlineAPI ? window.__onlineAPI.getRoom() : '';
+            appendChatMessage(author, text, false);
+            if (room && window.__onlineAPI) {
+                window.__onlineAPI.broadcast('chat', { author, text });
+            }
+            chatInput.value = '';
+            chatInput.focus();
+        });
     </script>
 </body>
 </html>
