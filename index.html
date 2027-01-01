@@ -844,6 +844,38 @@
         .lb-rank { width: 30px; color: #ffd166; flex-shrink: 0; }
         .lb-name { flex: 1; color: #f4efe6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .lb-score { color: #86efac; flex-shrink: 0; }
+
+        /* Side Admin Controls Button & Panel */
+        #btn-admin-side {
+            position: fixed;
+            right: max(12px, env(safe-area-inset-right));
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 28;
+            pointer-events: auto;
+            border-color: #f59e0b;
+            color: #fde047;
+            background: rgba(15, 23, 42, 0.9);
+            font-size: 7px;
+            padding: 8px 10px;
+        }
+        #admin-panel {
+            position: fixed;
+            right: max(12px, env(safe-area-inset-right));
+            top: 50%;
+            transform: translateY(-50%);
+            width: min(300px, 86vw);
+            background: rgba(15, 23, 42, 0.96);
+            border: 3px solid #f59e0b;
+            box-shadow: 0 6px 0 #09080d, inset 0 0 0 2px #334155;
+            border-radius: 8px;
+            padding: 12px;
+            z-index: 35;
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1277,6 +1309,31 @@
                 <button class="pixel-btn" type="submit" style="font-size:7px; padding:5px 7px; background:#0284c7;">SEND</button>
             </form>
         </div>
+
+        <!-- Side Admin Controls Button & Panel -->
+        <button class="pixel-btn" id="btn-admin-side" title="Admin Controls">ADMIN</button>
+        <div id="admin-panel" class="hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #475569; padding-bottom:6px;">
+                <span style="font-size:8px; color:#fde047;">ADMIN CONTROLS</span>
+                <button class="pixel-btn" id="btn-admin-close" style="font-size:6px; padding:3px 6px;">X</button>
+            </div>
+            <div id="admin-lock-wrap" style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:7px; color:#cbd5e1;">ENTER PASSCODE:</label>
+                <input id="admin-passcode-input" type="password" placeholder="Passcode..." style="font-family:'Press Start 2P', monospace; font-size:8px; padding:7px; border-radius:4px; border:2px solid #475569; background:#1e293b; color:#f4efe6; outline:none;">
+                <button class="pixel-btn" id="btn-admin-unlock" style="font-size:7px; padding:7px; background:#d97706; border-color:#fde047;">UNLOCK</button>
+            </div>
+            <div id="admin-cmd-wrap" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+                <div style="font-size:6px; color:#86efac; line-height:1.5;">
+                    Unlocked! Command:<br>
+                    <span style="color:#fde047;">/give &lt;amount&gt; to &lt;username&gt;</span>
+                </div>
+                <form id="admin-cmd-form" style="display:flex; gap:4px;" autocomplete="off">
+                    <input id="admin-cmd-input" type="text" placeholder="/give 100 to Player" style="flex:1; min-width:0; font-family:'Press Start 2P', monospace; font-size:7px; padding:7px; border-radius:4px; border:2px solid #475569; background:#1e293b; color:#f4efe6; outline:none;">
+                    <button class="pixel-btn" type="submit" style="font-size:7px; padding:6px 8px; background:#16a34a; border-color:#86efac;">RUN</button>
+                </form>
+            </div>
+            <div id="admin-msg" style="font-size:6px; color:#fde047; min-height:10px; line-height:1.4;"></div>
+        </div>
     <script type="module">
         import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -1356,6 +1413,9 @@
                 globalChatChannel
                     .on('broadcast', { event: 'chat' }, ({ payload }) => {
                         if (window.__onCoopChat) window.__onCoopChat(payload, true);
+                    })
+                    .on('broadcast', { event: 'admin_give' }, ({ payload }) => {
+                        if (window.__onAdminGive) window.__onAdminGive(payload);
                     })
                     .subscribe();
                 await refreshDirectory();
@@ -1470,6 +1530,27 @@
             broadcastGlobalChat: (payload) => {
                 if (!globalChatChannel) return;
                 globalChatChannel.send({ type: 'broadcast', event: 'chat', payload }).catch(() => {});
+            },
+            adminGiveCoins: async (targetUser, amount) => {
+                const targetId = safeId(targetUser);
+                const amt = Math.floor(Number(amount));
+                if (!targetId || !amt || amt <= 0) return { ok: false, error: 'Invalid target or amount.' };
+                try {
+                    const { data } = await sb.from('players').select('coins').eq('username', targetId).maybeSingle();
+                    if (data) {
+                        const newCoins = Math.max(0, Number(data.coins || 0) + amt);
+                        await sb.from('players').update({ coins: newCoins, updated_at: Date.now() }).eq('username', targetId);
+                        await refreshDirectory();
+                    }
+                } catch (e) {}
+                if (globalChatChannel) {
+                    globalChatChannel.send({
+                        type: 'broadcast',
+                        event: 'admin_give',
+                        payload: { target: targetId, amount: amt }
+                    }).catch(() => {});
+                }
+                return { ok: true };
             },
             joinRoom: (roomCode, me) => {
                 if (!roomCode) return { ok: false, error: 'Enter a room code.' };
@@ -5316,6 +5397,118 @@
             }
             chatInput.value = '';
             chatInput.focus();
+        });
+
+        // --- Admin Controls (Passcode Protected) ---
+        const ADMIN_PASSCODE = 'Dylan--8686';
+        let adminUnlocked = false;
+        const btnAdminSide = document.getElementById('btn-admin-side');
+        const adminPanel = document.getElementById('admin-panel');
+        const btnAdminClose = document.getElementById('btn-admin-close');
+        const adminLockWrap = document.getElementById('admin-lock-wrap');
+        const adminCmdWrap = document.getElementById('admin-cmd-wrap');
+        const adminPassInput = document.getElementById('admin-passcode-input');
+        const btnAdminUnlock = document.getElementById('btn-admin-unlock');
+        const adminCmdForm = document.getElementById('admin-cmd-form');
+        const adminCmdInput = document.getElementById('admin-cmd-input');
+        const adminMsg = document.getElementById('admin-msg');
+
+        function setAdminMsg(text, color = '#fde047') {
+            if (!adminMsg) return;
+            adminMsg.style.color = color;
+            adminMsg.textContent = text;
+        }
+
+        function tryUnlockAdmin() {
+            const val = (adminPassInput ? adminPassInput.value : '');
+            if (val === ADMIN_PASSCODE) {
+                adminUnlocked = true;
+                if (adminLockWrap) adminLockWrap.classList.add('hidden');
+                if (adminCmdWrap) adminCmdWrap.classList.remove('hidden');
+                if (adminPassInput) adminPassInput.value = '';
+                setAdminMsg('Admin unlocked!', '#86efac');
+                sfx.powerup();
+                if (adminCmdInput) setTimeout(() => adminCmdInput.focus(), 10);
+            } else {
+                setAdminMsg('Wrong passcode!', '#ff4d6d');
+                sfx.hurt();
+            }
+        }
+
+        async function runAdminCommand(raw) {
+            const text = String(raw || '').trim();
+            const match = text.match(/^\/give\s+(\d+)\s+to\s+(.+)$/i);
+            if (!match) {
+                setAdminMsg('Use: /give <amount> to <username>', '#ff4d6d');
+                return;
+            }
+            const amount = parseInt(match[1], 10);
+            const target = match[2].trim();
+            if (!amount || amount <= 0 || !target) {
+                setAdminMsg('Invalid amount or username.', '#ff4d6d');
+                return;
+            }
+
+            // Update locally if targeting self
+            const me = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : 'GUEST';
+            if (target.toLowerCase() === me.toLowerCase()) {
+                coins += amount;
+                saveLastGameCoins();
+                saveCurrentUserProgress(true);
+                updateHUD();
+                spawnFloatingText(player.x + player.w / 2, player.y - 24, `+${amount} COINS (ADMIN)!`, '#fde047');
+            }
+
+            // Update online database + broadcast to target if online
+            if (window.__onlineAPI && window.__onlineAPI.adminGiveCoins) {
+                await window.__onlineAPI.adminGiveCoins(target, amount);
+            }
+            appendChatMessage('ADMIN', `Gave ${amount} coins to ${target}!`, true);
+            setAdminMsg(`Gave ${amount} coins to ${target}!`, '#86efac');
+            sfx.powerup();
+        }
+
+        window.__onAdminGive = (payload) => {
+            if (!payload || !payload.target || !payload.amount) return;
+            const me = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : 'GUEST';
+            if (String(payload.target).toLowerCase() === me.toLowerCase()) {
+                const amt = Math.floor(Number(payload.amount));
+                if (amt > 0) {
+                    coins += amt;
+                    saveLastGameCoins();
+                    saveCurrentUserProgress(true);
+                    updateHUD();
+                    spawnFloatingText(player.x + player.w / 2, player.y - 24, `+${amt} COINS (ADMIN)!`, '#fde047');
+                    sfx.powerup();
+                }
+            }
+        };
+
+        btnAdminSide?.addEventListener('click', () => {
+            sfx.init();
+            adminPanel?.classList.toggle('hidden');
+            if (adminPanel && !adminPanel.classList.contains('hidden')) {
+                if (adminUnlocked && adminCmdInput) setTimeout(() => adminCmdInput.focus(), 10);
+                else if (adminPassInput) setTimeout(() => adminPassInput.focus(), 10);
+            }
+        });
+        btnAdminClose?.addEventListener('click', () => {
+            adminPanel?.classList.add('hidden');
+        });
+        btnAdminUnlock?.addEventListener('click', tryUnlockAdmin);
+        adminPassInput?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                tryUnlockAdmin();
+            }
+        });
+        adminCmdForm?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!adminUnlocked) return;
+            const raw = adminCmdInput.value.trim();
+            if (!raw) return;
+            runAdminCommand(raw);
+            adminCmdInput.value = '';
         });
     </script>
 </body>
