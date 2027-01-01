@@ -1465,7 +1465,7 @@
                     <div style="margin-top:6px; padding-top:10px; border-top:1px solid #334155;">
                         <p class="subtitle" style="margin-bottom:6px; font-size:7px; color:#94a3b8;">COMMAND: /give (amount) to (username)</p>
                         <div style="display:flex; gap:6px;">
-                            <input id="admin-cmd-input" type="text" placeholder="/give 500 to Player1" style="flex:1; font-family:'Press Start 2P', monospace; font-size:8px; padding:8px; border-radius:6px; border:2px solid #475569; background:#0f172a; color:#fde047; outline:none;">
+                            <input id="admin-cmd-input" type="text" placeholder="/give 500 to Player1" style="flex:1; font-family:'Press Start 2P', monospace; font-size:8px; padding:8px; border-radius:6px; border:2px solid #475569; background:#0f172a; color:#fde047; outline:none; user-select:text; -webkit-user-select:text;">
                             <button class="pixel-btn" id="btn-adm-cmd-run" style="font-size:8px; padding:8px 12px; border-color:#fde047; color:#fde047;">RUN</button>
                         </div>
                         <div id="admin-cmd-msg" style="font-size:7px; color:#4ade80; min-height:12px; margin-top:6px;"></div>
@@ -3692,22 +3692,52 @@
         const adminCmdInput = document.getElementById('admin-cmd-input'), adminCmdMsg = document.getElementById('admin-cmd-msg');
         function runAdminCommand() {
             if (!adminUnlocked) { adminCmdMsg.style.color = '#ff4d6d'; adminCmdMsg.textContent = 'Unlock admin controls first!'; return; }
-            const match = adminCmdInput.value.trim().match(/^\/give\s+(\d+)\s+to\s+(.+)$/i);
+            const raw = (adminCmdInput.value || '').trim();
+            const match = raw.match(/^\/give\s+(\d+)\s+to\s+(.+)$/i);
             if (!match) { adminCmdMsg.style.color = '#ff4d6d'; adminCmdMsg.textContent = 'Use: /give (amount) to (username)'; return; }
-            const amount = parseInt(match[1], 10), targetUser = match[2].trim();
+            const amount = parseInt(match[1], 10);
+            const targetInput = match[2].trim();
             if (isNaN(amount) || amount <= 0) { adminCmdMsg.style.color = '#ff4d6d'; adminCmdMsg.textContent = 'Enter a valid coin amount!'; return; }
+
+            // Case-insensitive lookup for local accounts
             const accs = loadAccounts();
-            if (accs[targetUser]) { accs[targetUser].coins = (accs[targetUser].coins || 0) + amount; saveAccounts(accs); }
+            const localKey = Object.keys(accs).find(k => k.toLowerCase() === targetInput.toLowerCase());
+            const resolvedLocalName = localKey || targetInput;
+
+            if (localKey) {
+                accs[localKey].coins = (accs[localKey].coins || 0) + amount;
+                saveAccounts(accs);
+            }
+
+            // Case-insensitive lookup for online users
             if (window.__onlineAPI) {
-                const u = (window.__onlineAPI.getUsers ? window.__onlineAPI.getUsers() : {})[targetUser];
-                window.__onlineAPI.saveProgress(targetUser, (u && u.best) ? u.best : 0, ((u && u.coins) ? u.coins : 0) + amount);
+                const onlineUsers = window.__onlineAPI.getUsers ? window.__onlineAPI.getUsers() : {};
+                const onlineKey = Object.keys(onlineUsers).find(k => k.toLowerCase() === targetInput.toLowerCase());
+                const u = onlineKey ? onlineUsers[onlineKey] : null;
+                const saveName = onlineKey || resolvedLocalName;
+                if (u || onlineKey) {
+                    window.__onlineAPI.saveProgress(saveName, u.best || 0, (u.coins || 0) + amount);
+                }
             }
-            if (!currentUser || targetUser.toLowerCase() === currentUser.toLowerCase()) {
-                coins += amount; saveLastGameCoins(); saveCurrentUserProgress();
-                spawnFloatingText(player.x + player.w / 2, player.y - 24, `+${amount} COINS!`, '#fde047'); updateHUD();
+
+            // Apply to current active player if target matches current user, guest, or "me"
+            const isSelf = !currentUser
+                || targetInput.toLowerCase() === currentUser.toLowerCase()
+                || targetInput.toLowerCase() === 'me'
+                || targetInput.toLowerCase() === 'self';
+
+            if (isSelf) {
+                coins += amount;
+                saveLastGameCoins();
+                saveCurrentUserProgress(true);
+                spawnFloatingText(player.x + player.w / 2, player.y - 24, `+${amount} COINS!`, '#fde047');
+                updateHUD();
             }
-            adminCmdMsg.style.color = '#4ade80'; adminCmdMsg.textContent = `Gave ${amount} coins to ${targetUser}!`;
-            adminCmdInput.value = ''; sfx.powerup();
+
+            adminCmdMsg.style.color = '#4ade80';
+            adminCmdMsg.textContent = `Gave ${amount} coins to ${resolvedLocalName}!`;
+            adminCmdInput.value = '';
+            sfx.powerup();
         }
         document.getElementById('btn-adm-cmd-run').addEventListener('click', runAdminCommand);
         adminCmdInput.addEventListener('keydown', e => { if (e.key === 'Enter') runAdminCommand(); });
