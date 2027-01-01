@@ -1144,6 +1144,31 @@
         let friendRequests = [];
         let remotePlayers = {};
         let currentRoom = '';
+        const ROOM_BANS_KEY = 'checkmate_realms_room_bans_v1';
+        let roomBans = {};
+        try { roomBans = JSON.parse(localStorage.getItem(ROOM_BANS_KEY) || '{}') || {}; } catch (e) { roomBans = {}; }
+        function saveRoomBans() {
+            try { localStorage.setItem(ROOM_BANS_KEY, JSON.stringify(roomBans)); } catch (e) {}
+        }
+        function isPlayerBannedFromRoom(room, user) {
+            const r = safeId(room).toUpperCase();
+            const u = safeId(user);
+            return !!(roomBans[r] && roomBans[r][u]);
+        }
+        function banPlayerFromRoom(room, user) {
+            const r = safeId(room).toUpperCase();
+            const u = safeId(user);
+            if (!r || !u) return;
+            if (!roomBans[r]) roomBans[r] = {};
+            roomBans[r][u] = true;
+            saveRoomBans();
+        }
+        function clearRoomBans(room) {
+            const r = safeId(room).toUpperCase();
+            if (!r) return;
+            delete roomBans[r];
+            saveRoomBans();
+        }
         let roomPollTimer = null;
         let roomChannel = null;
         let mpSyncTimer = 0;
@@ -1197,6 +1222,9 @@
             getRequests: () => friendRequests,
             getRemotePlayers: () => remotePlayers,
             getRoom: () => currentRoom,
+            isBanned: (room, me) => isPlayerBannedFromRoom(room, me),
+            banPlayer: (room, me) => banPlayerFromRoom(room, me),
+            clearBans: (room) => clearRoomBans(room),
             registerAccount: async (username, password, best, coins) => {
                 const id = safeId(username);
                 if (!id) return { ok: false, error: 'Invalid username.' };
@@ -1287,7 +1315,11 @@
                 roomChannel.send({ type: 'broadcast', event, payload }).catch(() => {});
             },
             joinRoom: (roomCode, me) => {
-                if (!roomCode) return;
+                if (!roomCode) return { ok: false, error: 'Enter a room code.' };
+                const normRoom = safeId(roomCode).toUpperCase();
+                if (isPlayerBannedFromRoom(normRoom, me)) {
+                    return { ok: false, error: 'Banned until all players die!' };
+                }
                 if (roomPollTimer) { clearInterval(roomPollTimer); roomPollTimer = null; }
                 if (roomChannel) { try { sb.removeChannel(roomChannel); } catch (e) {} roomChannel = null; }
                 currentRoom = safeId(roomCode).toUpperCase();
@@ -1306,6 +1338,19 @@
                     })
                     .on('broadcast', { event: 'tile' }, ({ payload }) => {
                         if (window.__onCoopTile) window.__onCoopTile(payload);
+                    })
+                    .on('broadcast', { event: 'player_died' }, ({ payload }) => {
+                        if (payload && payload.room && payload.username) {
+                            banPlayerFromRoom(payload.room, payload.username);
+                            if (remotePlayers[payload.username]) {
+                                delete remotePlayers[payload.username];
+                            }
+                        }
+                    })
+                    .on('broadcast', { event: 'room_reset' }, ({ payload }) => {
+                        if (payload && payload.room) {
+                            clearRoomBans(payload.room);
+                        }
                     })
                     .subscribe();
 
@@ -1327,6 +1372,7 @@
                 };
                 fetchRoom();
                 roomPollTimer = setInterval(fetchRoom, 250);
+                return { ok: true, room: currentRoom };
             },
             leaveRoom: async (me) => {
                 if (roomPollTimer) { clearInterval(roomPollTimer); roomPollTimer = null; }
@@ -2626,6 +2672,24 @@
                     updateHUD();
                 } else {
                     // No other hero left -> CHECKMATE
+                    if (currentUser && window.__onlineAPI && window.__onlineAPI.getRoom()) {
+                        const diedRoom = window.__onlineAPI.getRoom();
+                        const othersAlive = Object.keys(window.__onlineAPI.getRemotePlayers()).length > 0;
+                        window.__onlineAPI.banPlayer(diedRoom, currentUser);
+                        window.__onlineAPI.broadcast('player_died', { room: diedRoom, username: currentUser });
+                        if (!othersAlive) {
+                            window.__onlineAPI.clearBans(diedRoom);
+                            window.__onlineAPI.broadcast('room_reset', { room: diedRoom });
+                            spawnFloatingText(player.x + player.w / 2, player.y - 30, 'ALL DEAD — ROOM RESET!', '#fde047');
+                        } else {
+                            spawnFloatingText(player.x + player.w / 2, player.y - 30, 'BANNED UNTIL ALL DIE!', '#ff4d6d');
+                        }
+                        window.__onlineAPI.leaveRoom(currentUser);
+                        const mpBadge = document.getElementById('mp-status-badge');
+                        if (mpBadge) mpBadge.textContent = othersAlive ? 'BANNED' : 'SOLO';
+                        const leaveBtn = document.getElementById('btn-mp-leave');
+                        if (leaveBtn) leaveBtn.classList.add('hidden');
+                    }
                     gameState = 'gameover';
                     saveLastGameCoins();
                     saveBestScore();
@@ -4729,7 +4793,16 @@
         document.getElementById('btn-mp-join').addEventListener('click', () => {
             if (!currentUser || !window.__onlineAPI) return;
             const code = (document.getElementById('mp-room-input').value.trim() || 'LOBBY').toUpperCase();
-            window.__onlineAPI.joinRoom(code, currentUser);
+            const res = window.__onlineAPI.joinRoom(code, currentUser);
+            if (res && !res.ok) {
+                const msg = document.getElementById('friend-msg');
+                if (msg) {
+                    msg.style.color = '#ff4d6d';
+                    msg.textContent = res.error || 'Cannot join room.';
+                }
+                document.getElementById('mp-status-badge').textContent = 'BANNED';
+                return;
+            }
             document.getElementById('mp-status-badge').textContent = `ROOM: ${code}`;
             document.getElementById('btn-mp-leave').classList.remove('hidden');
             sfx.powerup();
