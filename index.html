@@ -844,6 +844,44 @@
         .lb-rank { width: 30px; color: #ffd166; flex-shrink: 0; }
         .lb-name { flex: 1; color: #f4efe6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .lb-score { color: #86efac; flex-shrink: 0; }
+
+        /* Quests System */
+        #btn-quests.has-claim {
+            border-color: #4ade80 !important;
+            color: #4ade80 !important;
+            box-shadow: 0 3px 0 #09080d, 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+        .quest-card {
+            background: #0f172a;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+        }
+        .quest-card.complete {
+            border-color: #4ade80;
+            background: #0f291e;
+        }
+        .quest-card.claimed {
+            border-color: #334155;
+            opacity: 0.6;
+        }
+        .quest-progress-track {
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .quest-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8, #4ade80);
+            transition: width 0.2s ease;
+        }
     </style>
 </head>
 <body>
@@ -891,6 +929,7 @@
                     <button class="pixel-btn" id="btn-leaderboard" title="Leaderboard" style="border-color:#ffd166; color:#ffd166;">RANK</button>
                     <button class="pixel-btn" id="btn-switch" title="Switch Hero (Q/E)">HERO: KNIGHT [Q]</button>
                     <button class="pixel-btn" id="btn-build" title="Toggle Build Mode (B)">BUILD: OFF [B]</button>
+                    <button class="pixel-btn" id="btn-quests" title="View Quests" style="border-color:#4ade80; color:#4ade80;">QUESTS</button>
                     <button class="pixel-btn" id="btn-shop" title="Open Royal Shop" style="border-color:#fde047; color:#fde047;">SHOP</button>
                     <button class="pixel-btn" id="btn-tutorial" title="Replay Tutorial" style="border-color:#38bdf8; color:#38bdf8;">TUTORIAL</button>
                     <button class="pixel-btn" id="btn-pause" title="Pause Game (P / Esc)">PAUSE</button>
@@ -1197,6 +1236,16 @@
             </div>
         </div>
 
+        <!-- Quests Overlay -->
+        <div class="overlay-screen hidden" id="quests-screen">
+            <div class="overlay-card" style="max-width:560px; border-color:#4ade80;">
+                <h1 class="game-title" style="color:#4ade80; font-size:clamp(18px,3.6vw,26px);">QUESTS</h1>
+                <p class="subtitle" style="margin-bottom:14px; color:#cbd5e1;">Complete quests to earn bonus coins!</p>
+                <div id="quests-list" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto; margin-bottom:18px;"></div>
+                <button class="pixel-btn primary" id="btn-quests-close" style="font-size:10px; padding:10px 22px; background:#16a34a; box-shadow:0 4px 0 #14532d;">CLOSE</button>
+            </div>
+        </div>
+
         <!-- Royal Shop Overlay -->
         <div class="overlay-screen hidden" id="shop-screen">
             <div class="overlay-card" style="max-width:620px; border-color:#fde047;">
@@ -1240,7 +1289,7 @@
                 <h1 class="game-title" style="color:#38bdf8; text-shadow:4px 4px 0 #000; font-size:clamp(16px,3.4vw,22px);">PATCH NOTES</h1>
                 <div style="text-align:left; font-size:8px; line-height:1.9; color:#f8fafc; background:#0f172a; border:2px solid #475569; border-radius:6px; padding:14px; margin:14px 0 18px;">
                     <div style="color:#86efac; margin-bottom:4px;">NEW:</div>
-                    <div style="color:#cbd5e1;">Leaderboard and chat</div>
+                    <div style="color:#cbd5e1;">Weapon or armor upgrades are not stackable and added daily quests and quests</div>
                 </div>
                 <button class="pixel-btn primary" id="btn-patch-close" style="font-size:10px; padding:10px 22px; background:#0284c7; box-shadow:0 4px 0 #0369a1;">CLOSE</button>
             </div>
@@ -1277,6 +1326,7 @@
                 <button class="pixel-btn" type="submit" style="font-size:7px; padding:5px 7px; background:#0284c7;">SEND</button>
             </form>
         </div>
+
     <script type="module">
         import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -2171,6 +2221,7 @@
             } else {
                 showBanner(`WAVE ${wave}`);
             }
+            if (window.__trackQuestWave) window.__trackQuestWave(wave);
             sfx.wave();
             updateHUD();
         }
@@ -2623,6 +2674,7 @@
                     miningTarget.tx = -1;
                     miningTarget.ty = -1;
                     miningTarget.progress = 0;
+                    if (window.__trackQuest) window.__trackQuest('mined', 1);
                     updateHUD();
                     return true;
                 }
@@ -2678,6 +2730,7 @@
                 score += 5;
                 saveBestScore();
                 mineCooldown = 14;
+                if (window.__trackQuest) window.__trackQuest('mined', 1);
                 updateHUD();
             }
         }
@@ -2710,6 +2763,7 @@
                     sfx.place();
                     const col = tileType === T_WINDOW ? '#bae6fd' : (tileType === T_MARBLE ? '#38bdf8' : (tileType === T_LIGHT ? '#f0e6d2' : '#4f4863'));
                     spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 6, 2);
+                    if (window.__trackQuest) window.__trackQuest('placed', 1);
                     updateHUD();
                 }
             }
@@ -2746,6 +2800,7 @@
                 score += gained;
                 saveBestScore();
                 kills++;
+                if (window.__trackQuest) window.__trackQuest('kills', 1);
 
                 // Award classic chess currency coins per capture
                 const coinRewards = {
@@ -4350,6 +4405,42 @@
             }
         }
 
+        function replaceTempUpgrade(type, name, amount, wavesLeft = 5) {
+            for (let i = tempUpgrades.length - 1; i >= 0; i--) {
+                const u = tempUpgrades[i];
+                if (u.type === type) {
+                    if (u.type === 'dmg') {
+                        dmgBonus = Math.max(0, dmgBonus - u.amount);
+                    } else if (u.type === 'maxhp') {
+                        player.maxHp = Math.max(50, player.maxHp - u.amount);
+                        player.hp = Math.min(player.hp, player.maxHp);
+                        if (player.role === 'knight') {
+                            player.knightMaxHp = player.maxHp;
+                            player.knightHp = player.hp;
+                        } else {
+                            player.queenMaxHp = player.maxHp;
+                            player.queenHp = player.hp;
+                        }
+                    }
+                    tempUpgrades.splice(i, 1);
+                }
+            }
+            if (type === 'dmg') {
+                dmgBonus += amount;
+            } else if (type === 'maxhp') {
+                player.maxHp += amount;
+                player.hp = Math.min(player.maxHp, player.hp + amount);
+                if (player.role === 'knight') {
+                    player.knightMaxHp = player.maxHp;
+                    player.knightHp = player.hp;
+                } else {
+                    player.queenMaxHp = player.maxHp;
+                    player.queenHp = player.hp;
+                }
+            }
+            tempUpgrades.push({ type, name, amount, wavesLeft });
+        }
+
         const SHOP_ITEMS = [
             {
                 id: 'heal',
@@ -4451,52 +4542,35 @@
                 name: 'Sharp Blade',
                 desc: '+8 Sword & Bow Damage (5 waves)',
                 cost: 175,
-                buy: () => {
-                    dmgBonus += 8;
-                    tempUpgrades.push({ type: 'dmg', name: 'Sharp Blade', amount: 8, wavesLeft: 5 });
-                }
+                buy: () => replaceTempUpgrade('dmg', 'Sharp Blade', 8, 5)
             },
             {
                 id: 'dmg2',
                 name: 'Knight Greatsword',
                 desc: '+18 Sword & Bow Damage (5 waves)',
                 cost: 325,
-                buy: () => {
-                    dmgBonus += 18;
-                    tempUpgrades.push({ type: 'dmg', name: 'Knight Greatsword', amount: 18, wavesLeft: 5 });
-                }
+                buy: () => replaceTempUpgrade('dmg', 'Knight Greatsword', 18, 5)
             },
             {
                 id: 'dmg3',
                 name: 'Royal Excalibur',
                 desc: '+35 Sword & Bow Damage (5 waves)',
                 cost: 550,
-                buy: () => {
-                    dmgBonus += 35;
-                    tempUpgrades.push({ type: 'dmg', name: 'Royal Excalibur', amount: 35, wavesLeft: 5 });
-                }
+                buy: () => replaceTempUpgrade('dmg', 'Royal Excalibur', 35, 5)
             },
             {
                 id: 'maxhp',
                 name: 'Golden Armor',
                 desc: '+20 Max HP & Heal +20 (5 waves)',
                 cost: 200,
-                buy: () => {
-                    player.maxHp += 20;
-                    player.hp = Math.min(player.maxHp, player.hp + 20);
-                    tempUpgrades.push({ type: 'maxhp', name: 'Golden Armor', amount: 20, wavesLeft: 5 });
-                }
+                buy: () => replaceTempUpgrade('maxhp', 'Golden Armor', 20, 5)
             },
             {
                 id: 'armor2',
                 name: 'Diamond Plate',
                 desc: '+45 Max HP & Heal +45 (5 waves)',
                 cost: 375,
-                buy: () => {
-                    player.maxHp += 45;
-                    player.hp = Math.min(player.maxHp, player.hp + 45);
-                    tempUpgrades.push({ type: 'maxhp', name: 'Diamond Plate', amount: 45, wavesLeft: 5 });
-                }
+                buy: () => replaceTempUpgrade('maxhp', 'Diamond Plate', 45, 5)
             },
             {
                 id: 'armor3',
@@ -4504,9 +4578,8 @@
                 desc: '+80 Max HP & Full Heal (5 waves)',
                 cost: 600,
                 buy: () => {
-                    player.maxHp += 80;
+                    replaceTempUpgrade('maxhp', 'Grandmaster Aegis', 80, 5);
                     player.hp = player.maxHp;
-                    tempUpgrades.push({ type: 'maxhp', name: 'Grandmaster Aegis', amount: 80, wavesLeft: 5 });
                 }
             },
             {
@@ -4589,7 +4662,9 @@
             const wrap = document.getElementById('shop-items');
             wrap.innerHTML = '';
             SHOP_ITEMS.filter(item => !item.requiresAlienBoss || alienBossDefeated).forEach(item => {
-                const canAfford = coins >= item.cost;
+                const activeSame = tempUpgrades.find(u => u.name === item.name);
+                const isEquipped = !!activeSame;
+                const canAfford = coins >= item.cost && !isEquipped;
                 const card = document.createElement('div');
                 card.style.cssText = 'background:#0f172a; border:2px solid #475569; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:6px; justify-content:space-between;';
                 card.innerHTML = `
@@ -4603,7 +4678,7 @@
                         </div>
                     </div>
                     <button class="pixel-btn" style="width:100%; font-size:8px; padding:7px 6px; ${canAfford ? 'background:#0284c7; border-color:#fde047;' : 'opacity:0.45; cursor:not-allowed;'}" ${canAfford ? '' : 'disabled'}>
-                        ${item.cost} COINS
+                        ${isEquipped ? `ACTIVE (${activeSame.wavesLeft}w)` : `${item.cost} COINS`}
                     </button>
                 `;
                 const btn = card.querySelector('button');
@@ -5317,6 +5392,227 @@
             chatInput.value = '';
             chatInput.focus();
         });
+
+    </script>
+    <script>
+        (function() {
+            const QUESTS = [
+                { id: 'kill_10',   title: 'First Blood',       desc: 'Defeat 10 enemies',              stat: 'kills',  goal: 10, reward: 50 },
+                { id: 'kill_50',   title: 'Checkmate Hunter',  desc: 'Defeat 50 enemies',              stat: 'kills',  goal: 50, reward: 150 },
+                { id: 'mine_15',   title: 'Royal Miner',       desc: 'Mine 15 blocks',                 stat: 'mined',  goal: 15, reward: 60 },
+                { id: 'place_20',  title: 'Fortress Builder',  desc: 'Place 20 blocks',                stat: 'placed', goal: 20, reward: 60 },
+                { id: 'wave_3',    title: 'Wave Survivor',     desc: 'Reach Wave 3',                   stat: 'wave',   goal: 3,  reward: 100 },
+                { id: 'wave_5',    title: 'Knight Errant',     desc: 'Reach Wave 5',                   stat: 'wave',   goal: 5,  reward: 200 },
+                { id: 'wave_10',   title: 'Boss Challenger',   desc: 'Reach Wave 10',                  stat: 'wave',   goal: 10, reward: 400 }
+            ];
+
+            const DAILY_QUESTS = [
+                { id: 'd_kill_250',  title: 'SLAYER OF REALMS',   desc: 'Defeat 250 enemies today',        stat: 'kills',  goal: 250, reward: 600 },
+                { id: 'd_wave_25',   title: 'ENDLESS CITADEL',    desc: 'Reach Wave 25 today',             stat: 'wave',   goal: 25,  reward: 800 },
+                { id: 'd_mine_150',  title: 'ABYSSAL EXCAVATOR',  desc: 'Mine 150 blocks today',           stat: 'mined',  goal: 150, reward: 500 },
+                { id: 'd_place_200', title: 'GRAND ARCHITECT',    desc: 'Place 200 blocks today',          stat: 'placed', goal: 200, reward: 500 },
+                { id: 'd_kill_500',  title: 'GRANDMASTER WRATH',  desc: 'Defeat 500 enemies today',        stat: 'kills',  goal: 500, reward: 1500 }
+            ];
+
+            function getTodayKey() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+
+            function pickRandomDailyIndex(excludeIndex = -1) {
+                if (DAILY_QUESTS.length <= 1) return 0;
+                let idx = Math.floor(Math.random() * DAILY_QUESTS.length);
+                while (idx === excludeIndex) {
+                    idx = Math.floor(Math.random() * DAILY_QUESTS.length);
+                }
+                return idx;
+            }
+
+            function getActiveDailyQuest() {
+                const idx = (typeof dailyState.questIndex === 'number' && dailyState.questIndex >= 0 && dailyState.questIndex < DAILY_QUESTS.length)
+                    ? dailyState.questIndex
+                    : 0;
+                return DAILY_QUESTS[idx];
+            }
+
+            const QUEST_STORAGE_KEY = 'checkmate_realms_quests_v1';
+            const DAILY_STORAGE_KEY = 'checkmate_realms_daily_quests_v2';
+
+            let questState = { kills: 0, mined: 0, placed: 0, wave: 1, claimed: {} };
+            try {
+                const saved = JSON.parse(localStorage.getItem(QUEST_STORAGE_KEY) || 'null');
+                if (saved && typeof saved === 'object') {
+                    questState = {
+                        kills: Number(saved.kills || 0),
+                        mined: Number(saved.mined || 0),
+                        placed: Number(saved.placed || 0),
+                        wave: Number(saved.wave || 1),
+                        claimed: saved.claimed || {}
+                    };
+                }
+            } catch (e) {}
+
+            let dailyState = { date: getTodayKey(), questIndex: pickRandomDailyIndex(), kills: 0, mined: 0, placed: 0, wave: 1, claimed: {} };
+            try {
+                const savedDaily = JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) || 'null');
+                if (savedDaily && typeof savedDaily === 'object') {
+                    if (savedDaily.date === getTodayKey() && typeof savedDaily.questIndex === 'number') {
+                        dailyState = {
+                            date: savedDaily.date,
+                            questIndex: savedDaily.questIndex,
+                            kills: Number(savedDaily.kills || 0),
+                            mined: Number(savedDaily.mined || 0),
+                            placed: Number(savedDaily.placed || 0),
+                            wave: Number(savedDaily.wave || 1),
+                            claimed: savedDaily.claimed || {}
+                        };
+                    } else {
+                        dailyState = {
+                            date: getTodayKey(),
+                            questIndex: pickRandomDailyIndex(savedDaily.questIndex),
+                            kills: 0, mined: 0, placed: 0, wave: 1, claimed: {}
+                        };
+                    }
+                }
+            } catch (e) {}
+
+            function ensureDailyReset() {
+                const today = getTodayKey();
+                if (dailyState.date !== today) {
+                    const prevIdx = dailyState.questIndex;
+                    dailyState = { date: today, questIndex: pickRandomDailyIndex(prevIdx), kills: 0, mined: 0, placed: 0, wave: 1, claimed: {} };
+                    saveQuests();
+                }
+            }
+
+            function saveQuests() {
+                try { localStorage.setItem(QUEST_STORAGE_KEY, JSON.stringify(questState)); } catch (e) {}
+                try { localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(dailyState)); } catch (e) {}
+            }
+
+            function hasClaimableQuest() {
+                ensureDailyReset();
+                const stdReady = QUESTS.some(q => !questState.claimed[q.id] && (questState[q.stat] || 0) >= q.goal);
+                const activeDaily = getActiveDailyQuest();
+                const dailyReady = activeDaily && !dailyState.claimed[activeDaily.id] && (dailyState[activeDaily.stat] || 0) >= activeDaily.goal;
+                return stdReady || dailyReady;
+            }
+
+            function updateQuestBadge() {
+                const btn = document.getElementById('btn-quests');
+                if (!btn) return;
+                btn.classList.toggle('has-claim', hasClaimableQuest());
+                btn.textContent = hasClaimableQuest() ? 'QUESTS!' : 'QUESTS';
+            }
+
+            window.__trackQuest = function(stat, amount) {
+                ensureDailyReset();
+                questState[stat] = (questState[stat] || 0) + amount;
+                dailyState[stat] = (dailyState[stat] || 0) + amount;
+                saveQuests();
+                updateQuestBadge();
+            };
+
+            window.__trackQuestWave = function(w) {
+                ensureDailyReset();
+                let changed = false;
+                if (w > (questState.wave || 0)) {
+                    questState.wave = w;
+                    changed = true;
+                }
+                if (w > (dailyState.wave || 0)) {
+                    dailyState.wave = w;
+                    changed = true;
+                }
+                if (changed) {
+                    saveQuests();
+                    updateQuestBadge();
+                }
+            };
+
+            function renderQuestCard(q, stateObj, listEl, isDaily) {
+                const cur = Math.min(q.goal, stateObj[q.stat] || 0);
+                const pct = Math.min(100, Math.round((cur / q.goal) * 100));
+                const isClaimed = !!stateObj.claimed[q.id];
+                const isComplete = cur >= q.goal;
+
+                const card = document.createElement('div');
+                card.className = 'quest-card' + (isClaimed ? ' claimed' : (isComplete ? ' complete' : ''));
+                if (isDaily && !isClaimed && !isComplete) {
+                    card.style.borderColor = '#e11d48';
+                    card.style.background = '#1f1024';
+                }
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div style="font-size:9px; color:${isClaimed ? '#94a3b8' : (isComplete ? '#4ade80' : (isDaily ? '#fb7185' : '#ffd166'))};">${q.title}</div>
+                        <div style="font-size:7px; color:#fde047;">+${q.reward} COINS</div>
+                    </div>
+                    <div style="font-size:7px; color:#cbd5e1; line-height:1.4;">${q.desc} (${cur}/${q.goal})</div>
+                    <div class="quest-progress-track">
+                        <div class="quest-progress-fill" style="width:${pct}%;${isDaily ? ' background:linear-gradient(90deg,#fb7185,#fde047);' : ''}"></div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        ${isClaimed
+                            ? '<span style="font-size:7px; color:#86efac;">CLAIMED</span>'
+                            : (isComplete
+                                ? '<button class="pixel-btn" style="font-size:7px; padding:6px 10px; background:#16a34a; border-color:#86efac;">CLAIM</button>'
+                                : `<span style="font-size:7px; color:${isDaily ? '#fb7185' : '#64748b'};">${isDaily ? 'EXTREME DAILY' : 'IN PROGRESS'}</span>`)}
+                    </div>
+                `;
+                const claimBtn = card.querySelector('button');
+                if (claimBtn) {
+                    claimBtn.addEventListener('click', () => {
+                        if (stateObj.claimed[q.id]) return;
+                        stateObj.claimed[q.id] = true;
+                        saveQuests();
+                        if (typeof coins !== 'undefined') coins += q.reward;
+                        if (typeof saveLastGameCoins === 'function') saveLastGameCoins();
+                        if (typeof saveCurrentUserProgress === 'function') saveCurrentUserProgress(true);
+                        if (typeof sfx !== 'undefined' && sfx.powerup) sfx.powerup();
+                        if (typeof updateHUD === 'function') updateHUD();
+                        updateQuestBadge();
+                        renderQuests();
+                    });
+                }
+                listEl.appendChild(card);
+            }
+
+            function renderQuests() {
+                ensureDailyReset();
+                const listEl = document.getElementById('quests-list');
+                if (!listEl) return;
+                listEl.innerHTML = '';
+
+                const dailyHeader = document.createElement('div');
+                dailyHeader.style.cssText = 'font-size:8px; color:#fb7185; text-align:left; padding:4px 2px 2px; border-bottom:2px solid #881337; margin-bottom:2px;';
+                dailyHeader.textContent = `TODAY'S HARD DAILY QUEST (${dailyState.date})`;
+                listEl.appendChild(dailyHeader);
+
+                renderQuestCard(getActiveDailyQuest(), dailyState, listEl, true);
+
+                const stdHeader = document.createElement('div');
+                stdHeader.style.cssText = 'font-size:8px; color:#ffd166; text-align:left; padding:8px 2px 2px; border-bottom:2px solid #475569; margin-bottom:2px;';
+                stdHeader.textContent = 'CAREER QUESTS';
+                listEl.appendChild(stdHeader);
+
+                QUESTS.forEach(q => renderQuestCard(q, questState, listEl, false));
+            }
+
+            const btnQuests = document.getElementById('btn-quests');
+            const btnQuestsClose = document.getElementById('btn-quests-close');
+            const questsScreen = document.getElementById('quests-screen');
+
+            btnQuests?.addEventListener('click', () => {
+                if (typeof sfx !== 'undefined' && sfx.init) sfx.init();
+                renderQuests();
+                questsScreen?.classList.remove('hidden');
+            });
+            btnQuestsClose?.addEventListener('click', () => {
+                questsScreen?.classList.add('hidden');
+            });
+
+            updateQuestBadge();
+        })();
     </script>
 </body>
 </html>
