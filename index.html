@@ -2790,6 +2790,14 @@
                 mouse.worldX = mouse.x + camera.x; mouse.worldY = mouse.y + camera.y; mineTileAtMouse();
             } else if (miningTarget.progress > 0) { miningTarget.progress = 0; miningTarget.tx = -1; miningTarget.ty = -1; }
 
+            if (mouse.left && !mineMode && !buildMode && player.slot === 0) {
+                const holdHeroId = (typeof activeHeroId !== 'undefined' && activeHeroId) ? activeHeroId : player.role;
+                if (holdHeroId === 'bishop' || holdHeroId === 'queen' || player.role === 'queen') {
+                    mouse.worldX = mouse.x + camera.x; mouse.worldY = mouse.y + camera.y;
+                    performLeftAction();
+                }
+            }
+
             const isCoopClient = currentUser && window.__onlineAPI && window.__onlineAPI.getRoom() && !window.__onlineAPI.isHost(currentUser);
             if (!isCoopClient && !tutorialActive && !intermissionActive) {
                 if (waveEnemiesLeft > 0) {
