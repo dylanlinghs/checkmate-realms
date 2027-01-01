@@ -3191,7 +3191,34 @@
             });
             drawPlayer();
             enemies.forEach(drawEnemy);
-            projectiles.forEach(p => { ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.w, p.h); });
+            projectiles.forEach(p => {
+                if (p.isArrow) {
+                    ctx.save();
+                    const cx = p.x + p.w / 2;
+                    const cy = p.y + p.h / 2;
+                    ctx.translate(cx, cy);
+                    ctx.rotate(p.angle !== undefined ? p.angle : Math.atan2(p.vy, p.vx));
+                    // Arrow shaft
+                    ctx.fillStyle = '#8c5a32';
+                    ctx.fillRect(-10, -1.5, 16, 3);
+                    // Arrowhead
+                    ctx.fillStyle = p.color || '#e6f2ff';
+                    ctx.beginPath();
+                    ctx.moveTo(10, 0);
+                    ctx.lineTo(3, -5);
+                    ctx.lineTo(3, 5);
+                    ctx.closePath();
+                    ctx.fill();
+                    // Fletching feathers
+                    ctx.fillStyle = p.color || '#ffd166';
+                    ctx.fillRect(-12, -3.5, 4, 2);
+                    ctx.fillRect(-12, 1.5, 4, 2);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.w, p.h);
+                }
+            });
             particles.forEach(pt => { ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); });
             floatingTexts.forEach(ft => {
                 ctx.save(); ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
@@ -3274,26 +3301,26 @@
             tempUpgrades.push({ type, name, amount, wavesLeft });
         }
 
-        // Shop prices multiplied by 15x
+        // Shop prices doubled (x2)
         const SHOP_ITEMS = [
-            { id: 'hp_potion', name: 'Health Potion', desc: 'Restore +40 HP', cost: 30, buy: () => { player.hp = Math.min(player.maxHp, player.hp + 40); } },
-            { id: 'light_pack', name: 'Light Blocks x10', desc: '10 light square blocks', cost: 45, buy: () => { player.lightBlocks += 10; } },
-            { id: 'dark_pack', name: 'Dark Blocks x10', desc: '10 dark square blocks', cost: 45, buy: () => { player.darkBlocks += 10; } },
-            { id: 'window_pack', name: 'Window Blocks x6', desc: 'Shoot through! Easy to break', cost: 45, buy: () => { player.windowBlocks += 6; } },
-            { id: 'marble_pack', name: 'Reinforced x8', desc: '3x harder for enemies to break', cost: 75, buy: () => { player.marbleBlocks += 8; } },
-            { id: 'iron_blade', name: 'Iron Blade', desc: '+15 Sword & Bow dmg (5 waves, no stack)', cost: 30, buy: () => { replaceTempUpgrade('dmg', 'Iron Blade', 15, 5); } },
-            { id: 'silver_blade', name: 'Silver Blade', desc: '+25 Sword & Bow dmg (5 waves, no stack)', cost: 60, buy: () => { replaceTempUpgrade('dmg', 'Silver Blade', 25, 5); } },
-            { id: 'diamond_blade', name: 'Diamond Blade', desc: '+40 Sword & Bow dmg (5 waves, no stack)', cost: 105, buy: () => { replaceTempUpgrade('dmg', 'Diamond Blade', 40, 5); } },
-            { id: 'leather_armor', name: 'Leather Armor', desc: '+25 Max HP (5 waves, no stack)', cost: 30, buy: () => { replaceTempUpgrade('maxhp', 'Leather Armor', 25, 5); } },
-            { id: 'iron_armor', name: 'Iron Armor', desc: '+50 Max HP (5 waves, no stack)', cost: 75, buy: () => { replaceTempUpgrade('maxhp', 'Iron Armor', 50, 5); } },
-            { id: 'diamond_armor', name: 'Diamond Armor', desc: '+90 Max HP (5 waves, no stack)', cost: 120, buy: () => { replaceTempUpgrade('maxhp', 'Diamond Armor', 90, 5); } },
-            { id: 'witty_alien', name: 'Witty Alien', desc: 'Laser sentry ally (Beat Alien Boss)', cost: 1500, requiresAlienBoss: true, buy: () => { wittyAliens.push({ x: player.x + 40, y: player.y - 24, cooldown: 20 }); spawnFloatingText(player.x + player.w / 2, player.y - 30, 'WITTY ALIEN JOINED!', '#4ade80'); } },
-            { id: 'catapult_pack', name: 'Catapult x1', desc: '2-block wide! Click to fire (260 AoE dmg, 1/wave)', cost: 150, buy: () => { player.catapults += 1; player.slot = 5; spawnFloatingText(player.x + player.w / 2, player.y - 30, 'CATAPULT ADDED! [6]', '#fde047'); } },
-            { id: 'iron_pick', name: 'Iron Pickaxe', desc: '1.7x faster mining speed', cost: 60, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 1.7); spawnFloatingText(player.x + player.w / 2, player.y - 26, 'IRON PICKAXE!', '#cbd5e1'); } },
-            { id: 'gold_pick', name: 'Golden Pickaxe', desc: '2.6x faster mining speed', cost: 105, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 2.6); spawnFloatingText(player.x + player.w / 2, player.y - 26, 'GOLDEN PICKAXE!', '#fde047'); } },
-            { id: 'diamond_pick', name: 'Diamond Pickaxe', desc: '4.2x ultra-fast mining speed', cost: 180, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 4.2); spawnFloatingText(player.x + player.w / 2, player.y - 26, 'DIAMOND PICKAXE!', '#38bdf8'); } },
-            { id: 'crown_buff', name: 'Supercharge', desc: '2x Damage for 12s', cost: 45, buy: () => { player.superTimer = Math.max(player.superTimer, 720); } },
-            { id: 'rapid_buff', name: 'Rapid Fire', desc: 'Faster attacks for 12s', cost: 45, buy: () => { player.rapidTimer = Math.max(player.rapidTimer, 720); } }
+            { id: 'hp_potion', name: 'Health Potion', desc: 'Restore +40 HP', cost: 60, buy: () => { player.hp = Math.min(player.maxHp, player.hp + 40); } },
+            { id: 'light_pack', name: 'Light Blocks x10', desc: '10 light square blocks', cost: 90, buy: () => { player.lightBlocks += 10; } },
+            { id: 'dark_pack', name: 'Dark Blocks x10', desc: '10 dark square blocks', cost: 90, buy: () => { player.darkBlocks += 10; } },
+            { id: 'window_pack', name: 'Window Blocks x6', desc: 'Shoot through! Easy to break', cost: 90, buy: () => { player.windowBlocks += 6; } },
+            { id: 'marble_pack', name: 'Reinforced x8', desc: '3x harder for enemies to break', cost: 150, buy: () => { player.marbleBlocks += 8; } },
+            { id: 'iron_blade', name: 'Iron Blade', desc: '+15 Sword & Bow dmg (5 waves, no stack)', cost: 60, buy: () => { replaceTempUpgrade('dmg', 'Iron Blade', 15, 5); } },
+            { id: 'silver_blade', name: 'Silver Blade', desc: '+25 Sword & Bow dmg (5 waves, no stack)', cost: 120, buy: () => { replaceTempUpgrade('dmg', 'Silver Blade', 25, 5); } },
+            { id: 'diamond_blade', name: 'Diamond Blade', desc: '+40 Sword & Bow dmg (5 waves, no stack)', cost: 210, buy: () => { replaceTempUpgrade('dmg', 'Diamond Blade', 40, 5); } },
+            { id: 'leather_armor', name: 'Leather Armor', desc: '+25 Max HP (5 waves, no stack)', cost: 60, buy: () => { replaceTempUpgrade('maxhp', 'Leather Armor', 25, 5); } },
+            { id: 'iron_armor', name: 'Iron Armor', desc: '+50 Max HP (5 waves, no stack)', cost: 150, buy: () => { replaceTempUpgrade('maxhp', 'Iron Armor', 50, 5); } },
+            { id: 'diamond_armor', name: 'Diamond Armor', desc: '+90 Max HP (5 waves, no stack)', cost: 240, buy: () => { replaceTempUpgrade('maxhp', 'Diamond Armor', 90, 5); } },
+            { id: 'witty_alien', name: 'Witty Alien', desc: 'Laser sentry ally (Beat Alien Boss)', cost: 3000, requiresAlienBoss: true, buy: () => { wittyAliens.push({ x: player.x + 40, y: player.y - 24, cooldown: 20 }); spawnFloatingText(player.x + player.w / 2, player.y - 30, 'WITTY ALIEN JOINED!', '#4ade80'); } },
+            { id: 'catapult_pack', name: 'Catapult x1', desc: '2-block wide! Click to fire (260 AoE dmg, 1/wave)', cost: 300, buy: () => { player.catapults += 1; player.slot = 5; spawnFloatingText(player.x + player.w / 2, player.y - 30, 'CATAPULT ADDED! [6]', '#fde047'); } },
+            { id: 'iron_pick', name: 'Iron Pickaxe', desc: '1.7x faster mining speed', cost: 120, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 1.7); spawnFloatingText(player.x + player.w / 2, player.y - 26, 'IRON PICKAXE!', '#cbd5e1'); } },
+            { id: 'gold_pick', name: 'Golden Pickaxe', desc: '2.6x faster mining speed', cost: 210, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 2.6); spawnFloatingText(player.x + player.w / 2, player.y - 26, 'GOLDEN PICKAXE!', '#fde047'); } },
+            { id: 'diamond_pick', name: 'Diamond Pickaxe', desc: '4.2x ultra-fast mining speed', cost: 360, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 4.2); spawnFloatingText(player.x + player.w / 2, player.y - 26, 'DIAMOND PICKAXE!', '#38bdf8'); } },
+            { id: 'crown_buff', name: 'Supercharge', desc: '2x Damage for 12s', cost: 90, buy: () => { player.superTimer = Math.max(player.superTimer, 720); } },
+            { id: 'rapid_buff', name: 'Rapid Fire', desc: 'Faster attacks for 12s', cost: 90, buy: () => { player.rapidTimer = Math.max(player.rapidTimer, 720); } }
         ];
 
         function renderShop() {
