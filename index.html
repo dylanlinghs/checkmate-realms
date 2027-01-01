@@ -1266,11 +1266,11 @@
         <!-- In-Game Co-op Chat Panel -->
         <div id="chat-panel" class="hidden">
             <div id="chat-header">
-                <span id="chat-room-label">CHAT &bull; SOLO</span>
+                <span id="chat-room-label">PUBLIC CHAT</span>
                 <button class="pixel-btn" id="btn-chat-close" style="font-size:6px; padding:3px 6px;">X</button>
             </div>
             <div id="chat-messages">
-                <div class="chat-msg system">Join a room in ACCOUNT to chat live with friends!</div>
+                <div class="chat-msg system">Welcome to Public Chat! Everyone online can see messages here.</div>
             </div>
             <form id="chat-form" autocomplete="off">
                 <input id="chat-input" type="text" maxlength="140" placeholder="Type message...">
@@ -1315,6 +1315,7 @@
         }
         let roomPollTimer = null;
         let roomChannel = null;
+        let globalChatChannel = null;
         let mpSyncTimer = 0;
         let mpStateTimer = 0;
 
@@ -1349,6 +1350,14 @@
         async function initOnline() {
             try {
                 window.__onlineReady = true;
+                globalChatChannel = sb.channel('public_chat_global', {
+                    config: { broadcast: { self: false } }
+                });
+                globalChatChannel
+                    .on('broadcast', { event: 'chat' }, ({ payload }) => {
+                        if (window.__onCoopChat) window.__onCoopChat(payload, true);
+                    })
+                    .subscribe();
                 await refreshDirectory();
                 await refreshRequests();
                 // Keep directory and friend requests fresh every 5 seconds
@@ -1457,6 +1466,10 @@
             broadcast: (event, payload) => {
                 if (!roomChannel || !currentRoom) return;
                 roomChannel.send({ type: 'broadcast', event, payload }).catch(() => {});
+            },
+            broadcastGlobalChat: (payload) => {
+                if (!globalChatChannel) return;
+                globalChatChannel.send({ type: 'broadcast', event: 'chat', payload }).catch(() => {});
             },
             joinRoom: (roomCode, me) => {
                 if (!roomCode) return { ok: false, error: 'Enter a room code.' };
@@ -5256,7 +5269,7 @@
         function updateChatRoomLabel() {
             if (!chatRoomLabel) return;
             const room = (window.__onlineAPI && window.__onlineAPI.getRoom()) || '';
-            chatRoomLabel.textContent = room ? `CHAT • ROOM ${room}` : 'CHAT • SOLO';
+            chatRoomLabel.textContent = room ? `PUBLIC + ROOM ${room}` : 'PUBLIC CHAT';
         }
 
         function toggleChat(forceFocus = false) {
@@ -5293,8 +5306,13 @@
             const author = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : 'GUEST';
             const room = window.__onlineAPI ? window.__onlineAPI.getRoom() : '';
             appendChatMessage(author, text, false);
-            if (room && window.__onlineAPI) {
-                window.__onlineAPI.broadcast('chat', { author, text });
+            if (window.__onlineAPI) {
+                if (window.__onlineAPI.broadcastGlobalChat) {
+                    window.__onlineAPI.broadcastGlobalChat({ author, text });
+                }
+                if (room) {
+                    window.__onlineAPI.broadcast('chat', { author, text });
+                }
             }
             chatInput.value = '';
             chatInput.focus();
