@@ -1059,7 +1059,6 @@
                     <button class="pixel-btn" id="btn-build" title="Toggle Build Mode (B)">BUILD: OFF [B]</button>
                     <button class="pixel-btn" id="btn-quests" title="View Quests" style="border-color:#4ade80; color:#4ade80;">QUESTS</button>
                     <button class="pixel-btn" id="btn-shop" title="Open Royal Shop" style="border-color:#fde047; color:#fde047;">SHOP</button>
-                    <button class="pixel-btn" id="btn-admin" title="Admin Controls" style="border-color:#f472b6; color:#f472b6;">ADMIN</button>
                     <button class="pixel-btn" id="btn-tutorial" title="Replay Tutorial" style="border-color:#38bdf8; color:#38bdf8;">TUTORIAL</button>
                     <button class="pixel-btn" id="btn-pause" title="Pause Game (P / Esc)">PAUSE</button>
                     <button class="pixel-btn" id="btn-touch-toggle" title="Toggle Touch Controls">TOUCH</button>
@@ -1434,44 +1433,6 @@
                     <div style="color:#cbd5e1;">Weapon or armor upgrades are not stackable and added daily quests and quests</div>
                 </div>
                 <button class="pixel-btn primary" id="btn-patch-close" style="font-size:10px; padding:10px 22px; background:#0284c7; box-shadow:0 4px 0 #0369a1;">CLOSE</button>
-            </div>
-        </div>
-
-        <!-- Admin Passcode & Controls Overlay -->
-        <div class="overlay-screen hidden" id="admin-screen">
-            <div class="overlay-card" style="max-width:480px; border-color:#f472b6;">
-                <h1 class="game-title" style="color:#f472b6; font-size:clamp(16px,3.4vw,22px);">ADMIN CONTROLS</h1>
-                <div id="admin-lock-wrap" style="margin:14px 0;">
-                    <p class="subtitle" style="margin-bottom:12px; color:#cbd5e1;">Enter admin passcode to unlock.</p>
-                    <input id="admin-passcode" type="password" placeholder="Passcode..." style="width:100%; font-family:'Press Start 2P', monospace; font-size:10px; padding:10px; border-radius:6px; border:2px solid #475569; background:#0f172a; color:#f4efe6; outline:none; margin-bottom:10px;">
-                    <div id="admin-error" style="font-size:7px; color:#ff4d6d; min-height:12px; margin-bottom:10px;"></div>
-                    <button class="pixel-btn primary" id="btn-admin-unlock" style="font-size:10px; padding:10px 20px; background:#db2777; color:#fff; border-color:#f472b6; box-shadow:0 4px 0 #831843;">UNLOCK</button>
-                </div>
-                <div id="admin-panel-wrap" class="hidden" style="display:flex; flex-direction:column; gap:10px; margin:12px 0 16px;">
-                    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
-                        <button class="pixel-btn" id="btn-adm-god" style="border-color:#4ade80; color:#4ade80;">GOD MODE: OFF</button>
-                        <button class="pixel-btn" id="btn-adm-heal" style="border-color:#ff4d6d; color:#ff4d6d;">FULL HEAL</button>
-                        <button class="pixel-btn" id="btn-adm-coins" style="border-color:#fde047; color:#fde047;">+1000 COINS</button>
-                        <button class="pixel-btn" id="btn-adm-dmg" style="border-color:#38bdf8; color:#38bdf8;">+50 DMG</button>
-                        <button class="pixel-btn" id="btn-adm-blocks" style="border-color:#cbd5e1; color:#cbd5e1;">+50 BLOCKS</button>
-                        <button class="pixel-btn" id="btn-adm-cat" style="border-color:#eab308; color:#eab308;">+3 CATAPULTS</button>
-                        <button class="pixel-btn" id="btn-adm-nextwave" style="border-color:#86efac; color:#86efac;">NEXT WAVE</button>
-                        <button class="pixel-btn" id="btn-adm-clear" style="border-color:#fca5a5; color:#fca5a5;">CLEAR ENEMIES</button>
-                        <button class="pixel-btn" id="btn-adm-boss" style="border-color:#ff9f1c; color:#ff9f1c;">SPAWN BOSS</button>
-                        <button class="pixel-btn" id="btn-adm-alien" style="border-color:#4ade80; color:#4ade80;">ALIEN BOSS</button>
-                        <button class="pixel-btn" id="btn-adm-titan" style="grid-column:span 2; border-color:#c084fc; color:#c084fc;">SPAWN TITAN (WAVE 100 BOSS)</button>
-                    </div>
-                    <!-- Admin Command Console -->
-                    <div style="margin-top:6px; padding-top:10px; border-top:1px solid #334155;">
-                        <p class="subtitle" style="margin-bottom:6px; font-size:7px; color:#94a3b8;">COMMAND: /give (amount) to (username)</p>
-                        <div style="display:flex; gap:6px;">
-                            <input id="admin-cmd-input" type="text" placeholder="/give 500 to Player1" style="flex:1; font-family:'Press Start 2P', monospace; font-size:8px; padding:8px; border-radius:6px; border:2px solid #475569; background:#0f172a; color:#fde047; outline:none; user-select:text; -webkit-user-select:text;">
-                            <button class="pixel-btn" id="btn-adm-cmd-run" style="font-size:8px; padding:8px 12px; border-color:#fde047; color:#fde047;">RUN</button>
-                        </div>
-                        <div id="admin-cmd-msg" style="font-size:7px; color:#4ade80; min-height:12px; margin-top:6px;"></div>
-                    </div>
-                </div>
-                <button class="pixel-btn" id="btn-admin-close" style="font-size:9px; padding:10px 18px;">CLOSE</button>
             </div>
         </div>
 
@@ -1884,8 +1845,6 @@
         let tutorialStep = 0;
         let tutorialWaitShopClose = false;
         let tutorialAdvancing = false;
-        let adminUnlocked = false;
-        let adminGodMode = false;
         let playerAttacker = null;
         let playerAttackerTimer = 0;
         let alienBossDefeated = false;
@@ -2707,7 +2666,7 @@
         }
 
         function hurtPlayer(dmg, knockX, attacker = null) {
-            if (adminGodMode || player.invuln > 0) return;
+            if (player.invuln > 0) return;
             player.hp = Math.max(0, player.hp - dmg);
             player.invuln = 48; player.vx = knockX; player.vy = -5;
             if (attacker) { playerAttacker = attacker; playerAttackerTimer = 360; }
@@ -3648,99 +3607,6 @@
             prevStateBeforeQuests = gameState; gameState = 'quests'; renderQuests(); document.getElementById('quests-screen').classList.remove('hidden');
         });
         document.getElementById('btn-quests-close').addEventListener('click', () => { document.getElementById('quests-screen').classList.add('hidden'); gameState = prevStateBeforeQuests; });
-
-        // === ADMIN CONTROLS (Dylan--8686) ===
-        const ADMIN_PASSCODE = 'Dylan--8686';
-        let prevStateBeforeAdmin = 'playing';
-        const adminScreen = document.getElementById('admin-screen');
-        const adminLockWrap = document.getElementById('admin-lock-wrap');
-        const adminPanelWrap = document.getElementById('admin-panel-wrap');
-        const adminPassInput = document.getElementById('admin-passcode');
-        const adminErr = document.getElementById('admin-error');
-        const btnAdmGod = document.getElementById('btn-adm-god');
-
-        function openAdminScreen() {
-            if (gameState === 'playing' || gameState === 'paused') prevStateBeforeAdmin = gameState;
-            gameState = 'admin'; Object.keys(keys).forEach(k => { keys[k] = false; }); mouse.left = false; mouse.right = false;
-            adminErr.textContent = '';
-            if (adminUnlocked) { adminLockWrap.classList.add('hidden'); adminPanelWrap.classList.remove('hidden'); }
-            else { adminLockWrap.classList.remove('hidden'); adminPanelWrap.classList.add('hidden'); adminPassInput.value = ''; }
-            adminScreen.classList.remove('hidden');
-            if (!adminUnlocked) setTimeout(() => adminPassInput.focus(), 20);
-        }
-        function closeAdminScreen() { adminScreen.classList.add('hidden'); gameState = prevStateBeforeAdmin; }
-        function tryUnlockAdmin() {
-            if (adminPassInput.value === ADMIN_PASSCODE) { adminUnlocked = true; adminErr.textContent = ''; adminLockWrap.classList.add('hidden'); adminPanelWrap.classList.remove('hidden'); sfx.powerup(); }
-            else { adminErr.textContent = 'Incorrect passcode!'; sfx.hurt(); }
-        }
-        document.getElementById('btn-admin').addEventListener('click', openAdminScreen);
-        document.getElementById('btn-admin-close').addEventListener('click', closeAdminScreen);
-        document.getElementById('btn-admin-unlock').addEventListener('click', tryUnlockAdmin);
-        adminPassInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlockAdmin(); });
-        btnAdmGod.addEventListener('click', () => { adminGodMode = !adminGodMode; btnAdmGod.textContent = `GOD MODE: ${adminGodMode ? 'ON' : 'OFF'}`; btnAdmGod.classList.toggle('active-mode', adminGodMode); sfx.powerup(); });
-        document.getElementById('btn-adm-heal').addEventListener('click', () => { player.hp = player.maxHp; spawnFloatingText(player.x + player.w / 2, player.y - 24, 'ADMIN HEAL!', '#4ade80'); sfx.powerup(); updateHUD(); });
-        document.getElementById('btn-adm-coins').addEventListener('click', () => { coins += 1000; saveLastGameCoins(); saveCurrentUserProgress(); spawnFloatingText(player.x + player.w / 2, player.y - 24, '+1000 COINS!', '#fde047'); sfx.powerup(); updateHUD(); });
-        document.getElementById('btn-adm-dmg').addEventListener('click', () => { dmgBonus += 50; spawnFloatingText(player.x + player.w / 2, player.y - 24, '+50 DMG!', '#38bdf8'); sfx.powerup(); });
-        document.getElementById('btn-adm-blocks').addEventListener('click', () => { player.lightBlocks += 50; player.darkBlocks += 50; player.marbleBlocks += 50; player.windowBlocks += 50; spawnFloatingText(player.x + player.w / 2, player.y - 24, '+50 BLOCKS!', '#cbd5e1'); sfx.powerup(); updateHUD(); });
-        document.getElementById('btn-adm-cat').addEventListener('click', () => { player.catapults += 3; spawnFloatingText(player.x + player.w / 2, player.y - 24, '+3 CATAPULTS!', '#eab308'); sfx.powerup(); updateHUD(); });
-        document.getElementById('btn-adm-nextwave').addEventListener('click', () => { enemies = []; waveEnemiesLeft = 0; closeAdminScreen(); startWave(wave + 1); });
-        document.getElementById('btn-adm-clear').addEventListener('click', () => { enemies = []; projectiles = projectiles.filter(p => p.fromPlayer); spawnFloatingText(player.x + player.w / 2, player.y - 24, 'ENEMIES CLEARED!', '#fca5a5'); sfx.kill(); });
-        document.getElementById('btn-adm-boss').addEventListener('click', () => { spawnBoss(wave); closeAdminScreen(); });
-        document.getElementById('btn-adm-alien').addEventListener('click', () => { spawnAlienBoss(wave); closeAdminScreen(); });
-        document.getElementById('btn-adm-titan').addEventListener('click', () => { spawnFinalBoss(); closeAdminScreen(); });
-
-        const adminCmdInput = document.getElementById('admin-cmd-input'), adminCmdMsg = document.getElementById('admin-cmd-msg');
-        function runAdminCommand() {
-            if (!adminUnlocked) { adminCmdMsg.style.color = '#ff4d6d'; adminCmdMsg.textContent = 'Unlock admin controls first!'; return; }
-            const raw = (adminCmdInput.value || '').trim();
-            const match = raw.match(/^\/give\s+(\d+)\s+to\s+(.+)$/i);
-            if (!match) { adminCmdMsg.style.color = '#ff4d6d'; adminCmdMsg.textContent = 'Use: /give (amount) to (username)'; return; }
-            const amount = parseInt(match[1], 10);
-            const targetInput = match[2].trim();
-            if (isNaN(amount) || amount <= 0) { adminCmdMsg.style.color = '#ff4d6d'; adminCmdMsg.textContent = 'Enter a valid coin amount!'; return; }
-
-            // Case-insensitive lookup for local accounts
-            const accs = loadAccounts();
-            const localKey = Object.keys(accs).find(k => k.toLowerCase() === targetInput.toLowerCase());
-            const resolvedLocalName = localKey || targetInput;
-
-            if (localKey) {
-                accs[localKey].coins = (accs[localKey].coins || 0) + amount;
-                saveAccounts(accs);
-            }
-
-            // Case-insensitive lookup for online users
-            if (window.__onlineAPI) {
-                const onlineUsers = window.__onlineAPI.getUsers ? window.__onlineAPI.getUsers() : {};
-                const onlineKey = Object.keys(onlineUsers).find(k => k.toLowerCase() === targetInput.toLowerCase());
-                const u = onlineKey ? onlineUsers[onlineKey] : null;
-                const saveName = onlineKey || resolvedLocalName;
-                if (u || onlineKey) {
-                    window.__onlineAPI.saveProgress(saveName, u.best || 0, (u.coins || 0) + amount);
-                }
-            }
-
-            // Apply to current active player if target matches current user, guest, or "me"
-            const isSelf = !currentUser
-                || targetInput.toLowerCase() === currentUser.toLowerCase()
-                || targetInput.toLowerCase() === 'me'
-                || targetInput.toLowerCase() === 'self';
-
-            if (isSelf) {
-                coins += amount;
-                saveLastGameCoins();
-                saveCurrentUserProgress(true);
-                spawnFloatingText(player.x + player.w / 2, player.y - 24, `+${amount} COINS!`, '#fde047');
-                updateHUD();
-            }
-
-            adminCmdMsg.style.color = '#4ade80';
-            adminCmdMsg.textContent = `Gave ${amount} coins to ${resolvedLocalName}!`;
-            adminCmdInput.value = '';
-            sfx.powerup();
-        }
-        document.getElementById('btn-adm-cmd-run').addEventListener('click', runAdminCommand);
-        adminCmdInput.addEventListener('keydown', e => { if (e.key === 'Enter') runAdminCommand(); });
 
         updateQuestsBadge();
         try {
