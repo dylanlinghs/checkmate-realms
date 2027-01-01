@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<en">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -882,6 +882,155 @@
             background: linear-gradient(90deg, #38bdf8, #4ade80);
             transition: width 0.2s ease;
         }
+    
+        /* === CHECKMATE REALMS HERO SELECT === */
+        #hero-select-screen {
+            background: radial-gradient(circle at 20% 25%, rgba(124, 58, 237, 0.35), transparent 45%),
+                        radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.32), transparent 45%),
+                        radial-gradient(circle at 50% 50%, #09061a 0%, #03020a 100%);
+            overflow-y: auto;
+            align-items: safe center;
+        }
+        #hero-select-screen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(2px 2px at 12% 18%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 28% 72%, #bae6fd, transparent),
+                radial-gradient(2px 2px at 44% 34%, #fde047, transparent),
+                radial-gradient(1.5px 1.5px at 67% 14%, #e9d5ff, transparent),
+                radial-gradient(2px 2px at 82% 52%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 91% 84%, #7dd3fc, transparent),
+                radial-gradient(1px 1px at 19% 55%, #fff, transparent),
+                radial-gradient(2px 2px at 56% 88%, #c084fc, transparent);
+            background-size: 320px 320px;
+            opacity: 0.75;
+            pointer-events: none;
+            animation: cosmicDrift 28s linear infinite;
+        }
+        @keyframes cosmicDrift {
+            from { background-position: 0 0; }
+            to { background-position: 320px 320px; }
+        }
+        .cosmic-card {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            width: 94vw;
+            background: rgba(11, 10, 28, 0.92);
+            border: 3px solid #38bdf8;
+            box-shadow: 0 0 32px rgba(56, 189, 248, 0.35), inset 0 0 24px rgba(124, 58, 237, 0.2);
+            padding: 20px 18px;
+            text-align: center;
+        }
+        .cosmic-title {
+            color: #fde047;
+            text-shadow: 0 0 14px rgba(253, 224, 71, 0.55), 3px 3px 0 #000;
+            font-size: clamp(16px, 3.2vw, 24px);
+            margin: 0 0 6px;
+            letter-spacing: 2px;
+        }
+        .cosmic-sub {
+            font-size: 8px;
+            color: #cbd5e1;
+            margin: 0 0 12px;
+            line-height: 1.5;
+        }
+        .cosmic-counter {
+            display: inline-block;
+            font-size: 9px;
+            padding: 5px 12px;
+            margin-bottom: 14px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 2px solid #c084fc;
+            color: #e9d5ff;
+            letter-spacing: 1px;
+        }
+        .cosmic-counter.ready {
+            border-color: #4ade80;
+            color: #86efac;
+            box-shadow: 0 0 12px rgba(74, 222, 128, 0.4);
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 560px) {
+            .hero-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        }
+        .hero-choice {
+            position: relative;
+            background: linear-gradient(160deg, rgba(24, 24, 56, 0.95), rgba(15, 23, 42, 0.95));
+            border: 2px solid #475569;
+            padding: 12px 8px 10px;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+            color: #f8fafc;
+            font-family: inherit;
+        }
+        .hero-choice:hover {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+        }
+        .hero-choice.selected {
+            border-color: #fde047;
+            background: linear-gradient(160deg, rgba(67, 56, 202, 0.45), rgba(15, 23, 42, 0.98));
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.55), inset 0 0 12px rgba(253, 224, 71, 0.18);
+        }
+        .hero-choice.disabled-dim {
+            opacity: 0.48;
+        }
+        .hero-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            font-size: 6px;
+            padding: 2px 5px;
+            background: #fde047;
+            color: #09061a;
+            font-weight: bold;
+            display: none;
+        }
+        .hero-choice.selected .hero-badge { display: inline-block; }
+        .hero-glyph {
+            font-size: 28px;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.4));
+        }
+        .hero-name {
+            font-size: 9px;
+            color: #fff;
+            margin-bottom: 3px;
+            letter-spacing: 1px;
+        }
+        .hero-role {
+            font-size: 6px;
+            color: #7dd3fc;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .hero-stats {
+            font-size: 6px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        .hero-launch-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        #btn-hero-confirm:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(0.6);
+        }
+
     </style>
 </head>
 <body>
@@ -1100,6 +1249,21 @@
             </div>
         </div>
 
+        
+        <!-- Cosmic Invasion 6-Hero Selection Overlay -->
+        <div class="overlay-screen hidden" id="hero-select-screen">
+            <div class="cosmic-card">
+                <h1 class="cosmic-title">CHECKMATE REALMS</h1>
+                <p class="cosmic-sub">Draft your squad from the 6 Realms. Choose <strong>exactly 2 heroes</strong> to deploy!</p>
+                <div class="cosmic-counter" id="hero-select-counter">0 / 2 SELECTED</div>
+                <div class="hero-grid" id="hero-select-grid"></div>
+                <div class="hero-launch-row">
+                    <button class="pixel-btn" id="btn-hero-back" style="font-size:9px; padding:10px 16px;">BACK</button>
+                    <button class="pixel-btn primary" id="btn-hero-confirm" disabled style="font-size:10px; padding:10px 22px; background:#0284c7; border-color:#bae6fd; box-shadow:0 4px 0 #0369a1;">LAUNCH SQUAD</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Account / Sign In Overlay -->
         <div class="overlay-screen hidden" id="account-screen">
             <div class="overlay-card" style="max-width:440px; border-color:#c084fc;">
@@ -1287,9 +1451,15 @@
         <div class="overlay-screen hidden" id="patch-notes-screen">
             <div class="overlay-card" style="max-width:480px; border-color:#38bdf8;">
                 <h1 class="game-title" style="color:#38bdf8; text-shadow:4px 4px 0 #000; font-size:clamp(16px,3.4vw,22px);">PATCH NOTES</h1>
-                <div style="text-align:left; font-size:8px; line-height:1.9; color:#f8fafc; background:#0f172a; border:2px solid #475569; border-radius:6px; padding:14px; margin:14px 0 18px;">
-                    <div style="color:#86efac; margin-bottom:4px;">NEW:</div>
-                    <div style="color:#cbd5e1;">Weapon or armor upgrades are not stackable and added daily quests and quests</div>
+                <div style="text-align:left; font-size:8px; line-height:1.8; color:#f8fafc; background:#0f172a; border:2px solid #475569; border-radius:6px; padding:14px; margin:14px 0 18px;">
+                    <div style="color:#86efac; margin-bottom:6px;">THE 6 CHESS HEROES:</div>
+                    <div style="color:#cbd5e1; margin-bottom:4px;"><span style="color:#4ade80;">&#9823; PAWN</span> (220 HP) &mdash; Fast speed &amp; 2.5x faster mining with quick daggers.</div>
+                    <div style="color:#cbd5e1; margin-bottom:4px;"><span style="color:#38bdf8;">&#9822; KNIGHT</span> (400 HP) &mdash; Balanced melee vanguard with a high leap.</div>
+                    <div style="color:#cbd5e1; margin-bottom:4px;"><span style="color:#c084fc;">&#9821; BISHOP</span> (230 HP) &mdash; Arcane mage that fires 2 heavy aimed piercing arrows.</div>
+                    <div style="color:#cbd5e1; margin-bottom:4px;"><span style="color:#94a3b8;">&#9820; ROOK</span> (560 HP) &mdash; Huge HP fortress tank with heavy knockback (cannot jump).</div>
+                    <div style="color:#cbd5e1; margin-bottom:4px;"><span style="color:#f472b6;">&#9819; QUEEN</span> (240 HP) &mdash; Royal ranger firing 2 arrows left and 2 arrows right.</div>
+                    <div style="color:#cbd5e1; margin-bottom:10px;"><span style="color:#fde047;">&#9818; KING</span> (460 HP) &mdash; Sovereign blade wielding a massive golden greatsword.</div>
+                    <div style="color:#ff4d6d; border-top:2px solid #334155; padding-top:8px;">NOTE: Carry Over Coins is not stackable anymore.</div>
                 </div>
                 <button class="pixel-btn primary" id="btn-patch-close" style="font-size:10px; padding:10px 22px; background:#0284c7; box-shadow:0 4px 0 #0369a1;">CLOSE</button>
             </div>
@@ -1333,6 +1503,20 @@
         const SUPABASE_URL = "https://vbvfnvelibtcwubahfet.supabase.co";
         const SUPABASE_KEY = "sb_publishable_Lre5OkJdbYw8T3tY-DUceg_ZVG_K91W";
         const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Guard against sandboxed environments (like Canvas) that block WebSockets
+        const canUseRealtime = (() => {
+            try {
+                if (typeof WebSocket === 'undefined') return false;
+                // Detect iframe / sandboxed preview contexts where outbound WebSockets are blocked
+                if (window.self !== window.top) return false;
+                if (location.protocol === 'about:' || location.protocol === 'blob:' || location.protocol === 'data:' || location.protocol === 'srcdoc:') return false;
+                if (location.origin === 'null') return false;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        })();
 
         let onlineUsers = {};
         let friendRequests = [];
@@ -1400,14 +1584,25 @@
         async function initOnline() {
             try {
                 window.__onlineReady = true;
-                globalChatChannel = sb.channel('public_chat_global', {
-                    config: { broadcast: { self: false } }
-                });
-                globalChatChannel
-                    .on('broadcast', { event: 'chat' }, ({ payload }) => {
-                        if (window.__onCoopChat) window.__onCoopChat(payload, true);
-                    })
-                    .subscribe();
+                if (canUseRealtime && sb.realtime) {
+                    try {
+                        globalChatChannel = sb.channel('public_chat_global', {
+                            config: { broadcast: { self: false } }
+                        });
+                        globalChatChannel
+                            .on('broadcast', { event: 'chat' }, ({ payload }) => {
+                                if (window.__onCoopChat) window.__onCoopChat(payload, true);
+                            })
+                            .subscribe((status, err) => {
+                                if (err) {
+                                    globalChatChannel = null;
+                                }
+                            });
+                    } catch (wsErr) {
+                        globalChatChannel = null;
+                        console.warn('Realtime WebSocket blocked in this environment:', wsErr);
+                    }
+                }
                 await refreshDirectory();
                 await refreshRequests();
                 // Keep directory and friend requests fresh every 5 seconds
@@ -1533,36 +1728,47 @@
                 remotePlayers = {};
 
                 // Realtime Broadcast channel for low-latency co-op combat, enemies, and blocks
-                roomChannel = sb.channel('coop_' + currentRoom, {
-                    config: { broadcast: { self: false } }
-                });
-                roomChannel
-                    .on('broadcast', { event: 'state' }, ({ payload }) => {
-                        if (window.__onCoopState) window.__onCoopState(payload);
-                    })
-                    .on('broadcast', { event: 'hit' }, ({ payload }) => {
-                        if (window.__onCoopHit) window.__onCoopHit(payload);
-                    })
-                    .on('broadcast', { event: 'tile' }, ({ payload }) => {
-                        if (window.__onCoopTile) window.__onCoopTile(payload);
-                    })
-                    .on('broadcast', { event: 'player_died' }, ({ payload }) => {
-                        if (payload && payload.room && payload.username) {
-                            banPlayerFromRoom(payload.room, payload.username);
-                            if (remotePlayers[payload.username]) {
-                                delete remotePlayers[payload.username];
-                            }
-                        }
-                    })
-                    .on('broadcast', { event: 'room_reset' }, ({ payload }) => {
-                        if (payload && payload.room) {
-                            clearRoomBans(payload.room);
-                        }
-                    })
-                    .on('broadcast', { event: 'chat' }, ({ payload }) => {
-                        if (window.__onCoopChat) window.__onCoopChat(payload);
-                    })
-                    .subscribe();
+                if (canUseRealtime) {
+                    try {
+                        roomChannel = sb.channel('coop_' + currentRoom, {
+                            config: { broadcast: { self: false } }
+                        });
+                        roomChannel
+                            .on('broadcast', { event: 'state' }, ({ payload }) => {
+                                if (window.__onCoopState) window.__onCoopState(payload);
+                            })
+                            .on('broadcast', { event: 'hit' }, ({ payload }) => {
+                                if (window.__onCoopHit) window.__onCoopHit(payload);
+                            })
+                            .on('broadcast', { event: 'tile' }, ({ payload }) => {
+                                if (window.__onCoopTile) window.__onCoopTile(payload);
+                            })
+                            .on('broadcast', { event: 'player_died' }, ({ payload }) => {
+                                if (payload && payload.room && payload.username) {
+                                    banPlayerFromRoom(payload.room, payload.username);
+                                    if (remotePlayers[payload.username]) {
+                                        delete remotePlayers[payload.username];
+                                    }
+                                }
+                            })
+                            .on('broadcast', { event: 'room_reset' }, ({ payload }) => {
+                                if (payload && payload.room) {
+                                    clearRoomBans(payload.room);
+                                }
+                            })
+                            .on('broadcast', { event: 'chat' }, ({ payload }) => {
+                                if (window.__onCoopChat) window.__onCoopChat(payload);
+                            })
+                            .subscribe((status, err) => {
+                                if (err) {
+                                    roomChannel = null;
+                                }
+                            });
+                    } catch (wsErr) {
+                        roomChannel = null;
+                        console.warn('Co-op WebSocket blocked in this environment:', wsErr);
+                    }
+                }
 
                 const fetchRoom = async () => {
                     if (!currentRoom) return;
@@ -2193,6 +2399,10 @@
                         } else if (u.type === 'maxhp') {
                             player.maxHp = Math.max(50, player.maxHp - u.amount);
                             player.hp = Math.min(player.hp, player.maxHp);
+                            if (typeof teamHp !== 'undefined' && typeof activeHeroId !== 'undefined') {
+                                teamMaxHp[activeHeroId] = player.maxHp;
+                                teamHp[activeHeroId] = player.hp;
+                            }
                             if (player.role === 'knight') {
                                 player.knightMaxHp = player.maxHp;
                                 player.knightHp = player.hp;
@@ -2370,12 +2580,11 @@
 
         function promptTutorial() {
             prepareNewGame();
-            gameState = 'prompt';
-            document.getElementById('tutorial-prompt-screen').classList.remove('hidden');
+            gameState = 'hero_select';
+            openHeroSelect();
         }
 
         function startGame(withTutorial = false) {
-            prepareNewGame();
             document.getElementById('tutorial-prompt-screen').classList.add('hidden');
             pendingTutorialChoice = withTutorial;
             gameState = 'bonus_choice';
@@ -2392,6 +2601,8 @@
             document.getElementById('bonus-choice-screen').classList.add('hidden');
             if (choice === 'coins') {
                 coins = lastGameCoins;
+                lastGameCoins = 0;
+                try { localStorage.setItem(LAST_COINS_KEY, '0'); } catch (e) {}
                 sfx.powerup();
                 spawnFloatingText(player.x + player.w / 2, player.y - 20, `+${coins} COINS!`, '#fde047');
             } else if (choice === 'coinboost') {
@@ -2426,15 +2637,29 @@
         }
 
         function fireQueenArrow(fromX, fromY, targetX, targetY, isSpread = false) {
-            const baseAng = Math.atan2(targetY - fromY, targetX - fromX);
             const superMult = player.superTimer > 0 ? 2 : 1;
-            const angles = isSpread ? [baseAng - 0.12, baseAng + 0.12] : [baseAng];
+            const angles = [Math.PI - 0.1, Math.PI + 0.1, -0.1, 0.1];
             angles.forEach(ang => {
                 projectiles.push({
                     fromPlayer: true, isArrow: true, angle: ang,
                     x: fromX - 5, y: fromY - 5, w: 11, h: 11,
                     vx: Math.cos(ang) * 12.5, vy: Math.sin(ang) * 12.5,
-                    dmg: (40 + dmgBonus) * superMult, life: 95, color: '#c77dff'
+                    dmg: (16 + dmgBonus) * superMult, life: 95, color: '#c77dff'
+                });
+            });
+            sfx.bolt();
+        }
+
+        function fireBishopBolt(fromX, fromY, targetX, targetY) {
+            const baseAng = Math.atan2(targetY - fromY, targetX - fromX);
+            const superMult = player.superTimer > 0 ? 2 : 1;
+            const angles = [baseAng - 0.08, baseAng + 0.08];
+            angles.forEach(ang => {
+                projectiles.push({
+                    fromPlayer: true, isArrow: true, angle: ang, pierce: 2,
+                    x: fromX - 6, y: fromY - 6, w: 12, h: 12,
+                    vx: Math.cos(ang) * 11.2, vy: Math.sin(ang) * 11.2,
+                    dmg: (52 + dmgBonus) * superMult, life: 105, color: '#c084fc'
                 });
             });
             sfx.bolt();
@@ -2526,26 +2751,50 @@
                 return;
             }
 
-            if (player.role === 'queen') {
+            const heroId = (typeof activeHeroId !== 'undefined' && activeHeroId) ? activeHeroId : player.role;
+
+            if (heroId === 'bishop') {
+                if (player.attackCooldown <= 0) {
+                    player.attackCooldown = player.rapidTimer > 0 ? 10 : 18;
+                    const cx = player.x + player.w / 2;
+                    const cy = player.y + player.h / 2;
+                    player.facing = mouse.worldX >= cx ? 1 : -1;
+                    fireBishopBolt(cx, cy - 2, mouse.worldX, mouse.worldY);
+                }
+                return;
+            }
+
+            if (heroId === 'queen' || player.role === 'queen') {
                 if (player.attackCooldown <= 0) {
                     player.attackCooldown = player.rapidTimer > 0 ? 6 : 11;
                     const cx = player.x + player.w / 2;
                     const cy = player.y + player.h / 2;
                     player.facing = mouse.worldX >= cx ? 1 : -1;
-                    fireQueenArrow(cx, cy - 2, mouse.worldX, mouse.worldY, true);
+                    fireQueenArrow(cx, cy - 10, mouse.worldX, mouse.worldY, true);
                 }
                 return;
             }
 
-            // Sword attack directed toward wherever the player clicked/tapped
+            // Melee attacks tailored per hero (Pawn, Knight, Rook, King)
             if (player.attackCooldown <= 0) {
                 const cx = player.x + player.w / 2;
                 const cy = player.y + player.h / 2;
                 const dx = mouse.worldX - cx;
                 const dy = mouse.worldY - cy;
                 player.facing = dx >= 0 ? 1 : -1;
-                player.attackCooldown = player.rapidTimer > 0 ? 12 : 22;
-                player.swingDuration = 20;
+                if (heroId === 'pawn') {
+                    player.attackCooldown = player.rapidTimer > 0 ? 8 : 13;
+                    player.swingDuration = 13;
+                } else if (heroId === 'rook') {
+                    player.attackCooldown = player.rapidTimer > 0 ? 15 : 26;
+                    player.swingDuration = 22;
+                } else if (heroId === 'king') {
+                    player.attackCooldown = player.rapidTimer > 0 ? 12 : 20;
+                    player.swingDuration = 22;
+                } else {
+                    player.attackCooldown = player.rapidTimer > 0 ? 12 : 22;
+                    player.swingDuration = 20;
+                }
                 player.swingTimer = player.swingDuration;
                 player.swingDir *= -1;
                 player.swingHitIds = new Set();
@@ -2656,7 +2905,9 @@
                     miningTarget.ty = ty;
                     miningTarget.progress = 0;
                 }
-                miningTarget.progress += (t === T_WINDOW ? pickaxeSpeed * 3.5 : pickaxeSpeed);
+                const _mineHero = (typeof activeHeroId !== 'undefined' && activeHeroId) ? activeHeroId : player.role;
+                const heroMineMult = _mineHero === 'pawn' ? 2.5 : 1.0;
+                miningTarget.progress += (t === T_WINDOW ? pickaxeSpeed * 3.5 : pickaxeSpeed) * heroMineMult;
                 if (Math.floor(miningTarget.progress) % 10 === 0 && miningTarget.progress > 0) {
                     const col = t === T_WINDOW ? '#bae6fd' : (t === T_LIGHT || t === T_MARBLE ? '#f0e6d2' : '#4f4863');
                     spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, col, 3, 1.8);
@@ -2869,7 +3120,15 @@
             updateHUD();
 
             if (player.hp <= 0) {
-                // Save fallen hero's HP as 0
+                const team = (typeof selectedTeam !== 'undefined' && selectedTeam.length === 2)
+                    ? selectedTeam : ['knight', 'queen'];
+                const curId = (typeof activeHeroId !== 'undefined') ? activeHeroId : player.role;
+                const otherId = team[0] === curId ? team[1] : team[0];
+                const curMeta = (typeof HERO_ROSTER !== 'undefined' && HERO_ROSTER[curId]) || { name: player.role.toUpperCase(), archetype: player.role };
+                const otherMeta = (typeof HERO_ROSTER !== 'undefined' && HERO_ROSTER[otherId]) || { name: otherId.toUpperCase(), archetype: otherId };
+
+                if (typeof teamHp !== 'undefined') teamHp[curId] = 0;
+                if (typeof teamMaxHp !== 'undefined') teamMaxHp[curId] = player.maxHp;
                 if (player.role === 'knight') {
                     player.knightHp = 0;
                     player.knightMaxHp = player.maxHp;
@@ -2878,19 +3137,20 @@
                     player.queenMaxHp = player.maxHp;
                 }
 
-                const otherRole = player.role === 'knight' ? 'queen' : 'knight';
-                const otherHp = otherRole === 'knight' ? player.knightHp : player.queenHp;
+                const otherHp = (typeof teamHp !== 'undefined' && typeof teamHp[otherId] === 'number')
+                    ? teamHp[otherId]
+                    : (otherMeta.archetype === 'knight' ? player.knightHp : player.queenHp);
 
                 if (otherHp > 0) {
-                    // Auto-switch to the surviving hero
-                    const fallenName = player.role === 'knight' ? 'KING' : 'QUEEN';
-                    player.role = otherRole;
-                    player.hp = otherRole === 'knight' ? player.knightHp : player.queenHp;
-                    player.maxHp = otherRole === 'knight' ? player.knightMaxHp : player.queenMaxHp;
+                    const fallenName = curMeta.name;
+                    activeHeroId = otherId;
+                    player.role = otherMeta.archetype;
+                    player.hp = otherHp;
+                    player.maxHp = (typeof teamMaxHp !== 'undefined' && teamMaxHp[otherId]) ? teamMaxHp[otherId] : (otherMeta.archetype === 'knight' ? player.knightMaxHp : player.queenMaxHp);
                     player.invuln = 90;
                     queenPartner.active = false;
                     sfx.hurt();
-                    spawnFloatingText(player.x + player.w / 2, player.y - 26, `${fallenName} FALLEN! SWITCHED TO ${otherRole === 'knight' ? 'KING' : 'QUEEN'}!`, '#fde047');
+                    spawnFloatingText(player.x + player.w / 2, player.y - 26, `${fallenName} FALLEN! SWITCHED TO ${otherMeta.name}!`, '#fde047');
                     spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#fde047', 16, 4);
                     updateHUD();
                 } else {
@@ -2992,7 +3252,8 @@
                         ang: worldAng, life: 7, maxLife: 7
                     });
 
-                    const bladeReach = 38;
+                    const _hid = (typeof activeHeroId !== 'undefined' && activeHeroId) ? activeHeroId : player.role;
+                    const bladeReach = _hid === 'king' ? 52 : (_hid === 'rook' ? 48 : (_hid === 'pawn' ? 32 : 38));
                     const tipX = pivotX + Math.cos(worldAng) * bladeReach;
                     const tipY = pivotY + Math.sin(worldAng) * bladeReach;
                     const midX = pivotX + Math.cos(worldAng) * (bladeReach * 0.58);
@@ -3009,11 +3270,14 @@
                             player.swingHitIds.add(en);
                             const isCrit = !player.onGround;
                             const superMult = player.superTimer > 0 ? 2 : 1;
+                            const baseDmg = _hid === 'king' ? (isCrit ? 95 : 62) : (_hid === 'rook' ? (isCrit ? 88 : 60) : (_hid === 'pawn' ? (isCrit ? 52 : 34) : (isCrit ? 70 : 45)));
+                            const kbX = _hid === 'rook' ? (isCrit ? 13.5 : 11.5) : (_hid === 'pawn' ? (isCrit ? 5.2 : 4.0) : (isCrit ? 7.8 : 6.2));
+                            const kbY = _hid === 'rook' ? -6.2 : (isCrit ? -5.6 : -4.2);
                             damageEnemy(
                                 en,
-                                ((isCrit ? 70 : 45) + dmgBonus) * superMult,
-                                player.facing * (isCrit ? 7.8 : 6.2),
-                                isCrit ? -5.6 : -4.2,
+                                (baseDmg + dmgBonus) * superMult,
+                                player.facing * kbX,
+                                kbY,
                                 (tipX + en.x + en.w / 2) / 2,
                                 (tipY + en.y + en.h / 2) / 2,
                                 isCrit
@@ -3052,7 +3316,9 @@
                 player.vy = 0;
                 player.afterimages.push({ x: player.x, y: player.y, facing: player.facing, life: 10 });
             } else if (moveX !== 0) {
-                const maxSpeed = player.speedTimer > 0 ? 6.2 : 4.4;
+                const _moveHero = (typeof activeHeroId !== 'undefined' && activeHeroId) ? activeHeroId : player.role;
+                const heroSpeedMult = _moveHero === 'pawn' ? 1.25 : (_moveHero === 'rook' ? 0.9 : 1.0);
+                const maxSpeed = (player.speedTimer > 0 ? 6.2 : 4.4) * heroSpeedMult;
                 player.vx += (moveX * maxSpeed - player.vx) * 0.25;
                 if (player.swingTimer <= 0) player.facing = moveX;
                 if (player.onGround) player.walkFrame += 0.26;
@@ -3062,181 +3328,44 @@
             }
 
             if ((keys['KeyW'] || keys['ArrowUp'] || keys['Space']) && player.onGround) {
-                player.vy = -10.8;
-                player.onGround = false;
-                sfx.jump();
-                spawnParticles(player.x + player.w / 2, player.y + player.h, '#cbd5e1', 5, 1.8);
-                if (tutorialActive && tutorialStep === 1) completeTutorialStep();
-            }
-
-            if (player.dashTimer <= 0) {
-                resolveEntityPhysics(player);
-            } else {
-                player.x = Math.max(TILE, Math.min((WORLD_W - 1) * TILE - player.w, player.x + player.vx));
-            }
-
-            // AI Partner follow & attack
-            if (player.role === 'knight') {
-                const targetX = player.x - player.facing * 36;
-                const targetY = player.y - 18 + Math.sin(time * 0.08) * 6;
-                queenPartner.vx += ((targetX - queenPartner.x) * 0.08 - queenPartner.vx) * 0.2;
-                queenPartner.vy += ((targetY - queenPartner.y) * 0.08 - queenPartner.vy) * 0.2;
-                queenPartner.x += queenPartner.vx;
-                queenPartner.y += queenPartner.vy;
-                queenPartner.facing = player.facing;
-
-                if (queenPartner.fireCooldown > 0) queenPartner.fireCooldown--;
-                if (queenPartner.fireCooldown <= 0 && enemies.length > 0) {
-                    let nearest = null;
-                    let bestDist = 420;
-                    for (const en of enemies) {
-                        const d = Math.hypot((en.x + en.w / 2) - (queenPartner.x + queenPartner.w / 2), (en.y + en.h / 2) - (queenPartner.y + queenPartner.h / 2));
-                        if (d < bestDist) {
-                            bestDist = d;
-                            nearest = en;
-                        }
-                    }
-                    if (nearest) {
-                        queenPartner.facing = (nearest.x + nearest.w / 2) >= (queenPartner.x + queenPartner.w / 2) ? 1 : -1;
-                        fireQueenArrow(
-                            queenPartner.x + queenPartner.w / 2,
-                            queenPartner.y + queenPartner.h / 2,
-                            nearest.x + nearest.w / 2,
-                            nearest.y + nearest.h / 2,
-                            false
-                        );
-                        queenPartner.fireCooldown = 52;
-                    }
+                const _jumpHero = (typeof activeHeroId !== 'undefined' && activeHeroId) ? activeHeroId : player.role;
+                if (_jumpHero !== 'rook') {
+                    player.vy = _jumpHero === 'knight' ? -15.5 : (_jumpHero === 'pawn' ? -11.4 : -10.8);
+                    player.onGround = false;
+                    sfx.jump();
+                    spawnParticles(player.x + player.w / 2, player.y + player.h, '#cbd5e1', 5, 1.8);
+                    if (tutorialActive && tutorialStep === 1) completeTutorialStep();
                 }
-            } else {
-                // Knight stands behind the Queen when playing as Queen
-                const targetX = player.x - player.facing * 34;
-                const targetY = player.y;
-                queenPartner.vx += ((targetX - queenPartner.x) * 0.14 - queenPartner.vx) * 0.25;
-                queenPartner.vy += ((targetY - queenPartner.y) * 0.14 - queenPartner.vy) * 0.25;
-                queenPartner.x += queenPartner.vx;
-                queenPartner.y += queenPartner.vy;
-                queenPartner.facing = player.facing;
             }
 
-            mouse.worldX = mouse.x + camera.x;
-            mouse.worldY = mouse.y + camera.y;
+            // Apply gravity, movement, and tile collision to the player
+            resolveEntityPhysics(player);
 
-            if (mouse.left) performLeftAction();
-            else if (miningTarget.progress > 0) {
+            // Continuously mine while holding left click / touch in Mine Mode (or Pickaxe slot)
+            if (mouse.left && (mineMode || (!buildMode && player.slot === 1))) {
+                mouse.worldX = mouse.x + camera.x;
+                mouse.worldY = mouse.y + camera.y;
+                mineTileAtMouse();
+            } else if (miningTarget.progress > 0) {
                 miningTarget.progress = 0;
                 miningTarget.tx = -1;
                 miningTarget.ty = -1;
             }
-            if (mouse.right) performRightAction();
-            if (waveEnemiesLeft > 0) {
-                spawnTimer--;
-                if (spawnTimer <= 0 && enemies.length < 22) {
-                    spawnEnemy();
-                    waveEnemiesLeft--;
-                    spawnTimer = Math.max(20, 56 - wave * 4);
-                }
-            } else if (!tutorialActive && !intermissionActive && enemies.length === 0) {
-                const isClient = currentUser && window.__onlineAPI && window.__onlineAPI.getRoom() && !window.__onlineAPI.isHost(currentUser);
-                if (!isClient) promptIntermission();
-            }
-
-            // Witty Alien Mini Sentries (hover at player's side and shoot lasers)
-            wittyAliens.forEach((wa, idx) => {
-                const sideOffset = (idx % 2 === 0 ? 1 : -1) * (46 + Math.floor(idx / 2) * 26);
-                const tx = player.x + player.w / 2 + sideOffset;
-                const ty = player.y - 24 - Math.floor(idx / 2) * 14 + Math.sin(time * 0.09 + idx) * 6;
-                wa.x += (tx - wa.x) * 0.12;
-                wa.y += (ty - wa.y) * 0.12;
-                if (wa.cooldown > 0) wa.cooldown--;
-                if (wa.cooldown <= 0 && enemies.length > 0) {
-                    let nearest = null;
-                    let bestDist = 420;
-                    for (const en of enemies) {
-                        const d = Math.hypot((en.x + en.w / 2) - wa.x, (en.y + en.h / 2) - wa.y);
-                        if (d < bestDist) {
-                            bestDist = d;
-                            nearest = en;
-                        }
-                    }
-                    if (nearest) {
-                        const ang = Math.atan2((nearest.y + nearest.h / 2) - wa.y, (nearest.x + nearest.w / 2) - wa.x);
-                        projectiles.push({
-                            fromPlayer: true,
-                            x: wa.x - 4, y: wa.y - 4, w: 9, h: 9,
-                            vx: Math.cos(ang) * 9.5, vy: Math.sin(ang) * 9.5,
-                            dmg: 22 + Math.floor(dmgBonus * 0.5), life: 80, color: '#4ade80'
-                        });
-                        wa.cooldown = 36;
-                    }
-                }
-            });
-
-            // Allied army
-            for (let i = allies.length - 1; i >= 0; i--) {
-                const al = allies[i];
-                if (al.flash > 0) al.flash--;
-                if (al.atkCooldown > 0) al.atkCooldown--;
-                if (al.hp <= 0) {
-                    spawnParticles(al.x + al.w / 2, al.y + al.h / 2, '#f4efe6', 8, 2.5);
-                    allies.splice(i, 1);
-                    updateHUD();
-                    continue;
-                }
-
-                let target = null;
-                if (playerAttacker && playerAttacker.hp > 0 && enemies.includes(playerAttacker)) {
-                    target = playerAttacker;
-                } else {
-                    let bestDist = 420;
-                    for (const en of enemies) {
-                        const d = Math.hypot((en.x + en.w / 2) - (al.x + al.w / 2), (en.y + en.h / 2) - (al.y + al.h / 2));
-                        if (d < bestDist) {
-                            bestDist = d;
-                            target = en;
-                        }
-                    }
-                }
-
-                const goalX = target ? target.x : (player.x - player.facing * (34 + (i % 4) * 20));
-                const dx = goalX - al.x;
-                al.facing = dx >= 0 ? 1 : -1;
-
-                if (al.type === 'bishop' || al.type === 'queen') {
-                    const goalY = (target ? target.y : player.y - 26) + Math.sin(time * 0.08 + i) * 10;
-                    al.vx += (Math.sign(dx) * 3.1 - al.vx) * 0.1;
-                    al.vy += ((goalY - al.y) * 0.06 - al.vy) * 0.12;
-                    al.x += al.vx;
-                    al.y += al.vy;
-
-                    if (al.type === 'queen' && target && al.atkCooldown <= 0) {
-                        al.atkCooldown = 75;
-                        const ang = Math.atan2((target.y + target.h / 2) - (al.y + al.h / 2), (target.x + target.w / 2) - (al.x + al.w / 2));
-                        projectiles.push({
-                            fromPlayer: true,
-                            x: al.x + al.w / 2 - 4, y: al.y + al.h / 2 - 4, w: 8, h: 8,
-                            vx: Math.cos(ang) * 7.5, vy: Math.sin(ang) * 7.5,
-                            dmg: al.dmg, life: 70, color: '#89d2dc'
-                        });
-                    }
-                } else {
-                    const spd = al.type === 'knight' ? 3.2 : al.type === 'rook' ? 2.4 : 2.8;
-                    if (Math.abs(dx) > (target ? 16 : 24)) al.vx += (Math.sign(dx) * spd - al.vx) * 0.18;
-                    else al.vx *= 0.8;
-                    if (al.onGround && ((target && target.y < al.y - 20) || (Math.abs(al.vx) < 0.2 && Math.abs(dx) > 40))) {
-                        al.vy = -8.6;
-                    }
-                    resolveEntityPhysics(al);
-                }
-
-                if (target && al.atkCooldown <= 0 && aabbOverlap(al, target)) {
-                    al.atkCooldown = 36;
-                    damageEnemy(target, al.dmg, al.facing * 3.5, -2.5);
-                }
-            }
 
             // Enemies
             const isCoopClient = currentUser && window.__onlineAPI && window.__onlineAPI.getRoom() && !window.__onlineAPI.isHost(currentUser);
+            if (!isCoopClient && !tutorialActive && !intermissionActive) {
+                if (waveEnemiesLeft > 0) {
+                    spawnTimer--;
+                    if (spawnTimer <= 0) {
+                        spawnEnemy();
+                        waveEnemiesLeft--;
+                        spawnTimer = Math.max(25, 95 - wave * 3);
+                    }
+                } else if (enemies.length === 0) {
+                    promptIntermission();
+                }
+            }
             for (let i = enemies.length - 1; i >= 0; i--) {
                 const en = enemies[i];
                 if (en.flash > 0) en.flash--;
@@ -3609,6 +3738,154 @@
             ctx.restore();
         }
 
+        function drawHeroSprite(heroId, isSwinging, swingAngle, slot, legOffset) {
+            // Shared legs
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-6, 7 + legOffset * 0.4, 5, 8);
+            ctx.fillRect(1, 7 - legOffset * 0.4, 5, 8);
+
+            if (heroId === 'pawn') {
+                // Agile Emerald Pawn Striker
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(-9, -4, 4, 11);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(-6, -4, 12, 12);
+                ctx.fillStyle = '#86efac';
+                ctx.fillRect(-4, -2, 8, 7);
+                // Round pawn head
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-5, -13, 10, 9);
+                ctx.fillStyle = '#86efac';
+                ctx.fillRect(-3, -15, 6, 3);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(1, -10, 3, 3);
+            } else if (heroId === 'bishop') {
+                // Purple Arcanist Bishop
+                ctx.fillStyle = '#581c87';
+                ctx.fillRect(-9, -6, 18, 15);
+                ctx.fillStyle = '#a855f7';
+                ctx.fillRect(-6, -5, 12, 13);
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-5, -14, 10, 9);
+                ctx.fillStyle = '#c084fc';
+                ctx.fillRect(-4, -18, 8, 4);
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(-1, -21, 2, 5);
+                ctx.fillRect(-3, -19, 6, 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(1, -11, 3, 3);
+                // Arcanist Staff
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(7, -10, 2, 22);
+                ctx.fillStyle = '#e879f9';
+                ctx.fillRect(5, -14, 6, 5);
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(7, -13, 2, 2);
+                return;
+            } else if (heroId === 'rook') {
+                // Armored Slate Fortress Rook
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(-9, -6, 18, 14);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(-7, -5, 14, 12);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(-5, -3, 10, 7);
+                // Crenellated tower helmet
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(-8, -16, 16, 10);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(-8, -20, 4, 4);
+                ctx.fillRect(-2, -20, 4, 4);
+                ctx.fillRect(4, -20, 4, 4);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(1, -12, 5, 3);
+            } else if (heroId === 'queen') {
+                ctx.fillStyle = '#c83e4d';
+                ctx.fillRect(-10, -5, 5, 13);
+                ctx.fillStyle = '#fff4c2';
+                ctx.fillRect(-7, -5, 14, 15);
+                ctx.fillStyle = '#f472b6';
+                ctx.fillRect(-5, 0, 10, 10);
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-6, -14, 12, 10);
+                ctx.fillStyle = '#262233';
+                ctx.fillRect(1, -11, 3, 3);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-6, -18, 3, 4);
+                ctx.fillRect(-1, -20, 3, 6);
+                ctx.fillRect(4, -18, 3, 4);
+                ctx.fillStyle = '#8c5a32';
+                ctx.fillRect(7, -8, 3, 18);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(9, -6, 2, 14);
+                ctx.fillStyle = '#e6f2ff';
+                ctx.fillRect(5, -7, 1, 16);
+                return;
+            } else if (heroId === 'king') {
+                // Sovereign Gold King
+                ctx.fillStyle = '#991b1b';
+                ctx.fillRect(-11, -6, 6, 15);
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(-7, -5, 14, 13);
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(-5, -3, 10, 8);
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-7, -15, 14, 11);
+                ctx.fillStyle = '#262233';
+                ctx.fillRect(1, -11, 4, 4);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-7, -19, 14, 4);
+                ctx.fillRect(-1, -25, 3, 7);
+                ctx.fillRect(-4, -23, 9, 2);
+            } else {
+                // Classic Cyan Knight Vanguard
+                ctx.fillStyle = '#c83e4d';
+                ctx.fillRect(-10, -5, 5, 13);
+                ctx.fillStyle = '#5da9b8';
+                ctx.fillRect(-7, -5, 14, 13);
+                ctx.fillStyle = '#89d2dc';
+                ctx.fillRect(-5, -3, 10, 8);
+                ctx.fillStyle = '#f4efe6';
+                ctx.fillRect(-7, -15, 14, 11);
+                ctx.fillStyle = '#262233';
+                ctx.fillRect(0, -11, 6, 4);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-6, -18, 3, 4);
+                ctx.fillRect(-1, -19, 3, 5);
+                ctx.fillRect(4, -18, 3, 4);
+            }
+
+            // Melee weapon / tool in hand
+            if (slot === 0) {
+                ctx.save();
+                ctx.translate(5, -1);
+                const restAng = -0.35 + Math.sin(time * 0.08) * 0.06;
+                ctx.rotate(isSwinging ? swingAngle : restAng);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(-4, -2, 3, 4);
+                ctx.fillStyle = '#6b4423';
+                ctx.fillRect(-1, -1.5, 6, 3);
+                ctx.fillStyle = '#ffd166';
+                ctx.fillRect(5, -5, 3, 10);
+                ctx.fillStyle = heroId === 'king' ? '#fde047' : (heroId === 'rook' ? '#cbd5e1' : (heroId === 'pawn' ? '#86efac' : '#9bc0e6'));
+                ctx.fillRect(8, -2.5, 22, 5);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(8, -1.5, 20, 2);
+                ctx.restore();
+            } else if (slot === 1) {
+                ctx.fillStyle = '#6b4423';
+                ctx.fillRect(6, -6, 3, 14);
+                ctx.fillStyle = '#89d2dc';
+                ctx.fillRect(3, -8, 10, 3);
+            } else {
+                ctx.fillStyle = slot === 2 ? '#f0e6d2' : '#3a3548';
+                ctx.fillRect(7, -4, 9, 9);
+                ctx.strokeStyle = '#ffd166';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(7, -4, 9, 9);
+            }
+        }
+
         function drawPlayer() {
             const px = Math.floor(player.x);
             const py = Math.floor(player.y);
@@ -3627,78 +3904,9 @@
             ctx.translate(px + player.w / 2, py + player.h / 2);
             ctx.scale(player.facing, 1);
             if (player.invuln > 0 && Math.floor(player.invuln / 4) % 2 === 0) ctx.globalAlpha = 0.45;
-
             const legOffset = Math.abs(player.vx) > 0.2 ? Math.sin(player.walkFrame) * 4 : 0;
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(-6, 7 + legOffset * 0.4, 5, 8);
-            ctx.fillRect(1, 7 - legOffset * 0.4, 5, 8);
-            ctx.fillStyle = '#c83e4d';
-            ctx.fillRect(-10, -5, 5, 13);
-            ctx.fillStyle = '#5da9b8';
-            ctx.fillRect(-7, -5, 14, 13);
-            ctx.fillStyle = '#89d2dc';
-            ctx.fillRect(-5, -3, 10, 8);
-
-            if (player.role === 'queen') {
-                ctx.fillStyle = '#fff4c2';
-                ctx.fillRect(-7, -5, 14, 15);
-                ctx.fillStyle = '#c83e4d';
-                ctx.fillRect(-5, 0, 10, 10);
-                ctx.fillStyle = '#f4efe6';
-                ctx.fillRect(-6, -14, 12, 10);
-                ctx.fillStyle = '#262233';
-                ctx.fillRect(1, -11, 3, 3);
-                ctx.fillStyle = '#ffd166';
-                ctx.fillRect(-6, -18, 3, 4);
-                ctx.fillRect(-1, -20, 3, 6);
-                ctx.fillRect(4, -18, 3, 4);
-                ctx.fillStyle = '#8c5a32';
-                ctx.fillRect(7, -8, 3, 18);
-                ctx.fillStyle = '#ffd166';
-                ctx.fillRect(9, -6, 2, 14);
-                ctx.fillStyle = '#e6f2ff';
-                ctx.fillRect(5, -7, 1, 16);
-            } else {
-                ctx.fillStyle = '#f4efe6';
-                ctx.fillRect(-7, -15, 14, 11);
-                ctx.fillStyle = '#262233';
-                ctx.fillRect(0, -11, 6, 4);
-                ctx.fillStyle = '#ffd166';
-                ctx.fillRect(-6, -18, 3, 4);
-                ctx.fillRect(-1, -19, 3, 5);
-                ctx.fillRect(4, -18, 3, 4);
-
-                if (player.slot === 0) {
-                    ctx.save();
-                    ctx.translate(5, -1);
-                    const restAng = -0.35 + Math.sin(time * 0.08) * 0.06;
-                    ctx.rotate(player.swingTimer > 0 ? player.swingAngle : restAng);
-                    ctx.fillStyle = '#ffd166';
-                    ctx.fillRect(-4, -2, 3, 4);
-                    ctx.fillStyle = '#6b4423';
-                    ctx.fillRect(-1, -1.5, 6, 3);
-                    ctx.fillStyle = '#ffd166';
-                    ctx.fillRect(5, -5, 3, 10);
-                    ctx.fillStyle = '#9bc0e6';
-                    ctx.fillRect(8, -2.5, 22, 5);
-                    ctx.fillStyle = '#e6f2ff';
-                    ctx.fillRect(8, -1.5, 20, 2);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(28, -1.5, 5, 3);
-                    ctx.restore();
-                } else if (player.slot === 1) {
-                    ctx.fillStyle = '#6b4423';
-                    ctx.fillRect(6, -6, 3, 14);
-                    ctx.fillStyle = '#89d2dc';
-                    ctx.fillRect(3, -8, 10, 3);
-                } else {
-                    ctx.fillStyle = player.slot === 2 ? '#f0e6d2' : '#3a3548';
-                    ctx.fillRect(7, -4, 9, 9);
-                    ctx.strokeStyle = '#ffd166';
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(7, -4, 9, 9);
-                }
-            }
+            const curHero = (typeof activeHeroId !== 'undefined' && activeHeroId) ? activeHeroId : player.role;
+            drawHeroSprite(curHero, player.swingTimer > 0, player.swingAngle, player.slot, legOffset);
             ctx.restore();
         }
 
@@ -4181,54 +4389,6 @@
                 ctx.restore();
             });
 
-            if (player.role === 'knight') {
-                ctx.save();
-                ctx.translate(Math.floor(queenPartner.x + queenPartner.w / 2), Math.floor(queenPartner.y + queenPartner.h / 2));
-                ctx.scale(queenPartner.facing, 1);
-                ctx.fillStyle = '#fff4c2';
-                ctx.fillRect(-6, -4, 12, 13);
-                ctx.fillStyle = '#c83e4d';
-                ctx.fillRect(-4, 0, 8, 9);
-                ctx.fillStyle = '#f4efe6';
-                ctx.fillRect(-5, -13, 10, 9);
-                ctx.fillStyle = '#ffd166';
-                ctx.fillRect(-5, -16, 2, 3);
-                ctx.fillRect(-1, -18, 2, 5);
-                ctx.fillRect(3, -16, 2, 3);
-                ctx.fillStyle = '#8c5a32';
-                ctx.fillRect(6, -6, 2, 14);
-                ctx.fillStyle = '#e6f2ff';
-                ctx.fillRect(4, -5, 1, 12);
-                ctx.restore();
-            } else {
-                // Draw Knight partner standing behind the Queen
-                ctx.save();
-                ctx.translate(Math.floor(queenPartner.x + queenPartner.w / 2), Math.floor(queenPartner.y + queenPartner.h / 2));
-                ctx.scale(queenPartner.facing, 1);
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(-6, 7, 5, 8);
-                ctx.fillRect(1, 7, 5, 8);
-                ctx.fillStyle = '#c83e4d';
-                ctx.fillRect(-10, -5, 5, 13);
-                ctx.fillStyle = '#5da9b8';
-                ctx.fillRect(-7, -5, 14, 13);
-                ctx.fillStyle = '#89d2dc';
-                ctx.fillRect(-5, -3, 10, 8);
-                ctx.fillStyle = '#f4efe6';
-                ctx.fillRect(-7, -15, 14, 11);
-                ctx.fillStyle = '#262233';
-                ctx.fillRect(0, -11, 6, 4);
-                ctx.fillStyle = '#ffd166';
-                ctx.fillRect(-6, -18, 3, 4);
-                ctx.fillRect(-1, -19, 3, 5);
-                ctx.fillRect(4, -18, 3, 4);
-                ctx.fillStyle = '#9bc0e6';
-                ctx.fillRect(6, -6, 4, 14);
-                ctx.fillStyle = '#ffd166';
-                ctx.fillRect(5, 4, 6, 2);
-                ctx.restore();
-            }
-
             enemies.forEach(drawEnemy);
 
             projectiles.forEach(p => {
@@ -4318,7 +4478,7 @@
         }
 
         function updateHUD() {
-            const roleLabel = player.role === 'queen' ? 'QUEEN' : 'KING';
+            const roleLabel = (typeof HERO_ROSTER !== 'undefined' && typeof activeHeroId !== 'undefined' && HERO_ROSTER[activeHeroId]?.name) || (player.role === 'queen' ? 'QUEEN' : 'KING');
             document.getElementById('hp-text').textContent = `${roleLabel} ${player.hp}/${player.maxHp}`;
             document.getElementById('wave-text').textContent = wave;
             document.getElementById('score-text').textContent = score;
@@ -4367,7 +4527,7 @@
             }
 
             const btnSwitch = document.getElementById('btn-switch');
-            btnSwitch.textContent = `HERO: ${player.role === 'queen' ? 'QUEEN' : 'KNIGHT'} [Q]`;
+            btnSwitch.textContent = `HERO: ${((typeof HERO_ROSTER !== 'undefined' && typeof activeHeroId !== 'undefined' && HERO_ROSTER[activeHeroId]?.name) || (player.role === 'queen' ? 'QUEEN' : 'KNIGHT'))} [Q]`;
             const isQueen = player.role === 'queen';
             const swordIcon = document.getElementById('slot-0-sword');
             const bowIcon = document.getElementById('slot-0-bow');
@@ -4442,283 +4602,119 @@
         }
 
         const SHOP_ITEMS = [
-            {
-                id: 'heal',
-                name: 'Royal Potion',
-                desc: 'Heal +40 HP (active hero)',
-                cost: 50,
-                buy: () => {
-                    player.hp = Math.min(player.maxHp, player.hp + 40);
-                }
-            },
-            {
-                id: 'mega_heal',
-                name: 'Mega Heal',
-                desc: 'Heal +100 HP (active hero only)',
-                cost: 75,
-                buy: () => {
-                    player.hp = Math.min(player.maxHp, player.hp + 100);
-                }
-            },
-            {
-                id: 'max_heal',
-                name: 'Max Heal',
-                desc: 'Heal to Full HP (active hero only)',
-                cost: 150,
-                buy: () => {
-                    player.hp = player.maxHp;
-                }
-            },
-            {
-                id: 'blocks',
-                name: 'Fortress Pack',
-                desc: '+16 Light & +16 Dark Blocks',
-                cost: 60,
-                buy: () => {
-                    player.lightBlocks += 16;
-                    player.darkBlocks += 16;
-                }
-            },
-            {
-                id: 'marble_block',
-                name: 'Reinforced Block',
-                desc: '1x Ultra-Strong Block (3x harder to break, blast-proof)',
-                cost: 10,
-                buy: () => {
-                    player.marbleBlocks += 1;
-                }
-            },
-            {
-                id: 'window_block',
-                name: 'Window Block',
-                desc: 'Shoot right through it! Easy to break (slot 7)',
-                cost: 15,
-                buy: () => {
-                    player.windowBlocks += 1;
-                }
-            },
-            {
-                id: 'rapid',
-                name: 'Swift Strike',
-                desc: 'Rapid Fire & Speed for 2m',
-                cost: 75,
-                buy: () => {
-                    player.rapidTimer = Math.max(player.rapidTimer, 7200);
-                    player.speedTimer = Math.max(player.speedTimer, 7200);
-                }
-            },
-            {
-                id: 'witty_alien',
-                name: 'Witty Alien Sentry',
-                desc: 'Mini alien sidekick that shoots laser bolts at enemies',
-                cost: 250,
-                requiresAlienBoss: true,
-                buy: () => {
-                    wittyAliens.push({ x: player.x + 40, y: player.y - 24, cooldown: 20 });
-                    spawnFloatingText(player.x + player.w / 2, player.y - 24, 'WITTY ALIEN JOINED!', '#4ade80');
-                }
-            },
-            {
-                id: 'super',
-                name: 'Crown Surge',
-                desc: '2x Damage for 2m',
-                cost: 90,
-                buy: () => {
-                    player.superTimer = Math.max(player.superTimer, 7200);
-                }
-            },
-            {
-                id: 'catapult',
-                name: 'Catapult',
-                desc: 'Place from slot 6 & click to fire AoE (1 wave reload)',
-                cost: 300,
-                buy: () => {
-                    player.catapults += 1;
-                    spawnFloatingText(player.x + player.w / 2, player.y - 24, 'CATAPULT ADDED (SLOT 6)!', '#fde047');
-                }
-            },
-            {
-                id: 'dmg',
-                name: 'Sharp Blade',
-                desc: '+8 Sword & Bow Damage (5 waves)',
-                cost: 175,
-                buy: () => replaceTempUpgrade('dmg', 'Sharp Blade', 8, 5)
-            },
-            {
-                id: 'dmg2',
-                name: 'Knight Greatsword',
-                desc: '+18 Sword & Bow Damage (5 waves)',
-                cost: 325,
-                buy: () => replaceTempUpgrade('dmg', 'Knight Greatsword', 18, 5)
-            },
-            {
-                id: 'dmg3',
-                name: 'Royal Excalibur',
-                desc: '+35 Sword & Bow Damage (5 waves)',
-                cost: 550,
-                buy: () => replaceTempUpgrade('dmg', 'Royal Excalibur', 35, 5)
-            },
-            {
-                id: 'maxhp',
-                name: 'Golden Armor',
-                desc: '+20 Max HP & Heal +20 (5 waves)',
-                cost: 200,
-                buy: () => replaceTempUpgrade('maxhp', 'Golden Armor', 20, 5)
-            },
-            {
-                id: 'armor2',
-                name: 'Diamond Plate',
-                desc: '+45 Max HP & Heal +45 (5 waves)',
-                cost: 375,
-                buy: () => replaceTempUpgrade('maxhp', 'Diamond Plate', 45, 5)
-            },
-            {
-                id: 'armor3',
-                name: 'Grandmaster Aegis',
-                desc: '+80 Max HP & Full Heal (5 waves)',
-                cost: 600,
-                buy: () => {
-                    replaceTempUpgrade('maxhp', 'Grandmaster Aegis', 80, 5);
-                    player.hp = player.maxHp;
-                }
-            },
-            {
-                id: 'pick1',
-                name: 'Iron Pickaxe',
-                desc: 'Mine Blocks 1.6x Faster',
-                cost: 120,
-                buy: () => {
-                    pickaxeSpeed = Math.max(pickaxeSpeed, 1.6);
-                }
-            },
-            {
-                id: 'pick2',
-                name: 'Gold Pickaxe',
-                desc: 'Mine Blocks 2.5x Faster',
-                cost: 280,
-                buy: () => {
-                    pickaxeSpeed = Math.max(pickaxeSpeed, 2.5);
-                }
-            },
-            {
-                id: 'pick3',
-                name: 'Diamond Pickaxe',
-                desc: 'Mine Blocks 4x Faster',
-                cost: 480,
-                buy: () => {
-                    pickaxeSpeed = Math.max(pickaxeSpeed, 4.0);
-                }
-            }
+            { id: 'hp_potion', name: 'Health Potion', desc: 'Restore +40 HP', cost: 2, buy: () => {
+                player.hp = Math.min(player.maxHp, player.hp + 40);
+                if (player.role === 'knight') player.knightHp = player.hp; else player.queenHp = player.hp;
+            }},
+            { id: 'light_pack', name: 'Light Blocks x10', desc: '10 light square blocks', cost: 3, buy: () => { player.lightBlocks += 10; } },
+            { id: 'dark_pack', name: 'Dark Blocks x10', desc: '10 dark square blocks', cost: 3, buy: () => { player.darkBlocks += 10; } },
+            { id: 'window_pack', name: 'Window Blocks x6', desc: 'Shoot through! Easy to break', cost: 3, buy: () => { player.windowBlocks += 6; } },
+            { id: 'marble_pack', name: 'Reinforced x8', desc: '3x harder for enemies to break', cost: 5, buy: () => { player.marbleBlocks += 8; } },
+            { id: 'iron_blade', name: 'Iron Blade', desc: '+15 Sword & Bow dmg (5 waves, no stack)', cost: 2, buy: () => { replaceTempUpgrade('dmg', 'Iron Blade', 15, 5); } },
+            { id: 'silver_blade', name: 'Silver Blade', desc: '+25 Sword & Bow dmg (5 waves, no stack)', cost: 4, buy: () => { replaceTempUpgrade('dmg', 'Silver Blade', 25, 5); } },
+            { id: 'diamond_blade', name: 'Diamond Blade', desc: '+40 Sword & Bow dmg (5 waves, no stack)', cost: 7, buy: () => { replaceTempUpgrade('dmg', 'Diamond Blade', 40, 5); } },
+            { id: 'leather_armor', name: 'Leather Armor', desc: '+25 Max HP (5 waves, no stack)', cost: 2, buy: () => { replaceTempUpgrade('maxhp', 'Leather Armor', 25, 5); } },
+            { id: 'iron_armor', name: 'Iron Armor', desc: '+50 Max HP (5 waves, no stack)', cost: 5, buy: () => { replaceTempUpgrade('maxhp', 'Iron Armor', 50, 5); } },
+            { id: 'diamond_armor', name: 'Diamond Armor', desc: '+90 Max HP (5 waves, no stack)', cost: 8, buy: () => { replaceTempUpgrade('maxhp', 'Diamond Armor', 90, 5); } },
+            { id: 'witty_alien', name: 'Witty Alien', desc: 'Laser sentry ally (Beat Alien Boss)', cost: 100, requiresAlienBoss: true, buy: () => {
+                wittyAliens.push({ x: player.x + 40, y: player.y - 24, cooldown: 20 });
+                spawnFloatingText(player.x + player.w / 2, player.y - 30, 'WITTY ALIEN JOINED!', '#4ade80');
+            }},
+            { id: 'catapult_pack', name: 'Catapult x1', desc: '2-block wide! Click to fire (260 AoE dmg, 1/wave)', cost: 10, buy: () => {
+                player.catapults += 1;
+                player.slot = 5;
+                spawnFloatingText(player.x + player.w / 2, player.y - 30, 'CATAPULT ADDED! [6]', '#fde047');
+            }},
+            { id: 'iron_pick', name: 'Iron Pickaxe', desc: '1.7x faster mining speed', cost: 4, buy: () => {
+                pickaxeSpeed = Math.max(pickaxeSpeed, 1.7);
+                spawnFloatingText(player.x + player.w / 2, player.y - 26, 'IRON PICKAXE!', '#cbd5e1');
+            }},
+            { id: 'gold_pick', name: 'Golden Pickaxe', desc: '2.6x faster mining speed', cost: 7, buy: () => {
+                pickaxeSpeed = Math.max(pickaxeSpeed, 2.6);
+                spawnFloatingText(player.x + player.w / 2, player.y - 26, 'GOLDEN PICKAXE!', '#fde047');
+            }},
+            { id: 'diamond_pick', name: 'Diamond Pickaxe', desc: '4.2x ultra-fast mining speed', cost: 12, buy: () => {
+                pickaxeSpeed = Math.max(pickaxeSpeed, 4.2);
+                spawnFloatingText(player.x + player.w / 2, player.y - 26, 'DIAMOND PICKAXE!', '#38bdf8');
+            }},
+            { id: 'crown_buff', name: 'Supercharge', desc: '2x Damage for 12s', cost: 3, buy: () => { player.superTimer = Math.max(player.superTimer, 720); } },
+            { id: 'rapid_buff', name: 'Rapid Fire', desc: 'Faster attacks for 12s', cost: 3, buy: () => { player.rapidTimer = Math.max(player.rapidTimer, 720); } }
         ];
-
-        function getShopIconSvg(id) {
-            const s = 'width="32" height="32" viewBox="0 0 16 16" style="image-rendering:pixelated; display:block; flex-shrink:0;"';
-            switch (id) {
-                case 'heal':
-                    return `<svg ${s}><rect x="6" y="2" width="4" height="2" fill="#d6c9b4"/><rect x="5" y="4" width="6" height="2" fill="#e2e8f0"/><rect x="3" y="6" width="10" height="8" rx="1" fill="#f87171"/><rect x="4" y="7" width="8" height="6" fill="#ef4444"/><rect x="5" y="8" width="2" height="3" fill="#fca5a5"/></svg>`;
-                case 'mega_heal':
-                    return `<svg ${s}><rect x="6" y="1" width="4" height="2" fill="#fde047"/><rect x="5" y="3" width="6" height="2" fill="#e2e8f0"/><rect x="2" y="5" width="12" height="9" rx="1" fill="#fb7185"/><rect x="4" y="7" width="8" height="6" fill="#e11d48"/><rect x="7" y="7" width="2" height="6" fill="#fff"/><rect x="5" y="9" width="6" height="2" fill="#fff"/></svg>`;
-                case 'max_heal':
-                    return `<svg ${s}><rect x="5" y="1" width="6" height="2" fill="#fde047"/><rect x="4" y="3" width="8" height="2" fill="#f8fafc"/><rect x="2" y="5" width="12" height="9" rx="1" fill="#4ade80"/><rect x="4" y="7" width="8" height="6" fill="#16a34a"/><rect x="7" y="6" width="2" height="7" fill="#fef08a"/><rect x="4" y="9" width="8" height="2" fill="#fef08a"/></svg>`;
-                case 'blocks':
-                    return `<svg ${s}><rect x="1" y="5" width="8" height="8" fill="#f0e6d2"/><rect x="1" y="5" width="8" height="2" fill="#fffaf0"/><rect x="7" y="2" width="8" height="8" fill="#3a3548"/><rect x="7" y="2" width="8" height="2" fill="#64748b"/></svg>`;
-                case 'window_block':
-                    return `<svg ${s}><rect x="1" y="1" width="14" height="14" fill="#475569"/><rect x="3" y="3" width="10" height="10" fill="#bae6fd" fill-opacity="0.65"/><rect x="7" y="1" width="2" height="14" fill="#475569"/><rect x="1" y="7" width="14" height="2" fill="#475569"/><rect x="4" y="4" width="2" height="2" fill="#fff"/></svg>`;
-                case 'marble_block':
-                    return `<svg ${s}><rect x="2" y="2" width="12" height="12" fill="#94a3b8"/><rect x="2" y="2" width="12" height="2" fill="#e2e8f0"/><rect x="2" y="12" width="12" height="2" fill="#475569"/><rect x="5" y="5" width="6" height="6" fill="#cbd5e1"/><rect x="6" y="6" width="4" height="4" fill="#38bdf8"/></svg>`;
-                case 'rapid':
-                    return `<svg ${s}><rect x="8" y="1" width="3" height="5" fill="#fde047"/><rect x="5" y="5" width="6" height="3" fill="#fde047"/><rect x="7" y="8" width="4" height="3" fill="#f59e0b"/><rect x="5" y="11" width="3" height="4" fill="#f59e0b"/></svg>`;
-                case 'witty_alien':
-                    return `<svg ${s}><rect x="7" y="1" width="2" height="3" fill="#86efac"/><rect x="6" y="0" width="4" height="2" fill="#fde047"/><rect x="3" y="4" width="10" height="7" fill="#22c55e"/><rect x="5" y="6" width="2" height="3" fill="#0f172a"/><rect x="9" y="6" width="2" height="3" fill="#0f172a"/><rect x="2" y="11" width="12" height="3" fill="#64748b"/><rect x="4" y="12" width="2" height="1" fill="#4ade80"/><rect x="10" y="12" width="2" height="1" fill="#4ade80"/></svg>`;
-                case 'super':
-                    return `<svg ${s}><rect x="2" y="8" width="12" height="5" fill="#eab308"/><rect x="2" y="4" width="3" height="4" fill="#fde047"/><rect x="6" y="2" width="4" height="6" fill="#fde047"/><rect x="11" y="4" width="3" height="4" fill="#fde047"/><rect x="4" y="9" width="2" height="2" fill="#ef4444"/><rect x="10" y="9" width="2" height="2" fill="#38bdf8"/></svg>`;
-                case 'catapult':
-                    return `<svg ${s}><rect x="1" y="10" width="14" height="3" fill="#8c5a32"/><rect x="2" y="11" width="3" height="4" fill="#475569"/><rect x="11" y="11" width="3" height="4" fill="#475569"/><rect x="7" y="6" width="2" height="5" fill="#6b4423"/><rect x="3" y="5" width="10" height="2" fill="#eab308"/><rect x="1" y="2" width="4" height="4" fill="#cbd5e1"/></svg>`;
-                case 'dmg':
-                    return `<svg ${s}><rect x="11" y="1" width="3" height="3" fill="#e6f2ff"/><rect x="9" y="3" width="3" height="3" fill="#cbd5e1"/><rect x="7" y="5" width="3" height="3" fill="#94a3b8"/><rect x="5" y="7" width="3" height="3" fill="#64748b"/><rect x="3" y="8" width="2" height="2" fill="#ffd166"/><rect x="6" y="11" width="2" height="2" fill="#ffd166"/><rect x="3" y="11" width="3" height="3" fill="#6b4423"/></svg>`;
-                case 'dmg2':
-                    return `<svg ${s}><rect x="11" y="1" width="4" height="4" fill="#7dd3fc"/><rect x="8" y="3" width="4" height="4" fill="#38bdf8"/><rect x="6" y="5" width="4" height="4" fill="#0284c7"/><rect x="2" y="7" width="4" height="2" fill="#fde047"/><rect x="7" y="10" width="2" height="4" fill="#fde047"/><rect x="2" y="10" width="4" height="4" fill="#78350f"/></svg>`;
-                case 'dmg3':
-                    return `<svg ${s}><rect x="10" y="0" width="5" height="5" fill="#fef08a"/><rect x="8" y="2" width="5" height="5" fill="#fde047"/><rect x="5" y="5" width="5" height="5" fill="#f59e0b"/><rect x="2" y="6" width="5" height="3" fill="#e2e8f0"/><rect x="7" y="9" width="3" height="5" fill="#e2e8f0"/><rect x="1" y="11" width="4" height="4" fill="#7c2d12"/></svg>`;
-                case 'maxhp':
-                    return `<svg ${s}><rect x="3" y="2" width="10" height="4" fill="#fde047"/><rect x="2" y="6" width="12" height="5" fill="#eab308"/><rect x="4" y="11" width="8" height="3" fill="#ca8a04"/><rect x="6" y="4" width="4" height="6" fill="#fef08a"/></svg>`;
-                case 'armor2':
-                    return `<svg ${s}><rect x="3" y="2" width="10" height="4" fill="#bae6fd"/><rect x="2" y="6" width="12" height="5" fill="#38bdf8"/><rect x="4" y="11" width="8" height="3" fill="#0284c7"/><rect x="6" y="4" width="4" height="6" fill="#e0f2fe"/></svg>`;
-                case 'armor3':
-                    return `<svg ${s}><rect x="3" y="1" width="10" height="5" fill="#e9d5ff"/><rect x="1" y="5" width="14" height="6" fill="#a855f7"/><rect x="4" y="11" width="8" height="4" fill="#6b21a8"/><rect x="6" y="4" width="4" height="6" fill="#fde047"/></svg>`;
-                case 'pick1':
-                    return `<svg ${s}><rect x="4" y="2" width="8" height="2" fill="#cbd5e1"/><rect x="2" y="3" width="3" height="2" fill="#94a3b8"/><rect x="11" y="3" width="3" height="2" fill="#94a3b8"/><rect x="7" y="4" width="2" height="10" fill="#8c5a32"/></svg>`;
-                case 'pick2':
-                    return `<svg ${s}><rect x="4" y="2" width="8" height="2" fill="#fde047"/><rect x="2" y="3" width="3" height="2" fill="#eab308"/><rect x="11" y="3" width="3" height="2" fill="#eab308"/><rect x="7" y="4" width="2" height="10" fill="#8c5a32"/></svg>`;
-                case 'pick3':
-                    return `<svg ${s}><rect x="4" y="2" width="8" height="2" fill="#7dd3fc"/><rect x="2" y="3" width="3" height="2" fill="#38bdf8"/><rect x="11" y="3" width="3" height="2" fill="#38bdf8"/><rect x="7" y="4" width="2" height="10" fill="#6b4423"/></svg>`;
-                default:
-                    return `<svg ${s}><rect x="2" y="2" width="12" height="12" fill="#475569"/><rect x="5" y="5" width="6" height="6" fill="#ffd166"/></svg>`;
-            }
-        }
 
         function renderShop() {
             document.getElementById('shop-coins').textContent = coins;
-            const wrap = document.getElementById('shop-items');
-            wrap.innerHTML = '';
-            SHOP_ITEMS.filter(item => !item.requiresAlienBoss || alienBossDefeated).forEach(item => {
-                const activeSame = tempUpgrades.find(u => u.name === item.name);
-                const isEquipped = !!activeSame;
-                const canAfford = coins >= item.cost && !isEquipped;
+            const grid = document.getElementById('shop-items');
+            grid.innerHTML = '';
+            const SHOP_ICONS = {
+                hp_potion: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="6" y="1" width="4" height="2" fill="#d97706"/><rect x="5" y="3" width="6" height="2" fill="#e2e8f0"/><rect x="4" y="5" width="8" height="2" fill="#ff4d6d"/><rect x="3" y="7" width="10" height="6" fill="#e63946"/><rect x="4" y="13" width="8" height="2" fill="#a82c3a"/><rect x="5" y="7" width="2" height="4" fill="#ffb3c1"/></svg>`,
+                light_pack: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="1" y="1" width="14" height="14" fill="#f0e6d2"/><rect x="1" y="1" width="14" height="2" fill="#fffaf0"/><rect x="1" y="13" width="14" height="2" fill="#c7b89c"/><rect x="4" y="4" width="8" height="8" fill="#e5d7be"/></svg>`,
+                dark_pack: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="1" y="1" width="14" height="14" fill="#3a3548"/><rect x="1" y="1" width="14" height="2" fill="#544d66"/><rect x="1" y="13" width="14" height="2" fill="#211d29"/><rect x="4" y="4" width="8" height="8" fill="#302b3c"/></svg>`,
+                window_pack: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="1" y="1" width="14" height="14" fill="#64748b"/><rect x="3" y="3" width="10" height="10" fill="#bae6fd" fill-opacity="0.7"/><rect x="7" y="1" width="2" height="14" fill="#64748b"/><rect x="1" y="7" width="14" height="2" fill="#64748b"/><rect x="4" y="4" width="2" height="2" fill="#fff"/></svg>`,
+                marble_pack: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="1" y="1" width="14" height="14" fill="#94a3b8"/><rect x="1" y="1" width="14" height="2" fill="#e2e8f0"/><rect x="1" y="13" width="14" height="2" fill="#475569"/><rect x="4" y="4" width="8" height="8" fill="#cbd5e1"/><rect x="6" y="6" width="4" height="4" fill="#38bdf8"/></svg>`,
+                iron_blade: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="11" y="1" width="3" height="3" fill="#e2e8f0"/><rect x="9" y="3" width="3" height="3" fill="#cbd5e1"/><rect x="7" y="5" width="3" height="3" fill="#94a3b8"/><rect x="5" y="7" width="3" height="3" fill="#64748b"/><rect x="3" y="7" width="2" height="2" fill="#ffd166"/><rect x="7" y="11" width="2" height="2" fill="#ffd166"/><rect x="3" y="11" width="2" height="2" fill="#6b4423"/><rect x="1" y="13" width="2" height="2" fill="#ffd166"/></svg>`,
+                silver_blade: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="11" y="1" width="3" height="3" fill="#ffffff"/><rect x="9" y="3" width="3" height="3" fill="#e6f2ff"/><rect x="7" y="5" width="3" height="3" fill="#bae6fd"/><rect x="5" y="7" width="3" height="3" fill="#94a3b8"/><rect x="3" y="7" width="2" height="2" fill="#cbd5e1"/><rect x="7" y="11" width="2" height="2" fill="#cbd5e1"/><rect x="3" y="11" width="2" height="2" fill="#475569"/><rect x="1" y="13" width="2" height="2" fill="#e2e8f0"/></svg>`,
+                diamond_blade: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="11" y="1" width="3" height="3" fill="#e0f2fe"/><rect x="9" y="3" width="3" height="3" fill="#7dd3fc"/><rect x="7" y="5" width="3" height="3" fill="#38bdf8"/><rect x="5" y="7" width="3" height="3" fill="#0284c7"/><rect x="3" y="7" width="2" height="2" fill="#ffd166"/><rect x="7" y="11" width="2" height="2" fill="#ffd166"/><rect x="3" y="11" width="2" height="2" fill="#6b4423"/><rect x="1" y="13" width="2" height="2" fill="#38bdf8"/></svg>`,
+                leather_armor: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="3" y="2" width="4" height="3" fill="#a16207"/><rect x="9" y="2" width="4" height="3" fill="#a16207"/><rect x="4" y="4" width="8" height="10" fill="#854d0e"/><rect x="6" y="6" width="4" height="6" fill="#ca8a04"/></svg>`,
+                iron_armor: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="3" y="2" width="4" height="3" fill="#cbd5e1"/><rect x="9" y="2" width="4" height="3" fill="#cbd5e1"/><rect x="4" y="4" width="8" height="10" fill="#64748b"/><rect x="6" y="6" width="4" height="6" fill="#e2e8f0"/></svg>`,
+                diamond_armor: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="3" y="2" width="4" height="3" fill="#7dd3fc"/><rect x="9" y="2" width="4" height="3" fill="#7dd3fc"/><rect x="4" y="4" width="8" height="10" fill="#0284c7"/><rect x="6" y="6" width="4" height="6" fill="#bae6fd"/></svg>`,
+                witty_alien: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="7" y="1" width="2" height="3" fill="#86efac"/><rect x="6" y="0" width="4" height="2" fill="#fde047"/><rect x="3" y="4" width="10" height="7" fill="#22c55e"/><rect x="4" y="6" width="3" height="3" fill="#0f172a"/><rect x="9" y="6" width="3" height="3" fill="#0f172a"/><rect x="5" y="6" width="1" height="1" fill="#fff"/><rect x="10" y="6" width="1" height="1" fill="#fff"/><rect x="2" y="11" width="12" height="3" fill="#64748b"/></svg>`,
+                catapult_pack: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="2" y="11" width="12" height="3" fill="#8c5a32"/><rect x="3" y="12" width="3" height="3" fill="#475569"/><rect x="10" y="12" width="3" height="3" fill="#475569"/><rect x="7" y="7" width="2" height="5" fill="#6b4423"/><rect x="4" y="5" width="9" height="2" fill="#a16207"/><rect x="2" y="3" width="4" height="3" fill="#cbd5e1"/></svg>`,
+                iron_pick: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="5" y="2" width="6" height="2" fill="#cbd5e1"/><rect x="3" y="3" width="3" height="2" fill="#94a3b8"/><rect x="10" y="3" width="3" height="2" fill="#94a3b8"/><rect x="6" y="5" width="2" height="2" fill="#8c5a32"/><rect x="5" y="7" width="2" height="2" fill="#8c5a32"/><rect x="4" y="9" width="2" height="2" fill="#6b4423"/><rect x="3" y="11" width="2" height="2" fill="#6b4423"/></svg>`,
+                gold_pick: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="5" y="2" width="6" height="2" fill="#fde047"/><rect x="3" y="3" width="3" height="2" fill="#eab308"/><rect x="10" y="3" width="3" height="2" fill="#eab308"/><rect x="6" y="5" width="2" height="2" fill="#8c5a32"/><rect x="5" y="7" width="2" height="2" fill="#8c5a32"/><rect x="4" y="9" width="2" height="2" fill="#6b4423"/><rect x="3" y="11" width="2" height="2" fill="#6b4423"/></svg>`,
+                diamond_pick: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="5" y="2" width="6" height="2" fill="#7dd3fc"/><rect x="3" y="3" width="3" height="2" fill="#38bdf8"/><rect x="10" y="3" width="3" height="2" fill="#38bdf8"/><rect x="6" y="5" width="2" height="2" fill="#8c5a32"/><rect x="5" y="7" width="2" height="2" fill="#8c5a32"/><rect x="4" y="9" width="2" height="2" fill="#6b4423"/><rect x="3" y="11" width="2" height="2" fill="#6b4423"/></svg>`,
+                crown_buff: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="2" y="10" width="12" height="4" fill="#eab308"/><rect x="2" y="6" width="3" height="4" fill="#fde047"/><rect x="6" y="4" width="4" height="6" fill="#fde047"/><rect x="11" y="6" width="3" height="4" fill="#fde047"/><rect x="7" y="10" width="2" height="2" fill="#ff4d6d"/></svg>`,
+                rapid_buff: `<svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated;"><rect x="7" y="1" width="4" height="4" fill="#4ade80"/><rect x="5" y="5" width="6" height="3" fill="#86efac"/><rect x="6" y="8" width="4" height="3" fill="#4ade80"/><rect x="4" y="11" width="4" height="4" fill="#22c55e"/></svg>`
+            };
+            SHOP_ITEMS.forEach(item => {
+                const locked = item.requiresAlienBoss && !alienBossDefeated;
+                const canAfford = coins >= item.cost && !locked;
                 const card = document.createElement('div');
-                card.style.cssText = 'background:#0f172a; border:2px solid #475569; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:6px; justify-content:space-between;';
+                card.style.cssText = 'background:#0f172a; border:2px solid ' + (locked ? '#475569' : (canAfford ? '#fde047' : '#475569')) + '; border-radius:8px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; opacity:' + (locked ? '0.65' : '1') + ';';
                 card.innerHTML = `
                     <div style="display:flex; align-items:flex-start; gap:8px;">
-                        <div style="background:#1e293b; border:2px solid #334155; border-radius:6px; padding:4px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                            ${getShopIconSvg(item.id)}
-                        </div>
-                        <div style="min-width:0;">
-                            <div style="font-size:9px; color:#ffd166; margin-bottom:4px;">${item.name}</div>
-                            <div style="font-size:7px; color:#cbd5e1; line-height:1.5;">${item.desc}</div>
+                        <div style="width:32px; height:32px; flex-shrink:0; background:#1e293b; border:2px solid #334155; border-radius:6px; display:flex; align-items:center; justify-content:center;">${SHOP_ICONS[item.id] || ''}</div>
+                        <div>
+                            <div style="font-size:9px; color:${locked ? '#94a3b8' : '#f8fafc'}; margin-bottom:4px;">${item.name}</div>
+                            <div style="font-size:7px; color:#94a3b8; line-height:1.4;">${item.desc}</div>
                         </div>
                     </div>
-                    <button class="pixel-btn" style="width:100%; font-size:8px; padding:7px 6px; ${canAfford ? 'background:#0284c7; border-color:#fde047;' : 'opacity:0.45; cursor:not-allowed;'}" ${canAfford ? '' : 'disabled'}>
-                        ${isEquipped ? `ACTIVE (${activeSame.wavesLeft}w)` : `${item.cost} COINS`}
-                    </button>
+                    <button class="pixel-btn" ${canAfford ? '' : 'disabled'} style="width:100%; font-size:8px; ${canAfford ? 'background:#ca8a04; color:#09080d; border-color:#fef08a;' : 'opacity:0.45; cursor:not-allowed;'}">${locked ? 'LOCKED' : `BUY (${item.cost}C)`}</button>
                 `;
-                const btn = card.querySelector('button');
-                if (canAfford) {
-                    btn.addEventListener('click', () => {
-                        if (coins < item.cost) return;
-                        coins -= item.cost;
-                        item.buy();
-                        sfx.powerup();
-                        updateHUD();
-                        renderShop();
-                    });
-                }
-                wrap.appendChild(card);
+                card.querySelector('button').addEventListener('click', () => {
+                    if (locked || coins < item.cost) return;
+                    coins -= item.cost;
+                    item.buy();
+                    sfx.powerup();
+                    saveLastGameCoins();
+                    saveCurrentUserProgress();
+                    updateHUD();
+                    renderShop();
+                });
+                grid.appendChild(card);
             });
         }
 
-        function openShop(advanceWave = false) {
-            shopAdvanceWave = advanceWave;
-            if (tutorialActive && tutorialStep === 5) tutorialWaitShopClose = true;
+        function openShop(advanceWaveAfter = false) {
+            shopAdvanceWave = advanceWaveAfter;
             gameState = 'shop';
+            if (tutorialActive && tutorialStep === 5) tutorialWaitShopClose = true;
             Object.keys(keys).forEach(k => { keys[k] = false; });
             mouse.left = false;
             mouse.right = false;
             renderShop();
             document.getElementById('shop-screen').classList.remove('hidden');
-            sfx.wave();
         }
 
         function closeShop() {
             document.getElementById('shop-screen').classList.add('hidden');
             gameState = 'playing';
-            if (tutorialActive && tutorialStep === 5 && tutorialWaitShopClose) {
+            if (tutorialWaitShopClose) {
                 tutorialWaitShopClose = false;
                 completeTutorialStep();
             } else if (shopAdvanceWave) {
                 shopAdvanceWave = false;
                 startWave(wave + 1);
             }
-            updateHUD();
         }
 
         function togglePause() {
@@ -4727,28 +4723,26 @@
                 Object.keys(keys).forEach(k => { keys[k] = false; });
                 mouse.left = false;
                 mouse.right = false;
-                const nameEl = document.getElementById('pause-profile-name');
-                const accBtn = document.getElementById('btn-pause-account');
-                if (nameEl) nameEl.textContent = currentUser ? currentUser.toUpperCase() : 'GUEST';
-                if (accBtn) accBtn.textContent = currentUser ? 'VIEW PROFILE' : 'SIGN IN';
+                const profEl = document.getElementById('pause-profile-name');
+                if (profEl) profEl.textContent = currentUser ? currentUser.toUpperCase() : 'GUEST';
                 document.getElementById('pause-screen').classList.remove('hidden');
-                const btn = document.getElementById('btn-pause');
-                if (btn) btn.textContent = 'RESUME';
+                document.getElementById('btn-pause').textContent = 'RESUME';
             } else if (gameState === 'paused') {
                 gameState = 'playing';
                 document.getElementById('pause-screen').classList.add('hidden');
-                const btn = document.getElementById('btn-pause');
-                if (btn) btn.textContent = 'PAUSE';
+                document.getElementById('btn-pause').textContent = 'PAUSE';
             }
         }
 
-        function togglePartner() {
-            const targetRole = player.role === 'knight' ? 'queen' : 'knight';
-            const targetHp = targetRole === 'knight' ? player.knightHp : player.queenHp;
-            if (targetHp <= 0) {
-                spawnFloatingText(player.x + player.w / 2, player.y - 24, `${targetRole === 'knight' ? 'KING' : 'QUEEN'} IS DOWN!`, '#f87171');
-                return;
+        function selectRole(role) {
+            if (typeof HERO_ROSTER !== 'undefined' && typeof selectedTeam !== 'undefined') {
+                const targetId = selectedTeam.find(id => id === role || HERO_ROSTER[id]?.archetype === role);
+                if (targetId && typeof switchActiveHero === 'function') {
+                    switchActiveHero(targetId);
+                    return;
+                }
             }
+            if (player.role === role) return;
             if (player.role === 'knight') {
                 player.knightHp = player.hp;
                 player.knightMaxHp = player.maxHp;
@@ -4756,74 +4750,75 @@
                 player.queenHp = player.hp;
                 player.queenMaxHp = player.maxHp;
             }
-            player.role = player.role === 'knight' ? 'queen' : 'knight';
-            if (player.role === 'knight') {
-                player.hp = player.knightHp;
-                player.maxHp = player.knightMaxHp;
-            } else {
-                player.hp = player.queenHp;
-                player.maxHp = player.queenMaxHp;
+            const nextHp = role === 'knight' ? player.knightHp : player.queenHp;
+            if (nextHp <= 0) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 20, `${role.toUpperCase()} FALLEN!`, '#ff4d6d');
+                return;
             }
-            queenPartner.active = true;
-            queenPartner.x = player.x - player.facing * 34;
-            queenPartner.y = player.y - (player.role === 'knight' ? 18 : 0);
+            player.role = role;
+            player.hp = nextHp;
+            player.maxHp = role === 'knight' ? player.knightMaxHp : player.queenMaxHp;
+            player.swingTimer = 0;
             sfx.powerup();
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, role === 'queen' ? '#ffd166' : '#89d2dc', 10, 3);
             if (tutorialActive && tutorialStep === 3) completeTutorialStep();
             updateHUD();
         }
 
-        function toggleBuildMode() {
-            buildMode = !buildMode;
-            if (buildMode) {
-                mineMode = false;
-                if (player.slot < 2) {
-                    lastWeaponSlot = player.slot;
-                    player.slot = 2;
-                }
-            } else if (player.slot >= 2) {
-                player.slot = lastWeaponSlot;
-            }
-            updateHUD();
-        }
-
-        // --- Desktop Keyboard & Mouse Events ---
+        // --- Input Events ---
         window.addEventListener('keydown', e => {
-            if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-                if (e.code === 'Escape') document.activeElement.blur();
-                return;
-            }
-            if (e.code === 'KeyT' && !e.repeat && gameState === 'playing') {
-                e.preventDefault();
-                toggleChat(true);
-                return;
-            }
-            if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+            if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             keys[e.code] = true;
-            if (e.code === 'Digit1') { player.slot = 0; buildMode = false; mineMode = false; updateHUD(); }
+            if (e.code === 'KeyT') {
+                if (typeof toggleChat === 'function') toggleChat();
+                return;
+            }
+            if (e.code === 'KeyP' || e.code === 'Escape') {
+                if (gameState === 'playing' || gameState === 'paused') togglePause();
+                return;
+            }
+            if (gameState !== 'playing') return;
+            if (e.code === 'Digit1') { player.slot = 0; buildMode = false; mineMode = false; lastWeaponSlot = 0; updateHUD(); }
             if (e.code === 'Digit2') { player.slot = 1; buildMode = false; mineMode = true; updateHUD(); }
-            if (e.code === 'Digit3') { player.slot = 2; buildMode = true; mineMode = false; updateHUD(); }
-            if (e.code === 'Digit4') { player.slot = 3; buildMode = true; mineMode = false; updateHUD(); }
-            if (e.code === 'Digit5') { player.slot = 4; buildMode = true; mineMode = false; updateHUD(); }
+            if (e.code === 'Digit3') { player.slot = 2; mineMode = false; updateHUD(); }
+            if (e.code === 'Digit4') { player.slot = 3; mineMode = false; updateHUD(); }
+            if (e.code === 'Digit5') { player.slot = 4; mineMode = false; updateHUD(); }
             if (e.code === 'Digit6') { player.slot = 5; buildMode = false; mineMode = false; updateHUD(); }
-            if (e.code === 'Digit7') { player.slot = 6; buildMode = true; mineMode = false; updateHUD(); }
-            if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) togglePartner();
-            if (e.code === 'KeyB' && !e.repeat) toggleBuildMode();
-            if (e.code === 'KeyM' && !e.repeat) toggleMineMode();
-            if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) togglePause();
+            if (e.code === 'Digit7') { player.slot = 6; mineMode = false; updateHUD(); }
+            if (e.code === 'KeyB') {
+                buildMode = !buildMode;
+                if (buildMode) {
+                    mineMode = false;
+                    if (player.slot < 2) { lastWeaponSlot = player.slot; player.slot = 2; }
+                } else {
+                    player.slot = lastWeaponSlot;
+                }
+                updateHUD();
+            }
+            if (e.code === 'KeyM') {
+                toggleMineMode();
+            }
+            if (e.code === 'KeyQ' || e.code === 'KeyE') {
+                if (typeof cycleTeamHero === 'function') cycleTeamHero();
+                else selectRole(player.role === 'knight' ? 'queen' : 'knight');
+            }
         });
-        window.addEventListener('keyup', e => { keys[e.code] = false; });
-        window.addEventListener('blur', () => {
-            Object.keys(keys).forEach(k => { keys[k] = false; });
-            mouse.left = false;
-            mouse.right = false;
+
+        window.addEventListener('keyup', e => {
+            keys[e.code] = false;
         });
 
         canvas.addEventListener('mousemove', e => {
             const pos = getCanvasPos(e);
             mouse.x = pos.x;
             mouse.y = pos.y;
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
         });
+
         canvas.addEventListener('mousedown', e => {
+            if (gameState !== 'playing') return;
             sfx.init();
             const pos = getCanvasPos(e);
             mouse.x = pos.x;
@@ -4832,150 +4827,168 @@
             mouse.worldY = mouse.y + camera.y;
             if (e.button === 0) {
                 mouse.left = true;
-                if (gameState === 'playing') performLeftAction();
-            }
-            if (e.button === 2) {
+                performLeftAction();
+            } else if (e.button === 2) {
                 mouse.right = true;
-                if (gameState === 'playing') performRightAction();
+                performRightAction();
             }
         });
+
         window.addEventListener('mouseup', e => {
             if (e.button === 0) mouse.left = false;
             if (e.button === 2) mouse.right = false;
         });
 
-        // Direct canvas multi-touch aim & shoot (completely separate from move buttons)
-        let aimTouchId = null;
-        let aimTouchActive = false;
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-        function getTouchCanvasPos(touch) {
-            const rect = canvas.getBoundingClientRect();
-            return {
-                x: (touch.clientX - rect.left) * (canvas.width / rect.width),
-                y: (touch.clientY - rect.top) * (canvas.height / rect.height)
-            };
-        }
-
-        function isInMoveZone(touch) {
-            // Left-bottom corner is reserved strictly for moving so thumb never misfires/steals aim
-            const rect = canvas.getBoundingClientRect();
-            const relX = (touch.clientX - rect.left) / rect.width;
-            const relY = (touch.clientY - rect.top) / rect.height;
-            return relX < 0.36 && relY > 0.58;
-        }
-
+        // Touch aiming/attack/building directly on canvas (multi-touch safe)
         canvas.addEventListener('touchstart', e => {
             if (gameState !== 'playing') return;
             e.preventDefault();
             sfx.init();
-            for (const touch of e.changedTouches) {
-                if (isInMoveZone(touch)) continue;
-                if (aimTouchId === null) {
-                    aimTouchId = touch.identifier;
-                    aimTouchActive = true;
-                    const pos = getTouchCanvasPos(touch);
-                    mouse.x = pos.x;
-                    mouse.y = pos.y;
-                    mouse.worldX = mouse.x + camera.x;
-                    mouse.worldY = mouse.y + camera.y;
-                    mouse.left = true;
-                    performLeftAction();
-                    break;
-                }
-            }
+            const pos = getCanvasPos(e);
+            mouse.x = pos.x;
+            mouse.y = pos.y;
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+            mouse.left = true;
+            performLeftAction();
         }, { passive: false });
 
         canvas.addEventListener('touchmove', e => {
             if (gameState !== 'playing') return;
             e.preventDefault();
-            for (const touch of e.changedTouches) {
-                if (touch.identifier === aimTouchId) {
-                    const pos = getTouchCanvasPos(touch);
-                    mouse.x = pos.x;
-                    mouse.y = pos.y;
-                    mouse.worldX = mouse.x + camera.x;
-                    mouse.worldY = mouse.y + camera.y;
-                    break;
-                }
-            }
+            const pos = getCanvasPos(e);
+            mouse.x = pos.x;
+            mouse.y = pos.y;
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
         }, { passive: false });
 
-        function endAimTouch(e) {
-            for (const touch of e.changedTouches) {
-                if (touch.identifier === aimTouchId) {
-                    aimTouchId = null;
-                    aimTouchActive = false;
-                    mouse.left = false;
-                    break;
-                }
-            }
-        }
-        canvas.addEventListener('touchend', endAimTouch);
-        canvas.addEventListener('touchcancel', endAimTouch);
-
-        canvas.addEventListener('contextmenu', e => e.preventDefault());
-        canvas.addEventListener('wheel', e => {
-            if (gameState !== 'playing') return;
-            player.slot = (player.slot + (e.deltaY > 0 ? 1 : 6)) % 7;
-            buildMode = player.slot >= 2;
-            mineMode = player.slot === 1;
-            updateHUD();
+        canvas.addEventListener('touchend', () => {
+            mouse.left = false;
         });
 
+        // Hotbar slots
         document.querySelectorAll('.slot').forEach(el => {
             el.addEventListener('click', () => {
                 player.slot = Number(el.dataset.slot);
-                buildMode = player.slot >= 2;
-                mineMode = player.slot === 1;
+                if (player.slot < 2) {
+                    buildMode = false;
+                    mineMode = (player.slot === 1);
+                    if (player.slot === 0) lastWeaponSlot = 0;
+                } else {
+                    mineMode = false;
+                }
                 updateHUD();
             });
         });
 
+        // HUD buttons
         document.getElementById('btn-play').addEventListener('click', promptTutorial);
         document.getElementById('btn-restart').addEventListener('click', promptTutorial);
         document.getElementById('btn-vic-restart').addEventListener('click', promptTutorial);
-        document.getElementById('btn-tut-yes').addEventListener('click', () => startGame(true));
-        document.getElementById('btn-tut-no').addEventListener('click', () => startGame(false));
         document.getElementById('btn-bonus-coins').addEventListener('click', () => applyStartingBonus('coins'));
         document.getElementById('btn-bonus-coinboost').addEventListener('click', () => applyStartingBonus('coinboost'));
         document.getElementById('btn-bonus-weapon').addEventListener('click', () => applyStartingBonus('weapon'));
+        document.getElementById('btn-tut-yes').addEventListener('click', () => startGame(true));
+        document.getElementById('btn-tut-no').addEventListener('click', () => startGame(false));
         document.getElementById('btn-tut-skip').addEventListener('click', () => stopTutorial(true));
-        document.getElementById('btn-inter-yes').addEventListener('click', () => { sfx.init(); startIntermissionBuild(); });
-        document.getElementById('btn-inter-no').addEventListener('click', () => { sfx.init(); continueFromIntermission(); });
-        document.getElementById('btn-intermission-continue').addEventListener('click', () => { sfx.init(); continueFromIntermission(); });
-        document.getElementById('btn-intermission-shop').addEventListener('click', () => { sfx.init(); if (gameState === 'playing') openShop(false); });
+        document.getElementById('btn-inter-yes').addEventListener('click', startIntermissionBuild);
+        document.getElementById('btn-inter-no').addEventListener('click', continueFromIntermission);
+        document.getElementById('btn-intermission-shop').addEventListener('click', () => openShop(false));
+        document.getElementById('btn-intermission-continue').addEventListener('click', continueFromIntermission);
         document.getElementById('btn-tutorial').addEventListener('click', () => {
-            sfx.init();
-            if (gameState === 'playing') startTutorial();
+            if (gameState !== 'playing') return;
+            startTutorial();
         });
-        const openAccountScreen = () => {
-            sfx.init();
+        document.getElementById('btn-shop').addEventListener('click', () => {
+            if (gameState === 'playing') openShop(false);
+        });
+        document.getElementById('btn-shop-close').addEventListener('click', closeShop);
+        document.getElementById('btn-pause').addEventListener('click', togglePause);
+        document.getElementById('btn-resume').addEventListener('click', togglePause);
+        const btnPatchNotes = document.getElementById('btn-patch-notes');
+        const btnPatchClose = document.getElementById('btn-patch-close');
+        if (btnPatchNotes) {
+            btnPatchNotes.addEventListener('click', () => {
+                document.getElementById('patch-notes-screen').classList.remove('hidden');
+            });
+        }
+        if (btnPatchClose) {
+            btnPatchClose.addEventListener('click', () => {
+                document.getElementById('patch-notes-screen').classList.add('hidden');
+            });
+        }
+
+        // Leaderboard Screen
+        let lbSort = 'score';
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            const subEl = document.getElementById('lb-subtitle');
+            const btnScore = document.getElementById('btn-lb-sort-score');
+            const btnCoins = document.getElementById('btn-lb-sort-coins');
+            if (!listEl) return;
+            if (btnScore && btnCoins) {
+                btnScore.classList.toggle('active-mode', lbSort === 'score');
+                btnCoins.classList.toggle('active-mode', lbSort === 'coins');
+            }
+            if (subEl) subEl.textContent = lbSort === 'coins' ? 'Top players ranked by coins' : 'Top players ranked by best score';
+
+            const onlineUsers = window.__onlineAPI ? window.__onlineAPI.getUsers() : {};
+            const localUsers = loadAccounts();
+            const merged = {};
+            Object.keys(localUsers).forEach(k => { merged[k] = { username: k, best: localUsers[k].best || 0, coins: localUsers[k].coins || 0 }; });
+            Object.keys(onlineUsers).forEach(k => {
+                const u = onlineUsers[k];
+                const prev = merged[k] || { username: k, best: 0, coins: 0 };
+                merged[k] = {
+                    username: k,
+                    best: Math.max(prev.best, u.best || 0),
+                    coins: Math.max(prev.coins, u.coins || 0)
+                };
+            });
+            const rows = Object.values(merged).sort((a, b) => lbSort === 'coins' ? (b.coins - a.coins) : (b.best - a.best));
+            listEl.innerHTML = '';
+            if (rows.length === 0) {
+                listEl.innerHTML = '<div style="font-size:7px; color:#64748b; text-align:center;">No players yet.</div>';
+                return;
+            }
+            rows.slice(0, 50).forEach((p, idx) => {
+                const row = document.createElement('div');
+                const rankClass = idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : '';
+                const meClass = currentUser && p.username === currentUser ? 'me' : '';
+                row.className = `lb-row ${rankClass} ${meClass}`;
+                const val = lbSort === 'coins' ? `${p.coins}C` : `${p.best}`;
+                row.innerHTML = `<span class="lb-rank">#${idx + 1}</span><span class="lb-name">${p.username}</span><span class="lb-score">${val}</span>`;
+                listEl.appendChild(row);
+            });
+        }
+        function openLeaderboard() {
+            renderLeaderboard();
+            document.getElementById('leaderboard-screen').classList.remove('hidden');
+        }
+        const btnLb = document.getElementById('btn-leaderboard');
+        const btnTitleLb = document.getElementById('btn-title-leaderboard');
+        if (btnLb) btnLb.addEventListener('click', openLeaderboard);
+        if (btnTitleLb) btnTitleLb.addEventListener('click', openLeaderboard);
+        document.getElementById('btn-lb-close').addEventListener('click', () => {
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+        });
+        document.getElementById('btn-lb-refresh').addEventListener('click', renderLeaderboard);
+        document.getElementById('btn-lb-sort-score').addEventListener('click', () => { lbSort = 'score'; renderLeaderboard(); });
+        document.getElementById('btn-lb-sort-coins').addEventListener('click', () => { lbSort = 'coins'; renderLeaderboard(); });
+
+        // Account / Sign In Screen
+        function openAccountScreen() {
             document.getElementById('acc-error').textContent = '';
-            document.getElementById('account-screen').classList.remove('hidden');
             syncAccountUI();
-        };
+            document.getElementById('account-screen').classList.remove('hidden');
+        }
         document.getElementById('btn-account').addEventListener('click', openAccountScreen);
         document.getElementById('btn-title-account').addEventListener('click', openAccountScreen);
-        document.getElementById('btn-pause').addEventListener('click', () => { sfx.init(); togglePause(); });
-        document.getElementById('btn-resume').addEventListener('click', () => { sfx.init(); togglePause(); });
-        document.getElementById('btn-patch-notes').addEventListener('click', () => {
-            sfx.init();
-            document.getElementById('patch-notes-screen').classList.remove('hidden');
-        });
-        document.getElementById('btn-patch-close').addEventListener('click', () => {
-            sfx.init();
-            document.getElementById('patch-notes-screen').classList.add('hidden');
-        });
-        document.getElementById('btn-pause-account').addEventListener('click', openAccountScreen);
-        document.getElementById('btn-switch').addEventListener('click', () => { sfx.init(); togglePartner(); });
-        document.getElementById('btn-build').addEventListener('click', () => { sfx.init(); toggleBuildMode(); });
-        document.getElementById('btn-shop').addEventListener('click', () => { sfx.init(); if (gameState === 'playing') openShop(false); });
-        document.getElementById('btn-shop-close').addEventListener('click', closeShop);
-        document.getElementById('btn-mute').addEventListener('click', () => {
-            sfx.init();
-            const on = sfx.toggleMute();
-            document.getElementById('btn-mute').textContent = `SFX: ${on ? 'ON' : 'OFF'}`;
-        });
+        const btnPauseAcc = document.getElementById('btn-pause-account');
+        if (btnPauseAcc) btnPauseAcc.addEventListener('click', openAccountScreen);
         document.getElementById('btn-acc-close').addEventListener('click', () => {
             document.getElementById('account-screen').classList.add('hidden');
         });
@@ -4983,636 +4996,589 @@
             const u = document.getElementById('acc-username').value.trim();
             const p = document.getElementById('acc-password').value;
             const err = document.getElementById('acc-error');
-            if (u.length < 2) { err.textContent = 'Username must be at least 2 chars.'; return; }
-            if (p.length < 3) { err.textContent = 'Password must be at least 3 chars.'; return; }
-            if (window.__onlineAPI) {
-                const res = await window.__onlineAPI.registerAccount(u, p, highScore, coins);
-                if (!res.ok && !res.offline) { err.textContent = res.error; return; }
-            }
+            if (u.length < 2) { err.textContent = 'Username must be 2+ chars.'; return; }
+            if (p.length < 3) { err.textContent = 'Password must be 3+ chars.'; return; }
             const accs = loadAccounts();
-            accs[u] = { password: p, best: highScore, coins: coins, friends: [] };
+            if (accs[u]) { err.textContent = 'Username already exists!'; return; }
+            if (window.__onlineAPI) {
+                err.style.color = '#89d2dc';
+                err.textContent = 'Creating online account...';
+                const res = await window.__onlineAPI.registerAccount(u, p, highScore, coins);
+                if (!res.ok) { err.style.color = '#ff4d6d'; err.textContent = res.error; return; }
+            }
+            accs[u] = { password: p, best: highScore, coins, friends: [] };
             saveAccounts(accs);
             currentUser = u;
             try { localStorage.setItem(CURRENT_USER_KEY, u); } catch (e) {}
-            sfx.powerup();
+            err.textContent = '';
             syncAccountUI();
-            updateHUD();
-            document.getElementById('account-screen').classList.add('hidden');
+            sfx.powerup();
         });
         document.getElementById('btn-acc-signin').addEventListener('click', async () => {
             const u = document.getElementById('acc-username').value.trim();
             const p = document.getElementById('acc-password').value;
             const err = document.getElementById('acc-error');
+            err.style.color = '#89d2dc';
+            err.textContent = 'Signing in...';
+            let data = null;
             if (window.__onlineAPI) {
                 const res = await window.__onlineAPI.signInAccount(u, p);
-                if (res.ok && res.data) {
-                    currentUser = u;
-                    highScore = Math.max(highScore, res.data.best || 0);
-                    coins = res.data.coins || 0;
-                    try { localStorage.setItem(CURRENT_USER_KEY, u); } catch (e) {}
-                    sfx.powerup();
-                    syncAccountUI();
-                    updateHUD();
-                    document.getElementById('account-screen').classList.add('hidden');
-                    return;
-                } else if (!res.offline) {
-                    err.textContent = res.error;
-                    return;
-                }
+                if (res.ok) data = res.data;
             }
             const accs = loadAccounts();
-            if (!accs[u] || accs[u].password !== p) {
+            if (!data && (!accs[u] || accs[u].password !== p)) {
+                err.style.color = '#ff4d6d';
                 err.textContent = 'Invalid username or password.';
                 return;
             }
+            if (data) {
+                accs[u] = { password: p, best: data.best || 0, coins: data.coins || 0, friends: data.friends || [] };
+                saveAccounts(accs);
+            }
             currentUser = u;
-            try { localStorage.setItem(CURRENT_USER_KEY, u); } catch (e) {}
             highScore = Math.max(highScore, accs[u].best || 0);
-            coins = accs[u].coins || 0;
-            sfx.powerup();
+            coins = Math.max(coins, accs[u].coins || 0);
+            try { localStorage.setItem(CURRENT_USER_KEY, u); } catch (e) {}
+            err.textContent = '';
             syncAccountUI();
             updateHUD();
-            document.getElementById('account-screen').classList.add('hidden');
-        });
-        document.getElementById('btn-acc-signout').addEventListener('click', () => {
-            saveCurrentUserProgress(true);
-            if (window.__onlineAPI) window.__onlineAPI.leaveRoom(currentUser);
-            currentUser = null;
-            try { localStorage.removeItem(CURRENT_USER_KEY); } catch (e) {}
-            syncAccountUI();
-        });
-
-        document.getElementById('btn-mp-join').addEventListener('click', () => {
-            if (!currentUser || !window.__onlineAPI) return;
-            const code = (document.getElementById('mp-room-input').value.trim() || 'LOBBY').toUpperCase();
-            const res = window.__onlineAPI.joinRoom(code, currentUser);
-            if (res && !res.ok) {
-                const msg = document.getElementById('friend-msg');
-                if (msg) {
-                    msg.style.color = '#ff4d6d';
-                    msg.textContent = res.error || 'Cannot join room.';
-                }
-                document.getElementById('mp-status-badge').textContent = 'BANNED';
-                return;
-            }
-            document.getElementById('mp-status-badge').textContent = `ROOM: ${code}`;
-            document.getElementById('btn-mp-leave').classList.remove('hidden');
             sfx.powerup();
         });
-        document.getElementById('btn-mp-leave').addEventListener('click', () => {
-            if (window.__onlineAPI) window.__onlineAPI.leaveRoom(currentUser);
-            document.getElementById('mp-status-badge').textContent = 'SOLO';
-            document.getElementById('btn-mp-leave').classList.add('hidden');
-        });
-
         document.getElementById('btn-add-friend').addEventListener('click', async () => {
             if (!currentUser) return;
             const input = document.getElementById('friend-input');
             const msg = document.getElementById('friend-msg');
             const target = input.value.trim();
             msg.style.color = '#ff4d6d';
-            if (target.length < 2) { msg.textContent = 'Enter a valid username.'; return; }
-            if (target === currentUser) { msg.textContent = "You can't invite yourself!"; return; }
+            if (!target) { msg.textContent = 'Enter a username.'; return; }
+            if (target === currentUser) { msg.textContent = "Can't add yourself!"; return; }
             if (window.__onlineAPI) {
                 const res = await window.__onlineAPI.sendInvite(currentUser, target);
                 if (!res.ok) { msg.textContent = res.error; return; }
-            }
-            input.value = '';
-            msg.style.color = '#86efac';
-            msg.textContent = `Invite sent to ${target}!`;
-            sfx.powerup();
-            renderFriendsList();
-        });
-        // Auto-restore signed-in account on load
-        try {
-            const savedUser = localStorage.getItem(CURRENT_USER_KEY);
-            const accs = loadAccounts();
-            if (savedUser && accs[savedUser]) {
-                currentUser = savedUser;
-                highScore = Math.max(highScore, accs[savedUser].best || 0);
-                coins = accs[savedUser].coins || 0;
-            }
-        } catch (e) {}
-        syncAccountUI();
-
-        // --- Score Leaderboard ---
-        let lbSortBy = 'best';
-
-        function renderLeaderboard() {
-            const listEl = document.getElementById('leaderboard-list');
-            const subEl = document.getElementById('lb-subtitle');
-            const scoreBtn = document.getElementById('btn-lb-sort-score');
-            const coinsBtn = document.getElementById('btn-lb-sort-coins');
-            if (!listEl) return;
-
-            if (subEl) {
-                subEl.textContent = lbSortBy === 'coins'
-                    ? 'Top players ranked by coins'
-                    : 'Top players ranked by best score';
-            }
-            if (scoreBtn) scoreBtn.classList.toggle('active-mode', lbSortBy === 'best');
-            if (coinsBtn) coinsBtn.classList.toggle('active-mode', lbSortBy === 'coins');
-
-            const api = window.__onlineAPI;
-            const onlineUsers = api ? api.getUsers() : {};
-            const localAccs = loadAccounts();
-
-            // Merge online + local players so it works both online and offline
-            const merged = {};
-            Object.keys(localAccs).forEach(name => {
-                merged[name] = {
-                    username: name,
-                    best: Number(localAccs[name].best || 0),
-                    coins: Number(localAccs[name].coins || 0)
-                };
-            });
-            Object.keys(onlineUsers).forEach(name => {
-                const u = onlineUsers[name];
-                const prevBest = merged[name] ? merged[name].best : 0;
-                const prevCoins = merged[name] ? merged[name].coins : 0;
-                merged[name] = {
-                    username: name,
-                    best: Math.max(prevBest, Number(u.best || 0)),
-                    coins: Math.max(prevCoins, Number(u.coins || 0))
-                };
-            });
-
-            // Include the current guest/player if their best score or coins aren't saved yet
-            const meLabel = currentUser || 'GUEST';
-            const mePrev = merged[meLabel] || { best: 0, coins: 0 };
-            merged[meLabel] = {
-                username: meLabel,
-                best: Math.max(highScore, mePrev.best),
-                coins: Math.max(coins, mePrev.coins)
-            };
-
-            // Sort strictly by selected metric (highest first)
-            const sorted = Object.values(merged).sort((a, b) =>
-                lbSortBy === 'coins' ? b.coins - a.coins : b.best - a.best
-            );
-
-            listEl.innerHTML = '';
-            if (sorted.length === 0) {
-                listEl.innerHTML = '<div style="font-size:7px; color:#64748b; text-align:center;">No scores yet!</div>';
+                msg.style.color = '#86efac';
+                msg.textContent = `Invite sent to ${target}!`;
+                input.value = '';
+                sfx.powerup();
                 return;
             }
-
-            sorted.slice(0, 50).forEach((entry, idx) => {
-                const rank = idx + 1;
-                const row = document.createElement('div');
-                const isMe = entry.username === meLabel;
-                row.className = `lb-row${isMe ? ' me' : ''}${rank <= 3 ? ` top${rank}` : ''}`;
-
-                const rankSpan = document.createElement('span');
-                rankSpan.className = 'lb-rank';
-                rankSpan.textContent = `#${rank}`;
-
-                const nameSpan = document.createElement('span');
-                nameSpan.className = 'lb-name';
-                nameSpan.textContent = entry.username + (isMe ? ' (YOU)' : '');
-
-                const valSpan = document.createElement('span');
-                valSpan.className = 'lb-score';
-                if (lbSortBy === 'coins') {
-                    valSpan.style.color = '#fde047';
-                    valSpan.textContent = `${entry.coins.toLocaleString()} C`;
-                } else {
-                    valSpan.style.color = '#86efac';
-                    valSpan.textContent = `${entry.best.toLocaleString()}`;
-                }
-
-                row.appendChild(rankSpan);
-                row.appendChild(nameSpan);
-                row.appendChild(valSpan);
-                listEl.appendChild(row);
-            });
-        }
-
-        function openLeaderboard() {
-            sfx.init();
-            document.getElementById('leaderboard-screen').classList.remove('hidden');
-            renderLeaderboard();
-        }
-
-        document.getElementById('btn-leaderboard')?.addEventListener('click', openLeaderboard);
-        document.getElementById('btn-title-leaderboard')?.addEventListener('click', openLeaderboard);
-        document.getElementById('btn-lb-sort-score')?.addEventListener('click', () => {
-            sfx.init();
-            lbSortBy = 'best';
-            renderLeaderboard();
+            msg.textContent = 'Online sync unavailable.';
         });
-        document.getElementById('btn-lb-sort-coins')?.addEventListener('click', () => {
-            sfx.init();
-            lbSortBy = 'coins';
-            renderLeaderboard();
-        });
-        document.getElementById('btn-lb-refresh')?.addEventListener('click', renderLeaderboard);
-        document.getElementById('btn-lb-close')?.addEventListener('click', () => {
-            document.getElementById('leaderboard-screen').classList.add('hidden');
-        });
-
-        // --- Mobile Touch Controls ---
-        const touchControls = document.getElementById('touch-controls');
-        const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-        if (isTouchDevice && touchControls) touchControls.classList.add('show');
-
-        document.getElementById('btn-touch-toggle').addEventListener('click', () => {
-            if (touchControls) touchControls.classList.toggle('show');
-        });
-
-        function bindHoldKey(id, code) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.addEventListener('touchstart', e => { e.preventDefault(); sfx.init(); keys[code] = true; }, { passive: false });
-            el.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; });
-            el.addEventListener('touchcancel', () => { keys[code] = false; });
-            el.addEventListener('mousedown', () => { sfx.init(); keys[code] = true; });
-            el.addEventListener('mouseup', () => { keys[code] = false; });
-            el.addEventListener('mouseleave', () => { keys[code] = false; });
-        }
-        bindHoldKey('touch-left', 'KeyA');
-        bindHoldKey('touch-right', 'KeyD');
-        bindHoldKey('touch-jump', 'Space');
-
-        let atkTouchId = null;
-        function aimAtNearestEnemyIfNoAim() {
-            if (aimTouchActive || player.role !== 'queen' || enemies.length === 0) return;
-            const cx = player.x + player.w / 2;
-            const cy = player.y + player.h / 2;
-            let nearest = null;
-            let bestDist = Infinity;
-            for (const en of enemies) {
-                const d = Math.hypot((en.x + en.w / 2) - cx, (en.y + en.h / 2) - cy);
-                if (d < bestDist) {
-                    bestDist = d;
-                    nearest = en;
-                }
+        document.getElementById('btn-mp-join').addEventListener('click', () => {
+            if (!currentUser || !window.__onlineAPI) return;
+            const roomInput = document.getElementById('mp-room-input');
+            const msg = document.getElementById('friend-msg');
+            const badge = document.getElementById('mp-status-badge');
+            const leaveBtn = document.getElementById('btn-mp-leave');
+            const code = roomInput.value.trim().toUpperCase();
+            const res = window.__onlineAPI.joinRoom(code, currentUser);
+            if (!res.ok) {
+                msg.style.color = '#ff4d6d';
+                msg.textContent = res.error;
+                return;
             }
-            if (nearest) {
-                mouse.worldX = nearest.x + nearest.w / 2;
-                mouse.worldY = nearest.y + nearest.h / 2;
-                mouse.x = mouse.worldX - camera.x;
-                mouse.y = mouse.worldY - camera.y;
-            }
-        }
-
-        const atkBtn = document.getElementById('touch-attack');
-        atkBtn.addEventListener('touchstart', e => {
-            e.preventDefault();
-            sfx.init();
-            const touch = e.changedTouches[0];
-            atkTouchId = touch.identifier;
-            aimAtNearestEnemyIfNoAim();
-            mouse.left = true;
-            if (gameState === 'playing') performLeftAction();
-        }, { passive: false });
-        atkBtn.addEventListener('touchend', e => {
-            for (const touch of e.changedTouches) {
-                if (touch.identifier === atkTouchId) {
-                    atkTouchId = null;
-                    if (!aimTouchActive) mouse.left = false;
-                }
-            }
+            msg.style.color = '#86efac';
+            msg.textContent = `Joined room ${res.room}!`;
+            badge.textContent = `ROOM: ${res.room}`;
+            leaveBtn.classList.remove('hidden');
+            if (window.__updateChatRoomLabel) window.__updateChatRoomLabel();
+            sfx.powerup();
         });
-        atkBtn.addEventListener('touchcancel', e => {
-            for (const touch of e.changedTouches) {
-                if (touch.identifier === atkTouchId) {
-                    atkTouchId = null;
-                    if (!aimTouchActive) mouse.left = false;
-                }
-            }
+        document.getElementById('btn-mp-leave').addEventListener('click', async () => {
+            if (!currentUser || !window.__onlineAPI) return;
+            await window.__onlineAPI.leaveRoom(currentUser);
+            document.getElementById('mp-status-badge').textContent = 'SOLO';
+            document.getElementById('btn-mp-leave').classList.add('hidden');
+            document.getElementById('friend-msg').style.color = '#cbd5e1';
+            document.getElementById('friend-msg').textContent = 'Left room.';
+            if (window.__updateChatRoomLabel) window.__updateChatRoomLabel();
         });
-        document.getElementById('touch-attack').addEventListener('mousedown', () => {
-            sfx.init();
-            mouse.left = true;
-            if (gameState === 'playing') performLeftAction();
-        });
-        document.getElementById('touch-attack').addEventListener('mouseup', () => { mouse.left = false; });
-
-        document.getElementById('touch-build').addEventListener('click', () => {
-            sfx.init();
-            toggleBuildMode();
-        });
-        document.getElementById('touch-switch').addEventListener('click', () => {
-            sfx.init();
-            togglePartner();
-        });
-        document.getElementById('touch-mine').addEventListener('click', () => {
-            sfx.init();
-            toggleMineMode();
+        document.getElementById('btn-acc-signout').addEventListener('click', () => {
+            saveCurrentUserProgress(true);
+            currentUser = null;
+            try { localStorage.removeItem(CURRENT_USER_KEY); } catch (e) {}
+            syncAccountUI();
         });
 
-        // --- Start World & Render Loop ---
-        generateWorld();
-        updateHUD();
-        requestAnimationFrame(loop);
-
-        // --- In-Game Co-op Chat ---
+        // In-Game Public Chat (global across everyone online)
         const chatPanel = document.getElementById('chat-panel');
         const chatMessages = document.getElementById('chat-messages');
         const chatForm = document.getElementById('chat-form');
         const chatInput = document.getElementById('chat-input');
-        const chatRoomLabel = document.getElementById('chat-room-label');
         const btnChat = document.getElementById('btn-chat');
+        const btnChatClose = document.getElementById('btn-chat-close');
+        const chatRoomLabel = document.getElementById('chat-room-label');
 
-        function appendChatMessage(author, text, isSystem = false) {
+        function appendChatMessage(author, text, isSystem = false, tag = '') {
             if (!chatMessages) return;
-            const row = document.createElement('div');
-            row.className = isSystem ? 'chat-msg system' : 'chat-msg';
+            const div = document.createElement('div');
+            div.className = 'chat-msg' + (isSystem ? ' system' : '');
             if (isSystem) {
-                row.textContent = text;
+                div.textContent = text;
             } else {
-                const nameSpan = document.createElement('span');
-                nameSpan.className = 'chat-author';
-                nameSpan.textContent = `${author}: `;
-                const bodySpan = document.createElement('span');
-                bodySpan.textContent = text;
-                row.appendChild(nameSpan);
-                row.appendChild(bodySpan);
+                const authSpan = document.createElement('span');
+                authSpan.className = 'chat-author';
+                authSpan.textContent = (tag ? `[${tag}] ` : '') + `${author}: `;
+                const txtSpan = document.createElement('span');
+                txtSpan.textContent = text;
+                div.appendChild(authSpan);
+                div.appendChild(txtSpan);
             }
-            chatMessages.appendChild(row);
+            chatMessages.appendChild(div);
             while (chatMessages.children.length > 60) {
                 chatMessages.removeChild(chatMessages.firstChild);
             }
             chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            if (chatPanel && chatPanel.classList.contains('hidden') && !isSystem && btnChat) {
+            if (chatPanel && chatPanel.classList.contains('hidden') && btnChat) {
                 btnChat.classList.add('has-unread');
             }
         }
 
         function updateChatRoomLabel() {
             if (!chatRoomLabel) return;
-            const room = (window.__onlineAPI && window.__onlineAPI.getRoom()) || '';
-            chatRoomLabel.textContent = room ? `PUBLIC + ROOM ${room}` : 'PUBLIC CHAT';
+            chatRoomLabel.textContent = 'PUBLIC CHAT';
         }
+        window.__updateChatRoomLabel = updateChatRoomLabel;
 
-        function toggleChat(forceFocus = false) {
+        function toggleChat() {
             if (!chatPanel) return;
-            const isHidden = chatPanel.classList.contains('hidden');
-            if (isHidden) {
-                chatPanel.classList.remove('hidden');
-                if (btnChat) btnChat.classList.remove('has-unread');
+            const willOpen = chatPanel.classList.contains('hidden');
+            chatPanel.classList.toggle('hidden');
+            if (willOpen) {
                 updateChatRoomLabel();
-                if (forceFocus && chatInput) setTimeout(() => chatInput.focus(), 10);
-            } else if (!forceFocus) {
-                chatPanel.classList.add('hidden');
-                if (chatInput) chatInput.blur();
+                if (btnChat) btnChat.classList.remove('has-unread');
+                setTimeout(() => { if (chatInput) chatInput.focus(); }, 20);
             } else if (chatInput) {
-                chatInput.focus();
+                chatInput.blur();
             }
         }
 
-        window.__onCoopChat = (payload) => {
+        window.__onCoopChat = (payload, isGlobal = false) => {
             if (!payload || !payload.text) return;
-            appendChatMessage(payload.author || 'Player', String(payload.text).slice(0, 140), false);
+            const author = payload.author || 'Player';
+            const tag = isGlobal ? 'PUBLIC' : (payload.room || 'ROOM');
+            appendChatMessage(author, payload.text, false, tag);
         };
 
-        if (btnChat) btnChat.addEventListener('click', () => { sfx.init(); toggleChat(false); });
-        document.getElementById('btn-chat-close')?.addEventListener('click', () => {
-            chatPanel.classList.add('hidden');
-            if (chatInput) chatInput.blur();
-        });
-
-        chatForm?.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const text = chatInput.value.trim();
-            if (!text) return;
-            const author = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : 'GUEST';
-            const room = window.__onlineAPI ? window.__onlineAPI.getRoom() : '';
-            appendChatMessage(author, text, false);
-            if (window.__onlineAPI) {
-                if (window.__onlineAPI.broadcastGlobalChat) {
+        if (btnChat) btnChat.addEventListener('click', toggleChat);
+        if (btnChatClose) btnChatClose.addEventListener('click', toggleChat);
+        if (chatForm) {
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = (chatInput.value || '').trim();
+                if (!text) return;
+                const author = currentUser || 'GUEST';
+                const room = window.__onlineAPI ? window.__onlineAPI.getRoom() : '';
+                appendChatMessage(author, text, false, 'PUBLIC');
+                if (window.__onlineAPI && window.__onlineAPI.broadcastGlobalChat) {
                     window.__onlineAPI.broadcastGlobalChat({ author, text });
                 }
-                if (room) {
-                    window.__onlineAPI.broadcast('chat', { author, text });
+                if (window.__onlineAPI && room) {
+                    window.__onlineAPI.broadcast('chat', { author, text, room });
                 }
+                chatInput.value = '';
+            });
+        }
+
+        document.getElementById('btn-switch').addEventListener('click', () => {
+            if (typeof cycleTeamHero === 'function') cycleTeamHero();
+            else selectRole(player.role === 'knight' ? 'queen' : 'knight');
+        });
+        document.getElementById('btn-build').addEventListener('click', () => {
+            buildMode = !buildMode;
+            if (buildMode) {
+                mineMode = false;
+                if (player.slot < 2) { lastWeaponSlot = player.slot; player.slot = 2; }
+            } else {
+                player.slot = lastWeaponSlot;
             }
-            chatInput.value = '';
-            chatInput.focus();
+            updateHUD();
+        });
+        document.getElementById('btn-mute').addEventListener('click', () => {
+            sfx.init();
+            const on = sfx.toggleMute();
+            document.getElementById('btn-mute').textContent = `SFX: ${on ? 'ON' : 'OFF'}`;
         });
 
-    </script>
-    <script>
-        (function() {
-            const QUESTS = [
-                { id: 'kill_10',   title: 'First Blood',       desc: 'Defeat 10 enemies',              stat: 'kills',  goal: 10, reward: 50 },
-                { id: 'kill_50',   title: 'Checkmate Hunter',  desc: 'Defeat 50 enemies',              stat: 'kills',  goal: 50, reward: 150 },
-                { id: 'mine_15',   title: 'Royal Miner',       desc: 'Mine 15 blocks',                 stat: 'mined',  goal: 15, reward: 60 },
-                { id: 'place_20',  title: 'Fortress Builder',  desc: 'Place 20 blocks',                stat: 'placed', goal: 20, reward: 60 },
-                { id: 'wave_3',    title: 'Wave Survivor',     desc: 'Reach Wave 3',                   stat: 'wave',   goal: 3,  reward: 100 },
-                { id: 'wave_5',    title: 'Knight Errant',     desc: 'Reach Wave 5',                   stat: 'wave',   goal: 5,  reward: 200 },
-                { id: 'wave_10',   title: 'Boss Challenger',   desc: 'Reach Wave 10',                  stat: 'wave',   goal: 10, reward: 400 }
-            ];
+        // Mobile Touch Controls Binding
+        const touchControls = document.getElementById('touch-controls');
+        const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+        if (isTouchDevice) touchControls.classList.add('show');
 
-            const DAILY_QUESTS = [
-                { id: 'd_kill_250',  title: 'SLAYER OF REALMS',   desc: 'Defeat 250 enemies today',        stat: 'kills',  goal: 250, reward: 600 },
-                { id: 'd_wave_25',   title: 'ENDLESS CITADEL',    desc: 'Reach Wave 25 today',             stat: 'wave',   goal: 25,  reward: 800 },
-                { id: 'd_mine_150',  title: 'ABYSSAL EXCAVATOR',  desc: 'Mine 150 blocks today',           stat: 'mined',  goal: 150, reward: 500 },
-                { id: 'd_place_200', title: 'GRAND ARCHITECT',    desc: 'Place 200 blocks today',          stat: 'placed', goal: 200, reward: 500 },
-                { id: 'd_kill_500',  title: 'GRANDMASTER WRATH',  desc: 'Defeat 500 enemies today',        stat: 'kills',  goal: 500, reward: 1500 }
-            ];
+        document.getElementById('btn-touch-toggle').addEventListener('click', () => {
+            touchControls.classList.toggle('show');
+        });
 
-            function getTodayKey() {
-                const d = new Date();
-                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        function bindTouchKey(id, code) {
+            const el = document.getElementById(id);
+            const press = e => { e.preventDefault(); sfx.init(); keys[code] = true; };
+            const release = e => { e.preventDefault(); keys[code] = false; };
+            el.addEventListener('touchstart', press, { passive: false });
+            el.addEventListener('touchend', release, { passive: false });
+            el.addEventListener('touchcancel', release, { passive: false });
+            el.addEventListener('mousedown', press);
+            el.addEventListener('mouseup', release);
+            el.addEventListener('mouseleave', release);
+        }
+        bindTouchKey('touch-left', 'KeyA');
+        bindTouchKey('touch-right', 'KeyD');
+        bindTouchKey('touch-jump', 'Space');
+
+        const touchAtk = document.getElementById('touch-attack');
+        const startAtk = e => {
+            e.preventDefault();
+            sfx.init();
+            if (gameState !== 'playing') return;
+            // Aim slightly in front of player when tapping ATK button
+            mouse.worldX = player.x + player.w / 2 + player.facing * 90;
+            mouse.worldY = player.y + player.h / 2 - 6;
+            mouse.x = mouse.worldX - camera.x;
+            mouse.y = mouse.worldY - camera.y;
+            mouse.left = true;
+            performLeftAction();
+        };
+        const endAtk = e => { e.preventDefault(); mouse.left = false; };
+        touchAtk.addEventListener('touchstart', startAtk, { passive: false });
+        touchAtk.addEventListener('touchend', endAtk, { passive: false });
+        touchAtk.addEventListener('touchcancel', endAtk, { passive: false });
+        touchAtk.addEventListener('mousedown', startAtk);
+        touchAtk.addEventListener('mouseup', endAtk);
+
+        document.getElementById('touch-switch').addEventListener('touchstart', e => {
+            e.preventDefault();
+            if (typeof cycleTeamHero === 'function') cycleTeamHero();
+            else selectRole(player.role === 'knight' ? 'queen' : 'knight');
+        }, { passive: false });
+        document.getElementById('touch-switch').addEventListener('click', () => {
+            if (typeof cycleTeamHero === 'function') cycleTeamHero();
+            else selectRole(player.role === 'knight' ? 'queen' : 'knight');
+        });
+
+        const toggleBuild = () => {
+            buildMode = !buildMode;
+            if (buildMode) {
+                mineMode = false;
+                if (player.slot < 2) { lastWeaponSlot = player.slot; player.slot = 2; }
+            } else {
+                player.slot = lastWeaponSlot;
             }
+            updateHUD();
+        };
+        document.getElementById('touch-build').addEventListener('touchstart', e => { e.preventDefault(); toggleBuild(); }, { passive: false });
+        document.getElementById('touch-build').addEventListener('click', toggleBuild);
 
-            function pickRandomDailyIndex(excludeIndex = -1) {
-                if (DAILY_QUESTS.length <= 1) return 0;
-                let idx = Math.floor(Math.random() * DAILY_QUESTS.length);
-                while (idx === excludeIndex) {
-                    idx = Math.floor(Math.random() * DAILY_QUESTS.length);
-                }
-                return idx;
+        const touchMineEl = document.getElementById('touch-mine');
+        const onMinePress = e => {
+            e.preventDefault();
+            sfx.init();
+            toggleMineMode();
+        };
+        touchMineEl.addEventListener('touchstart', onMinePress, { passive: false });
+        touchMineEl.addEventListener('click', () => {
+            sfx.init();
+            toggleMineMode();
+        });
+
+        // Boot
+        try {
+            const savedUser = localStorage.getItem(CURRENT_USER_KEY);
+            const accs = loadAccounts();
+            if (savedUser && accs[savedUser]) {
+                currentUser = savedUser;
+                highScore = Math.max(highScore, accs[savedUser].best || 0);
+                coins = Math.max(coins, accs[savedUser].coins || 0);
             }
+        } catch (e) {}
 
-            function getActiveDailyQuest() {
-                const idx = (typeof dailyState.questIndex === 'number' && dailyState.questIndex >= 0 && dailyState.questIndex < DAILY_QUESTS.length)
-                    ? dailyState.questIndex
-                    : 0;
-                return DAILY_QUESTS[idx];
-            }
+        // === CHECKMATE REALMS: 6-HERO COSMIC DRAFT SYSTEM ===
+        const HERO_ROSTER = {
+            pawn:   { id: 'pawn',   name: 'PAWN',   glyph: '♟', role: 'Agile Striker',   archetype: 'knight', maxHp: 220, desc: 'Fast Speed & Mining • Quick Daggers' },
+            knight: { id: 'knight', name: 'KNIGHT', glyph: '♞', role: 'Vanguard Jumper', archetype: 'knight', maxHp: 400, desc: 'Balanced Tank • High Leap' },
+            bishop: { id: 'bishop', name: 'BISHOP', glyph: '♝', role: 'Arcane Mage',     archetype: 'queen',  maxHp: 230, desc: '2 Heavy Aimed Piercing Arrows' },
+            rook:   { id: 'rook',   name: 'ROOK',   glyph: '♜', role: 'Fortress Heavy',  archetype: 'knight', maxHp: 560, desc: 'Huge HP • No Jump • Heavy KB' },
+            queen:  { id: 'queen',  name: 'QUEEN',  glyph: '♛', role: 'Royal Ranger',    archetype: 'queen',  maxHp: 240, desc: '2 Left & 2 Right Weak Arrows' },
+            king:   { id: 'king',   name: 'KING',   glyph: '♚', role: 'Sovereign Blade', archetype: 'knight', maxHp: 460, desc: 'Massive Golden Greatsword' }
+        };
+        const HERO_ORDER = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
+        let selectedTeam = ['knight', 'queen'];
+        let activeHeroId = 'knight';
+        let teamHp = {};
+        let teamMaxHp = {};
 
-            const QUEST_STORAGE_KEY = 'checkmate_realms_quests_v1';
-            const DAILY_STORAGE_KEY = 'checkmate_realms_daily_quests_v2';
+        syncAccountUI();
+        generateWorld();
+        updateHUD();
 
-            let questState = { kills: 0, mined: 0, placed: 0, wave: 1, claimed: {} };
+        // === DAILY QUESTS & QUESTS SYSTEM ===
+        const QUESTS_STORAGE_KEY = 'checkmate_realms_quests_v1';
+        const getTodayKey = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+
+        const DAILY_QUEST_TEMPLATES = [
+            { id: 'd_kills_10', title: 'Daily Skirmisher', desc: 'Defeat 10 enemies', stat: 'kills', target: 10, reward: 12 },
+            { id: 'd_mined_15', title: 'Daily Miner', desc: 'Mine 15 blocks', stat: 'mined', target: 15, reward: 10 },
+            { id: 'd_placed_10', title: 'Daily Builder', desc: 'Place 10 blocks', stat: 'placed', target: 10, reward: 10 },
+            { id: 'd_wave_5', title: 'Daily Survivor', desc: 'Reach Wave 5', stat: 'wave', target: 5, reward: 15 }
+        ];
+
+        const PERMANENT_QUEST_TEMPLATES = [
+            { id: 'p_kills_50', title: 'Pawn Slayer', desc: 'Defeat 50 total enemies', stat: 'kills', target: 50, reward: 40 },
+            { id: 'p_kills_200', title: 'Grandmaster Hunter', desc: 'Defeat 200 total enemies', stat: 'kills', target: 200, reward: 100 },
+            { id: 'p_mined_50', title: 'Master Excavator', desc: 'Mine 50 total blocks', stat: 'mined', target: 50, reward: 35 },
+            { id: 'p_placed_50', title: 'Royal Architect', desc: 'Place 50 total blocks', stat: 'placed', target: 50, reward: 35 },
+            { id: 'p_wave_15', title: 'Wave Veteran', desc: 'Reach Wave 15', stat: 'wave', target: 15, reward: 60 },
+            { id: 'p_wave_30', title: 'Legend of the Realm', desc: 'Reach Wave 30', stat: 'wave', target: 30, reward: 150 }
+        ];
+
+        function createDefaultQuestState() {
+            return {
+                dailyDate: getTodayKey(),
+                dailyProgress: { kills: 0, mined: 0, placed: 0, wave: 0 },
+                dailyClaimed: {},
+                permProgress: { kills: 0, mined: 0, placed: 0, wave: 0 },
+                permClaimed: {}
+            };
+        }
+
+        function loadQuestState() {
+            let state = createDefaultQuestState();
             try {
-                const saved = JSON.parse(localStorage.getItem(QUEST_STORAGE_KEY) || 'null');
-                if (saved && typeof saved === 'object') {
-                    questState = {
-                        kills: Number(saved.kills || 0),
-                        mined: Number(saved.mined || 0),
-                        placed: Number(saved.placed || 0),
-                        wave: Number(saved.wave || 1),
-                        claimed: saved.claimed || {}
-                    };
+                const raw = localStorage.getItem(QUESTS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = Object.assign(state, parsed);
+                    state.dailyProgress = Object.assign({ kills: 0, mined: 0, placed: 0, wave: 0 }, parsed.dailyProgress);
+                    state.permProgress = Object.assign({ kills: 0, mined: 0, placed: 0, wave: 0 }, parsed.permProgress);
+                    state.dailyClaimed = parsed.dailyClaimed || {};
+                    state.permClaimed = parsed.permClaimed || {};
                 }
             } catch (e) {}
-
-            let dailyState = { date: getTodayKey(), questIndex: pickRandomDailyIndex(), kills: 0, mined: 0, placed: 0, wave: 1, claimed: {} };
-            try {
-                const savedDaily = JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) || 'null');
-                if (savedDaily && typeof savedDaily === 'object') {
-                    if (savedDaily.date === getTodayKey() && typeof savedDaily.questIndex === 'number') {
-                        dailyState = {
-                            date: savedDaily.date,
-                            questIndex: savedDaily.questIndex,
-                            kills: Number(savedDaily.kills || 0),
-                            mined: Number(savedDaily.mined || 0),
-                            placed: Number(savedDaily.placed || 0),
-                            wave: Number(savedDaily.wave || 1),
-                            claimed: savedDaily.claimed || {}
-                        };
-                    } else {
-                        dailyState = {
-                            date: getTodayKey(),
-                            questIndex: pickRandomDailyIndex(savedDaily.questIndex),
-                            kills: 0, mined: 0, placed: 0, wave: 1, claimed: {}
-                        };
-                    }
-                }
-            } catch (e) {}
-
-            function ensureDailyReset() {
-                const today = getTodayKey();
-                if (dailyState.date !== today) {
-                    const prevIdx = dailyState.questIndex;
-                    dailyState = { date: today, questIndex: pickRandomDailyIndex(prevIdx), kills: 0, mined: 0, placed: 0, wave: 1, claimed: {} };
-                    saveQuests();
-                }
+            const today = getTodayKey();
+            if (state.dailyDate !== today) {
+                state.dailyDate = today;
+                state.dailyProgress = { kills: 0, mined: 0, placed: 0, wave: 0 };
+                state.dailyClaimed = {};
             }
+            return state;
+        }
 
-            function saveQuests() {
-                try { localStorage.setItem(QUEST_STORAGE_KEY, JSON.stringify(questState)); } catch (e) {}
-                try { localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(dailyState)); } catch (e) {}
-            }
+        let questState = loadQuestState();
+        function saveQuestState() {
+            try { localStorage.setItem(QUESTS_STORAGE_KEY, JSON.stringify(questState)); } catch (e) {}
+        }
 
-            function hasClaimableQuest() {
-                ensureDailyReset();
-                const stdReady = QUESTS.some(q => !questState.claimed[q.id] && (questState[q.stat] || 0) >= q.goal);
-                const activeDaily = getActiveDailyQuest();
-                const dailyReady = activeDaily && !dailyState.claimed[activeDaily.id] && (dailyState[activeDaily.stat] || 0) >= activeDaily.goal;
-                return stdReady || dailyReady;
-            }
+        function updateQuestsBadge() {
+            const btn = document.getElementById('btn-quests');
+            if (!btn) return;
+            const hasDaily = DAILY_QUEST_TEMPLATES.some(q => !questState.dailyClaimed[q.id] && (questState.dailyProgress[q.stat] || 0) >= q.target);
+            const hasPerm = PERMANENT_QUEST_TEMPLATES.some(q => !questState.permClaimed[q.id] && (questState.permProgress[q.stat] || 0) >= q.target);
+            btn.classList.toggle('has-claim', hasDaily || hasPerm);
+        }
 
-            function updateQuestBadge() {
-                const btn = document.getElementById('btn-quests');
-                if (!btn) return;
-                btn.classList.toggle('has-claim', hasClaimableQuest());
-                btn.textContent = hasClaimableQuest() ? 'QUESTS!' : 'QUESTS';
-            }
+        window.__trackQuest = function(stat, amount = 1) {
+            questState.dailyProgress[stat] = (questState.dailyProgress[stat] || 0) + amount;
+            questState.permProgress[stat] = (questState.permProgress[stat] || 0) + amount;
+            saveQuestState();
+            updateQuestsBadge();
+        };
 
-            window.__trackQuest = function(stat, amount) {
-                ensureDailyReset();
-                questState[stat] = (questState[stat] || 0) + amount;
-                dailyState[stat] = (dailyState[stat] || 0) + amount;
-                saveQuests();
-                updateQuestBadge();
-            };
+        window.__trackQuestWave = function(w) {
+            if (w > (questState.dailyProgress.wave || 0)) questState.dailyProgress.wave = w;
+            if (w > (questState.permProgress.wave || 0)) questState.permProgress.wave = w;
+            saveQuestState();
+            updateQuestsBadge();
+        };
 
-            window.__trackQuestWave = function(w) {
-                ensureDailyReset();
-                let changed = false;
-                if (w > (questState.wave || 0)) {
-                    questState.wave = w;
-                    changed = true;
-                }
-                if (w > (dailyState.wave || 0)) {
-                    dailyState.wave = w;
-                    changed = true;
-                }
-                if (changed) {
-                    saveQuests();
-                    updateQuestBadge();
-                }
-            };
+        function buildQuestSection(title, templates, progressObj, claimedObj, color) {
+            const section = document.createElement('div');
+            section.style.cssText = 'display:flex; flex-direction:column; gap:8px;';
+            const header = document.createElement('div');
+            header.style.cssText = `font-size:10px; color:${color}; text-align:left; border-bottom:2px solid #334155; padding-bottom:4px; margin-top:4px;`;
+            header.textContent = title;
+            section.appendChild(header);
 
-            function renderQuestCard(q, stateObj, listEl, isDaily) {
-                const cur = Math.min(q.goal, stateObj[q.stat] || 0);
-                const pct = Math.min(100, Math.round((cur / q.goal) * 100));
-                const isClaimed = !!stateObj.claimed[q.id];
-                const isComplete = cur >= q.goal;
-
+            templates.forEach(q => {
+                const prog = Math.min(q.target, progressObj[q.stat] || 0);
+                const pct = Math.round((prog / q.target) * 100);
+                const isComplete = prog >= q.target;
+                const isClaimed = !!claimedObj[q.id];
                 const card = document.createElement('div');
-                card.className = 'quest-card' + (isClaimed ? ' claimed' : (isComplete ? ' complete' : ''));
-                if (isDaily && !isClaimed && !isComplete) {
-                    card.style.borderColor = '#e11d48';
-                    card.style.background = '#1f1024';
-                }
+                card.className = `quest-card${isClaimed ? ' claimed' : (isComplete ? ' complete' : '')}`;
                 card.innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <div style="font-size:9px; color:${isClaimed ? '#94a3b8' : (isComplete ? '#4ade80' : (isDaily ? '#fb7185' : '#ffd166'))};">${q.title}</div>
-                        <div style="font-size:7px; color:#fde047;">+${q.reward} COINS</div>
+                        <div style="font-size:9px; color:${isComplete ? '#86efac' : '#f8fafc'};">${q.title}</div>
+                        <div style="font-size:8px; color:#fde047;">+${q.reward}C</div>
                     </div>
-                    <div style="font-size:7px; color:#cbd5e1; line-height:1.4;">${q.desc} (${cur}/${q.goal})</div>
-                    <div class="quest-progress-track">
-                        <div class="quest-progress-fill" style="width:${pct}%;${isDaily ? ' background:linear-gradient(90deg,#fb7185,#fde047);' : ''}"></div>
-                    </div>
-                    <div style="display:flex; justify-content:flex-end;">
-                        ${isClaimed
-                            ? '<span style="font-size:7px; color:#86efac;">CLAIMED</span>'
-                            : (isComplete
-                                ? '<button class="pixel-btn" style="font-size:7px; padding:6px 10px; background:#16a34a; border-color:#86efac;">CLAIM</button>'
-                                : `<span style="font-size:7px; color:${isDaily ? '#fb7185' : '#64748b'};">${isDaily ? 'EXTREME DAILY' : 'IN PROGRESS'}</span>`)}
-                    </div>
+                    <div style="font-size:7px; color:#94a3b8;">${q.desc} (${prog}/${q.target})</div>
+                    <div class="quest-progress-track"><div class="quest-progress-fill" style="width:${pct}%;"></div></div>
                 `;
-                const claimBtn = card.querySelector('button');
-                if (claimBtn) {
-                    claimBtn.addEventListener('click', () => {
-                        if (stateObj.claimed[q.id]) return;
-                        stateObj.claimed[q.id] = true;
-                        saveQuests();
-                        if (typeof coins !== 'undefined') coins += q.reward;
-                        if (typeof saveLastGameCoins === 'function') saveLastGameCoins();
-                        if (typeof saveCurrentUserProgress === 'function') saveCurrentUserProgress(true);
-                        if (typeof sfx !== 'undefined' && sfx.powerup) sfx.powerup();
-                        if (typeof updateHUD === 'function') updateHUD();
-                        updateQuestBadge();
+                if (isComplete && !isClaimed) {
+                    const btn = document.createElement('button');
+                    btn.className = 'pixel-btn';
+                    btn.style.cssText = 'align-self:flex-end; font-size:8px; padding:5px 10px; background:#16a34a; border-color:#86efac; color:#fff;';
+                    btn.textContent = `CLAIM +${q.reward}C`;
+                    btn.addEventListener('click', () => {
+                        claimedObj[q.id] = true;
+                        coins += q.reward;
+                        saveQuestState();
+                        saveLastGameCoins();
+                        saveCurrentUserProgress();
+                        sfx.powerup();
+                        updateHUD();
+                        updateQuestsBadge();
                         renderQuests();
                     });
+                    card.appendChild(btn);
+                } else if (isClaimed) {
+                    const badge = document.createElement('div');
+                    badge.style.cssText = 'align-self:flex-end; font-size:7px; color:#4ade80;';
+                    badge.textContent = 'CLAIMED';
+                    card.appendChild(badge);
                 }
-                listEl.appendChild(card);
-            }
-
-            function renderQuests() {
-                ensureDailyReset();
-                const listEl = document.getElementById('quests-list');
-                if (!listEl) return;
-                listEl.innerHTML = '';
-
-                const dailyHeader = document.createElement('div');
-                dailyHeader.style.cssText = 'font-size:8px; color:#fb7185; text-align:left; padding:4px 2px 2px; border-bottom:2px solid #881337; margin-bottom:2px;';
-                dailyHeader.textContent = `TODAY'S HARD DAILY QUEST (${dailyState.date})`;
-                listEl.appendChild(dailyHeader);
-
-                renderQuestCard(getActiveDailyQuest(), dailyState, listEl, true);
-
-                const stdHeader = document.createElement('div');
-                stdHeader.style.cssText = 'font-size:8px; color:#ffd166; text-align:left; padding:8px 2px 2px; border-bottom:2px solid #475569; margin-bottom:2px;';
-                stdHeader.textContent = 'CAREER QUESTS';
-                listEl.appendChild(stdHeader);
-
-                QUESTS.forEach(q => renderQuestCard(q, questState, listEl, false));
-            }
-
-            const btnQuests = document.getElementById('btn-quests');
-            const btnQuestsClose = document.getElementById('btn-quests-close');
-            const questsScreen = document.getElementById('quests-screen');
-
-            btnQuests?.addEventListener('click', () => {
-                if (typeof sfx !== 'undefined' && sfx.init) sfx.init();
-                renderQuests();
-                questsScreen?.classList.remove('hidden');
+                section.appendChild(card);
             });
-            btnQuestsClose?.addEventListener('click', () => {
-                questsScreen?.classList.add('hidden');
-            });
+            return section;
+        }
 
-            updateQuestBadge();
-        })();
+        function renderQuests() {
+            const list = document.getElementById('quests-list');
+            if (!list) return;
+            list.innerHTML = '';
+            list.appendChild(buildQuestSection('DAILY QUESTS (RESETS DAILY)', DAILY_QUEST_TEMPLATES, questState.dailyProgress, questState.dailyClaimed, '#38bdf8'));
+            list.appendChild(buildQuestSection('QUESTS', PERMANENT_QUEST_TEMPLATES, questState.permProgress, questState.permClaimed, '#fde047'));
+        }
+
+        let prevStateBeforeQuests = 'playing';
+        document.getElementById('btn-quests').addEventListener('click', () => {
+            if (gameState !== 'playing' && gameState !== 'paused') return;
+            prevStateBeforeQuests = gameState;
+            gameState = 'quests';
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            mouse.left = false;
+            mouse.right = false;
+            renderQuests();
+            document.getElementById('quests-screen').classList.remove('hidden');
+        });
+        document.getElementById('btn-quests-close').addEventListener('click', () => {
+            document.getElementById('quests-screen').classList.add('hidden');
+            gameState = prevStateBeforeQuests;
+        });
+        updateQuestsBadge();
+
+
+        function renderHeroSelect() {
+            const grid = document.getElementById('hero-select-grid');
+            const counter = document.getElementById('hero-select-counter');
+            const confirmBtn = document.getElementById('btn-hero-confirm');
+            if (!grid || !counter || !confirmBtn) return;
+            grid.innerHTML = '';
+            const count = selectedTeam.length;
+            counter.textContent = `${count} / 2 SELECTED`;
+            counter.classList.toggle('ready', count === 2);
+            confirmBtn.disabled = count !== 2;
+
+            HERO_ORDER.forEach(id => {
+                const h = HERO_ROSTER[id];
+                const isSel = selectedTeam.includes(id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'hero-choice' + (isSel ? ' selected' : (count >= 2 ? ' disabled-dim' : ''));
+                btn.innerHTML = `
+                    <span class="hero-badge">PICK ${selectedTeam.indexOf(id) + 1}</span>
+                    <div class="hero-glyph">${h.glyph}</div>
+                    <div class="hero-name">${h.name}</div>
+                    <div class="hero-role">${h.role}</div>
+                    <div class="hero-stats">HP ${h.maxHp}<br>${h.desc}</div>
+                `;
+                btn.addEventListener('click', () => {
+                    sfx.init();
+                    if (isSel) {
+                        selectedTeam = selectedTeam.filter(x => x !== id);
+                        sfx.mine();
+                    } else if (selectedTeam.length < 2) {
+                        selectedTeam.push(id);
+                        sfx.powerup();
+                    } else {
+                        // Replace oldest pick so clicking always feels responsive
+                        selectedTeam = [selectedTeam[1], id];
+                        sfx.powerup();
+                    }
+                    renderHeroSelect();
+                });
+                grid.appendChild(btn);
+            });
+        }
+
+        function openHeroSelect() {
+            selectedTeam = [];
+            renderHeroSelect();
+            document.getElementById('hero-select-screen').classList.remove('hidden');
+        }
+
+        function applySelectedTeam() {
+            if (selectedTeam.length !== 2) return;
+            teamHp = {};
+            teamMaxHp = {};
+            selectedTeam.forEach(id => {
+                teamMaxHp[id] = HERO_ROSTER[id].maxHp;
+                teamHp[id] = HERO_ROSTER[id].maxHp;
+            });
+            activeHeroId = selectedTeam[0];
+            const first = HERO_ROSTER[activeHeroId];
+            player.role = first.archetype;
+            player.maxHp = first.maxHp;
+            player.hp = first.maxHp;
+            player.knightMaxHp = HERO_ROSTER[selectedTeam.find(id => HERO_ROSTER[id].archetype === 'knight') || activeHeroId].maxHp;
+            player.knightHp = player.knightMaxHp;
+            player.queenMaxHp = HERO_ROSTER[selectedTeam.find(id => HERO_ROSTER[id].archetype === 'queen') || activeHeroId].maxHp;
+            player.queenHp = player.queenMaxHp;
+            document.getElementById('hero-select-screen').classList.add('hidden');
+            gameState = 'tutorial_prompt';
+            document.getElementById('tutorial-prompt-screen').classList.remove('hidden');
+            updateHUD();
+        }
+
+        function switchActiveHero(targetId) {
+            if (!targetId || targetId === activeHeroId || !HERO_ROSTER[targetId]) return;
+            teamHp[activeHeroId] = player.hp;
+            teamMaxHp[activeHeroId] = player.maxHp;
+            const nextHp = teamHp[targetId] ?? HERO_ROSTER[targetId].maxHp;
+            if (nextHp <= 0) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 20, `${HERO_ROSTER[targetId].name} FALLEN!`, '#ff4d6d');
+                return;
+            }
+            activeHeroId = targetId;
+            player.role = HERO_ROSTER[targetId].archetype;
+            player.hp = nextHp;
+            player.maxHp = teamMaxHp[targetId] || HERO_ROSTER[targetId].maxHp;
+            player.swingTimer = 0;
+            sfx.powerup();
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#fde047', 10, 3);
+            spawnFloatingText(player.x + player.w / 2, player.y - 22, `${HERO_ROSTER[targetId].name}!`, '#fde047');
+            if (tutorialActive && tutorialStep === 3) completeTutorialStep();
+            updateHUD();
+        }
+
+        function cycleTeamHero() {
+            if (!selectedTeam || selectedTeam.length < 2) {
+                selectRole(player.role === 'knight' ? 'queen' : 'knight');
+                return;
+            }
+            const nextId = selectedTeam[0] === activeHeroId ? selectedTeam[1] : selectedTeam[0];
+            switchActiveHero(nextId);
+        }
+
+        const btnHeroConfirm = document.getElementById('btn-hero-confirm');
+        if (btnHeroConfirm) btnHeroConfirm.addEventListener('click', applySelectedTeam);
+        const btnHeroBack = document.getElementById('btn-hero-back');
+        if (btnHeroBack) btnHeroBack.addEventListener('click', () => {
+            document.getElementById('hero-select-screen').classList.add('hidden');
+            gameState = 'title';
+            document.getElementById('title-screen').classList.remove('hidden');
+        });
+
+        requestAnimationFrame(loop);
     </script>
 </body>
 </html>
