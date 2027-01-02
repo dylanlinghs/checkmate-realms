@@ -962,6 +962,19 @@
             try { localStorage.setItem(HERO_LEVELS_KEY, JSON.stringify(heroLevels)); } catch (e) {}
         }
 
+        function getHeroLevelDmgBonus(heroId) {
+            const lv = heroLevels[heroId]?.level || 1;
+            return lv * 2;
+        }
+        function getHeroLevelHpBonus(heroId) {
+            const lv = heroLevels[heroId]?.level || 1;
+            return lv * 10;
+        }
+        function getHeroEffectiveMaxHp(heroId) {
+            const base = HERO_ROSTER[heroId]?.hp || 200;
+            return base + getHeroLevelHpBonus(heroId);
+        }
+
         function xpForNextLevel(level) {
             return 50 + (level - 1) * 15;
         }
@@ -975,7 +988,14 @@
                 data.xp -= needed;
                 data.level++;
                 needed = xpForNextLevel(data.level);
-                spawnFloatingText(player.x + player.w / 2, player.y - 34, `${heroId.toUpperCase()} LV.${data.level}!`, '#38bdf8');
+                const newMax = getHeroEffectiveMaxHp(heroId);
+                teamMaxHp[heroId] = newMax;
+                teamHp[heroId] = Math.min(newMax, (teamHp[heroId] || newMax) + 10);
+                if (activeHeroId === heroId) {
+                    player.maxHp = newMax;
+                    player.hp = Math.min(player.maxHp, player.hp + 10);
+                }
+                spawnFloatingText(player.x + player.w / 2, player.y - 34, `${heroId.toUpperCase()} LV.${data.level}! +2 DMG +10 HP`, '#38bdf8');
                 sfx.powerup();
                 if (heroId === 'pawn' && data.level === 25) {
                     spawnFloatingText(player.x + player.w / 2, player.y - 52, 'ARMY ABILITY UNLOCKED! [R]', '#4ade80');
@@ -1226,7 +1246,7 @@ function damageTile(tx, ty, amt) {
 
         function fireQueenSideArrows(fromX, fromY) {
             const superMult = player.superTimer > 0 ? 2 : 1;
-            const dmg = (18 + Math.floor(dmgBonus * 0.5)) * superMult;
+            const dmg = (18 + getHeroLevelDmgBonus(activeHeroId) + Math.floor(dmgBonus * 0.5)) * superMult;
             const specs = [
                 { ang: Math.PI - 0.08 },
                 { ang: Math.PI + 0.08 },
@@ -1247,7 +1267,7 @@ function damageTile(tx, ty, amt) {
         function fireBishopAimedArrows(fromX, fromY, targetX, targetY) {
             const baseAng = Math.atan2(targetY - fromY, targetX - fromX);
             const superMult = player.superTimer > 0 ? 2 : 1;
-            const dmg = (65 + dmgBonus) * superMult;
+            const dmg = (65 + getHeroLevelDmgBonus(activeHeroId) + dmgBonus) * superMult;
             [baseAng - 0.06, baseAng + 0.06].forEach(ang => {
                 projectiles.push({
                     fromPlayer: true, isArrow: true, angle: ang,
@@ -1266,7 +1286,7 @@ function damageTile(tx, ty, amt) {
                 fromPlayer: true, isArrow: true, angle: ang,
                 x: fromX - 5, y: fromY - 5, w: 11, h: 11,
                 vx: Math.cos(ang) * 12.2, vy: Math.sin(ang) * 12.2,
-                dmg: (32 + dmgBonus) * superMult, life: 90, color: '#86efac'
+                dmg: (32 + getHeroLevelDmgBonus(activeHeroId) + dmgBonus) * superMult, life: 90, color: '#86efac'
             });
             sfx.bolt();
         }
@@ -1645,7 +1665,7 @@ function damageTile(tx, ty, amt) {
                         if (!player.swingHitIds.has(en) && aabbOverlap(hitBox, en)) {
                             player.swingHitIds.add(en);
                             const baseDmg = activeHeroId === 'king' ? 62 : (activeHeroId === 'rook' ? 60 : (activeHeroId === 'pawn' ? 34 : 45));
-                            damageEnemy(en, (baseDmg + dmgBonus) * (player.superTimer > 0 ? 2 : 1), player.facing * 6, -4, tipX, tipY, !player.onGround);
+                            damageEnemy(en, (baseDmg + getHeroLevelDmgBonus(activeHeroId) + dmgBonus) * (player.superTimer > 0 ? 2 : 1), player.facing * 6, -4, tipX, tipY, !player.onGround);
                         }
                     });
                 }
@@ -2494,14 +2514,15 @@ function damageTile(tx, ty, amt) {
             const lvData = heroLevels[activeHeroId] || { level: 1, xp: 0 };
             document.getElementById('stats-hero-name').textContent = `${meta.name} (${meta.role}) • LV.${lvData.level}`;
             const baseDmg = activeHeroId === 'king' ? 62 : (activeHeroId === 'rook' ? 60 : (activeHeroId === 'bishop' ? 65 : (activeHeroId === 'pawn' ? 34 : (activeHeroId === 'queen' ? 18 : 45))));
-            const totalDmg = (baseDmg + dmgBonus) * (player.superTimer > 0 ? 2 : 1);
+            const lvDmg = getHeroLevelDmgBonus(activeHeroId);
+            const totalDmg = (baseDmg + lvDmg + dmgBonus) * (player.superTimer > 0 ? 2 : 1);
             const speedMult = (player.speedTimer > 0 ? 1.4 : 1.0) * (activeHeroId === 'pawn' ? 1.25 : (activeHeroId === 'rook' ? 0.9 : 1.0));
             const mineMult = pickaxeSpeed * (activeHeroId === 'pawn' ? 2.2 : 1.0);
             const jumpLabel = activeHeroId === 'rook' ? 'NO JUMP' : (activeHeroId === 'knight' ? 'HIGH LEAP' : (activeHeroId === 'pawn' ? 'AGILE' : 'NORMAL'));
             const stats = [
                 { label: 'HP', val: `${player.hp} / ${player.maxHp}`, col: '#4ade80' },
                 { label: 'XP PROGRESS', val: `${lvData.xp} / ${xpForNextLevel(lvData.level)}`, col: '#38bdf8' },
-                { label: 'ATTACK DMG', val: `${totalDmg} (+${dmgBonus} shop)`, col: '#f87171' },
+                { label: 'ATTACK DMG', val: `${totalDmg} (+${lvDmg} lv, +${dmgBonus} shop)`, col: '#f87171' },
                 { label: 'MINE SPEED', val: `${mineMult.toFixed(1)}x`, col: '#7dd3fc' },
                 { label: 'MOVE SPEED', val: `${speedMult.toFixed(2)}x`, col: '#fde047' },
                 { label: 'JUMP', val: jumpLabel, col: '#c084fc' },
@@ -2723,7 +2744,7 @@ function damageTile(tx, ty, amt) {
                     <div class="hero-glyph" style="color:${h.color};">${h.glyph}</div>
                     <div class="hero-name">${h.name} <span style="color:#38bdf8;">LV.${lv}</span></div>
                     <div class="hero-role">${h.role} &bull; ${h.style}</div>
-                    <div class="hero-stats">HP: ${h.hp}<br>${h.desc}</div>
+                    <div class="hero-stats">HP: ${getHeroEffectiveMaxHp(id)} (+${getHeroLevelHpBonus(id)}) &bull; +${getHeroLevelDmgBonus(id)} DMG<br>${h.desc}</div>
                 `;
                 card.addEventListener('click', () => {
                     const idx = selectedTeam.indexOf(id);
@@ -2827,7 +2848,7 @@ function damageTile(tx, ty, amt) {
         document.getElementById('btn-hero-back').addEventListener('click', () => { document.getElementById('hero-select-screen').classList.add('hidden'); document.getElementById('title-screen').classList.remove('hidden'); });
         document.getElementById('btn-hero-confirm').addEventListener('click', () => {
             teamHp = {}; teamMaxHp = {};
-            selectedTeam.forEach(id => { teamHp[id] = HERO_ROSTER[id].hp; teamMaxHp[id] = HERO_ROSTER[id].hp; });
+            selectedTeam.forEach(id => { const effHp = getHeroEffectiveMaxHp(id); teamHp[id] = effHp; teamMaxHp[id] = effHp; });
             activeHeroId = selectedTeam[0];
             player.role = HERO_ROSTER[activeHeroId].archetype;
             player.hp = teamHp[activeHeroId]; player.maxHp = teamMaxHp[activeHeroId];
