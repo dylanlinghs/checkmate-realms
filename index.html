@@ -340,27 +340,111 @@
         @media (max-width: 768px) {
             .controls-grid { grid-template-columns: 1fr; }
             .hint-bar { display: none; }
+
+            /* Clean stacked top HUD */
+            .hud-layer {
+                padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+            }
+            .hud-top {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                align-items: stretch;
+            }
+            .pixel-panel {
+                padding: 5px 7px;
+                border-width: 2px;
+                box-shadow: 0 3px 0 #09080d, inset 0 0 0 1px #3c364b;
+            }
+            .stat-row {
+                font-size: 7px;
+                gap: 4px;
+                line-height: 1.35;
+            }
+            .hearts { gap: 2px; margin-top: 3px; }
+            .heart, .heart svg { width: 11px !important; height: 11px !important; }
+
+            /* Scrollable single-row action toolbar */
+            .hud-controls-top {
+                grid-column: 1 / -1;
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                gap: 5px;
+                padding: 2px 1px 4px;
+                scrollbar-width: none;
+            }
+            .hud-controls-top::-webkit-scrollbar { display: none; }
+            .hud-controls-top .pixel-btn {
+                flex-shrink: 0;
+                font-size: 7px;
+                padding: 5px 7px;
+                white-space: nowrap;
+            }
+
+            /* Compact bottom hotbar */
             .hotbar {
                 gap: 4px;
                 padding: 4px;
                 border-width: 2px;
                 border-radius: 6px;
+                max-width: 100%;
+                overflow-x: auto;
+                scrollbar-width: none;
             }
+            .hotbar::-webkit-scrollbar { display: none; }
             .slot {
-                width: 34px;
-                height: 34px;
+                width: 36px;
+                height: 36px;
                 border-width: 2px;
                 border-radius: 4px;
+                flex-shrink: 0;
             }
-            .slot svg {
-                width: 16px;
-                height: 16px;
-            }
+            .slot.active { transform: translateY(-2px); }
+            .slot svg { width: 16px; height: 16px; }
             .slot-key { font-size: 5px; top: 2px; left: 3px; }
             .slot-count { font-size: 6px; bottom: 1px; right: 2px; }
             .slot-label { font-size: 5px; margin-top: 1px; }
-            .pixel-panel { padding: 6px 8px; }
-            .stat-row { font-size: 8px; gap: 5px; }
+
+            /* Neatly spaced touch controls above hotbar */
+            #touch-controls {
+                bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px));
+                padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+            }
+            .touch-group { gap: 8px; }
+            .touch-group .touch-btn {
+                width: 54px;
+                height: 54px;
+                font-size: 16px;
+                border-radius: 14px;
+            }
+            .touch-grid {
+                grid-template-columns: repeat(3, 44px);
+                gap: 6px;
+            }
+            .touch-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 9px;
+                border-radius: 12px;
+            }
+
+            /* Responsive modals & banners */
+            .overlay-card {
+                padding: 18px 14px;
+                border-width: 3px;
+            }
+            #tutorial-banner, #intermission-bar {
+                top: max(116px, calc(env(safe-area-inset-top) + 108px));
+                padding: 8px 10px;
+                width: min(94vw, 440px);
+            }
+            #chat-panel {
+                bottom: max(62px, calc(env(safe-area-inset-bottom) + 56px));
+                height: 190px;
+                width: min(280px, 88vw);
+            }
             .pixel-btn { font-size: 8px; padding: 6px 8px; }
         }
 
@@ -449,34 +533,88 @@
             background: radial-gradient(circle at 20% 25%, rgba(124, 58, 237, 0.35), transparent 45%),
                         radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.32), transparent 45%),
                         radial-gradient(circle at 50% 50%, #09061a 0%, #03020a 100%);
-            overflow-y: auto;
-            align-items: safe center;
+            padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+            overflow: hidden;
+            align-items: center;
+            justify-content: center;
         }
         .cosmic-card {
             position: relative; z-index: 1;
-            max-width: 720px; width: 94vw;
-            background: rgba(11, 10, 28, 0.92);
+            max-width: 720px; width: 100%;
+            max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            background: rgba(11, 10, 28, 0.94);
             border: 3px solid #38bdf8;
+            border-radius: 10px;
             box-shadow: 0 0 32px rgba(56, 189, 248, 0.35), inset 0 0 24px rgba(124, 58, 237, 0.2);
-            padding: 20px 18px; text-align: center;
+            padding: 14px 14px 0;
+            text-align: center;
+            overflow: hidden;
         }
-        .cosmic-title { color: #fde047; text-shadow: 0 0 14px rgba(253, 224, 71, 0.55), 3px 3px 0 #000; font-size: clamp(16px, 3.2vw, 24px); margin: 0 0 6px; letter-spacing: 2px; }
-        .cosmic-sub { font-size: 8px; color: #cbd5e1; margin: 0 0 12px; line-height: 1.5; }
-        .cosmic-counter { display: inline-block; font-size: 9px; padding: 5px 12px; margin-bottom: 14px; background: rgba(30, 41, 59, 0.9); border: 2px solid #c084fc; color: #e9d5ff; letter-spacing: 1px; }
+        .cosmic-title { color: #fde047; text-shadow: 0 0 14px rgba(253, 224, 71, 0.55), 3px 3px 0 #000; font-size: clamp(14px, 3.2vw, 22px); margin: 0 0 4px; letter-spacing: 2px; flex-shrink: 0; }
+        .cosmic-sub { font-size: 7px; color: #cbd5e1; margin: 0 0 8px; line-height: 1.5; flex-shrink: 0; }
+        .cosmic-counter { display: inline-block; align-self: center; font-size: 8px; padding: 4px 10px; margin-bottom: 10px; background: rgba(30, 41, 59, 0.9); border: 2px solid #c084fc; border-radius: 6px; color: #e9d5ff; letter-spacing: 1px; flex-shrink: 0; }
         .cosmic-counter.ready { border-color: #4ade80; color: #86efac; box-shadow: 0 0 12px rgba(74, 222, 128, 0.4); }
-        .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-        @media (max-width: 560px) { .hero-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
-        .hero-choice { position: relative; background: linear-gradient(160deg, rgba(24, 24, 56, 0.95), rgba(15, 23, 42, 0.95)); border: 2px solid #475569; padding: 12px 8px 10px; cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; color: #f8fafc; font-family: inherit; }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 2px 2px 12px;
+            flex: 1 1 auto;
+            min-height: 0;
+            overscroll-behavior: contain;
+        }
+        @media (max-width: 560px) {
+            .cosmic-card { padding: 10px 10px 0; border-width: 2px; }
+            .hero-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .hero-choice { padding: 8px 6px 7px; }
+            .hero-glyph { font-size: 22px; margin-bottom: 2px; }
+            .hero-name { font-size: 8px; }
+            .hero-role { font-size: 5.5px; margin-bottom: 4px; }
+            .hero-stats { font-size: 5.5px; line-height: 1.4; }
+        }
+        .hero-choice { position: relative; background: linear-gradient(160deg, rgba(24, 24, 56, 0.95), rgba(15, 23, 42, 0.95)); border: 2px solid #475569; border-radius: 8px; padding: 12px 8px 10px; cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; color: #f8fafc; font-family: inherit; }
         .hero-choice:hover { transform: translateY(-2px); border-color: #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
         .hero-choice.selected { border-color: #fde047; background: linear-gradient(160deg, rgba(67, 56, 202, 0.45), rgba(15, 23, 42, 0.98)); box-shadow: 0 0 18px rgba(253, 224, 71, 0.55), inset 0 0 12px rgba(253, 224, 71, 0.18); }
         .hero-choice.disabled-dim { opacity: 0.48; }
-        .hero-badge { position: absolute; top: 4px; right: 4px; font-size: 6px; padding: 2px 5px; background: #fde047; color: #09061a; font-weight: bold; display: none; }
+        .hero-badge { position: absolute; top: 4px; right: 4px; font-size: 6px; padding: 2px 5px; border-radius: 4px; background: #fde047; color: #09061a; font-weight: bold; display: none; }
         .hero-choice.selected .hero-badge { display: inline-block; }
         .hero-glyph { font-size: 28px; line-height: 1.1; margin-bottom: 4px; filter: drop-shadow(0 0 8px rgba(255,255,255,0.4)); }
         .hero-name { font-size: 9px; color: #fff; margin-bottom: 3px; letter-spacing: 1px; }
         .hero-role { font-size: 6px; color: #7dd3fc; margin-bottom: 6px; text-transform: uppercase; }
         .hero-stats { font-size: 6px; color: #cbd5e1; line-height: 1.5; }
-        .hero-launch-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .hero-launch-row {
+            position: sticky;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            padding: 10px 4px max(12px, env(safe-area-inset-bottom));
+            background: rgba(11, 10, 28, 0.98);
+            border-top: 2px solid #1e293b;
+            margin: 0 -14px;
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+        @media (max-width: 560px) {
+            .hero-launch-row {
+                margin: 0 -10px;
+                padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+            }
+            .hero-launch-row .pixel-btn {
+                flex: 1;
+                padding: 12px 10px !important;
+                font-size: 9px !important;
+            }
+            #btn-hero-confirm {
+                flex: 2 !important;
+            }
+        }
         #btn-hero-confirm:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }
     </style>
 </head>
@@ -523,7 +661,8 @@
                 </div>
 
                 <div class="hud-controls-top">
-                    <button class="pixel-btn hidden" id="btn-army" title="Pawn Ability: Summon 8 Pawns for 5m (10 wave cooldown)" style="border-color:#4ade80; color:#4ade80;">ARMY [R]</button>
+                    <button class="pixel-btn hidden" id="btn-army" title="Hero Ability [R]" style="border-color:#4ade80; color:#4ade80;">ARMY [R]</button>
+                    <button class="pixel-btn hidden" id="btn-bastion" title="Rook Lv.75: Both invincible this wave; Rook dies next wave & other hero gets 2x coins" style="border-color:#38bdf8; color:#38bdf8;">BASTION [F]</button>
                     <button class="pixel-btn" id="btn-stats" title="View Hero & Run Stats (Tab)" style="border-color:#f472b6; color:#f472b6;">STATS</button>
                     <button class="pixel-btn" id="btn-chat" title="Toggle Chat (T)">CHAT</button>
                     <button class="pixel-btn" id="btn-account" title="Account / Sign In" style="border-color:#c084fc; color:#c084fc;">GUEST</button>
@@ -697,6 +836,7 @@
                 <h1 class="game-title" style="color:#f472b6; font-size:clamp(16px,3.4vw,22px);">HERO STATS</h1>
                 <p class="subtitle" id="stats-hero-name" style="margin-bottom:10px; color:#38bdf8;">KNIGHT &bull; LV. 1</p>
                 <div class="stats-grid" id="stats-grid"></div>
+                <div id="stats-abilities" style="text-align:left; margin:10px 0 14px;"></div>
                 <button class="pixel-btn primary" id="btn-stats-close" style="font-size:10px; padding:10px 22px; background:#be185d; box-shadow:0 4px 0 #831843;">CLOSE</button>
             </div>
         </div>
@@ -807,7 +947,7 @@
         <div class="overlay-screen hidden" id="victory-screen">
             <div class="overlay-card" style="border-color:#ffd166;">
                 <h1 class="game-title" style="color:#ffd166;">VICTORY!</h1>
-                <p class="subtitle">You defeated the Grandmaster Titan!</p>
+                <p class="subtitle">You defeated the Absolute Grandmaster Titan!</p>
                 <div class="summary-stats">
                     <div>WAVE<br><span id="vic-wave" style="color:#ffd166;">100</span></div>
                     <div>SCORE<br><span id="vic-score" style="color:#ffd166;">0</span></div>
@@ -1003,6 +1143,12 @@
                 if (heroId === 'pawn' && data.level === 75) {
                     spawnFloatingText(player.x + player.w / 2, player.y - 52, 'PROMOTION! BOW UNLOCKED!', '#fde047');
                 }
+                if (heroId === 'rook' && data.level === 25) {
+                    spawnFloatingText(player.x + player.w / 2, player.y - 52, 'FORTRESS UNLOCKED! [R]', '#94a3b8');
+                }
+                if (heroId === 'rook' && data.level === 75) {
+                    spawnFloatingText(player.x + player.w / 2, player.y - 52, 'BASTION UNLOCKED! [F]', '#38bdf8');
+                }
             }
             saveHeroLevels();
             updateHUD();
@@ -1011,6 +1157,11 @@
         // Pawn Army Ability state (10-wave cooldown, 5-min duration)
         let pawnArmyReadyWave = 0;
         let pawnArmyActiveTimer = 0;
+
+        // Rook Abilities state (Fortress at Lv.25, Bastion at Lv.75)
+        let rookFortressActiveWave = 0; // wave during which Rook is invincible (dies next wave)
+        let rookBastionActiveWave = 0;  // wave during which Rook + other hero are invincible (Rook dies next wave)
+        let rookBastionCoinBuff = false; // true after Rook dies from Bastion -> other hero gets 2x coins
 
         const canvas = document.getElementById('game-canvas');
         const ctx = canvas.getContext('2d');
@@ -1078,9 +1229,9 @@
         const T_AIR = 0, T_LIGHT = 1, T_DARK = 2, T_MARBLE = 3, T_OBSIDIAN = 4, T_WINDOW = 5;
         let world = [], bgTiles = [], tileHp = [];
 function getMaxTileHp(t) {
-    if (t === T_WINDOW) return 15;      // fragile
-    if (t === T_LIGHT || t === T_DARK) return 60; // normal
-    if (t === T_MARBLE) return 220;     // reinforced: takes a while for enemies
+    if (t === T_WINDOW) return 35;      // fragile
+    if (t === T_LIGHT || t === T_DARK) return 150; // normal
+    if (t === T_MARBLE) return 550;     // reinforced: takes a long time for enemies
     return Infinity; // obsidian
 }
 function damageTile(tx, ty, amt) {
@@ -1139,7 +1290,7 @@ function damageTile(tx, ty, amt) {
             pawn:   { id: 'pawn',   name: 'PAWN',   glyph: '♟', role: 'Striker',   style: 'MELEE',  hp: 220, color: '#86efac', archetype: 'knight', desc: 'Fast miner. Lv25: Army, Lv75: Bow' },
             knight: { id: 'knight', name: 'KNIGHT', glyph: '♞', role: 'Vanguard',  style: 'MELEE',  hp: 400, color: '#38bdf8', archetype: 'knight', desc: 'Higher leap jump & heavy blade' },
             bishop: { id: 'bishop', name: 'BISHOP', glyph: '♝', role: 'Arcanist',  style: 'RANGED', hp: 240, color: '#c084fc', archetype: 'queen',  desc: '2 strong aimed arrows' },
-            rook:   { id: 'rook',   name: 'ROOK',   glyph: '♜', role: 'Bastion',   style: 'MELEE',  hp: 480, color: '#94a3b8', archetype: 'knight', desc: 'High HP tank (cannot jump)' },
+            rook:   { id: 'rook',   name: 'ROOK',   glyph: '♜', role: 'Bastion',   style: 'MELEE',  hp: 480, color: '#94a3b8', archetype: 'knight', desc: 'Tank (no jump). Lv25: Fortress, Lv75: Bastion' },
             queen:  { id: 'queen',  name: 'QUEEN',  glyph: '♛', role: 'Royal Bow', style: 'RANGED', hp: 200, color: '#f472b6', archetype: 'queen',  desc: '2 weak arrows left & right' },
             king:   { id: 'king',   name: 'KING',   glyph: '♚', role: 'Commander', style: 'MELEE',  hp: 420, color: '#fde047', archetype: 'knight', desc: 'Sovereign royal blade' }
         };
@@ -1241,6 +1392,40 @@ function damageTile(tx, ty, amt) {
             sfx.powerup();
             screenShake = 8;
             spawnFloatingText(player.x + player.w / 2, player.y - 32, 'PAWN ARMY SUMMONED! (8)', '#4ade80');
+            updateHUD();
+        }
+
+        function useRookFortressAbility() {
+            if (activeHeroId !== 'rook') return;
+            if ((heroLevels.rook?.level || 1) < 25) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 26, 'NEED ROOK LV.25!', '#f87171');
+                return;
+            }
+            if (rookFortressActiveWave === wave || rookBastionActiveWave === wave) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 26, 'ALREADY INVINCIBLE!', '#ffd166');
+                return;
+            }
+            rookFortressActiveWave = wave;
+            sfx.powerup();
+            screenShake = 8;
+            spawnFloatingText(player.x + player.w / 2, player.y - 32, 'FORTRESS! INVINCIBLE THIS WAVE!', '#cbd5e1');
+            updateHUD();
+        }
+
+        function useRookBastionAbility() {
+            if (activeHeroId !== 'rook') return;
+            if ((heroLevels.rook?.level || 1) < 75) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 26, 'NEED ROOK LV.75!', '#f87171');
+                return;
+            }
+            if (rookBastionActiveWave === wave) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 26, 'BASTION ACTIVE!', '#38bdf8');
+                return;
+            }
+            rookBastionActiveWave = wave;
+            sfx.powerup();
+            screenShake = 10;
+            spawnFloatingText(player.x + player.w / 2, player.y - 32, 'BASTION! BOTH INVINCIBLE THIS WAVE!', '#38bdf8');
             updateHUD();
         }
 
@@ -1473,10 +1658,15 @@ function damageTile(tx, ty, amt) {
                 if (window.__trackQuest) window.__trackQuest('kills', 1);
                 addHeroXp(activeHeroId, en.isBoss ? 80 : 12);
                 const coinRewards = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, boss: 100, alienboss: 150, titan: 1000 };
-                const coinGain = coinRewards[en.type] || 1;
+                const baseCoin = en.bossCoin || coinRewards[en.type] || 1;
+                const coinGain = (rookBastionCoinBuff && activeHeroId !== 'rook') ? baseCoin * 2 : baseCoin;
                 coins += coinGain;
-                spawnFloatingText(en.x + en.w / 2, en.y - 10, `+${coinGain} COIN`, '#fde047');
+                spawnFloatingText(en.x + en.w / 2, en.y - 10, `+${coinGain} COIN${(rookBastionCoinBuff && activeHeroId !== 'rook') ? ' (2x!)' : ''}`, '#fde047');
                 sfx.kill();
+                if (en.isBoss) {
+                    const bar = document.getElementById('boss-bar-container');
+                    if (bar) bar.classList.add('hidden');
+                }
                 if (en.type === 'alienboss') alienBossDefeated = true;
                 if (en.isFinalBoss) {
                     gameState = 'victory';
@@ -1492,6 +1682,14 @@ function damageTile(tx, ty, amt) {
 
         function hurtPlayer(dmg, knockX) {
             if (player.invuln > 0) return;
+            if (rookBastionActiveWave === wave) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 24, 'BASTION!', '#38bdf8');
+                return;
+            }
+            if (activeHeroId === 'rook' && rookFortressActiveWave === wave) {
+                spawnFloatingText(player.x + player.w / 2, player.y - 24, 'FORTRESS!', '#cbd5e1');
+                return;
+            }
             player.hp = Math.max(0, player.hp - dmg);
             player.invuln = 48; player.vx = knockX; player.vy = -5;
             screenShake = 8; sfx.hurt(); updateHUD();
@@ -1533,12 +1731,102 @@ function damageTile(tx, ty, amt) {
             enemies.push({ id: nextEnemyId++, type, x: ex, y: ey, w: stats.w, h: stats.h, vx: 0, vy: 0, hp: stats.hp, maxHp: stats.hp, dmg: stats.dmg, score: stats.score, color: stats.color, facing: -side, onGround: false, aiTimer: 90, flash: 0, isFlying: type === 'bishop', bobPhase: Math.random() * Math.PI * 2 });
         }
 
+        const BOSS_ROSTER = {
+            10:  { name: 'CANDIDATE MASTER',            type: 'boss',  hp: 600,   dmg: 22, w: 36, h: 52, score: 1500,  color: '#38bdf8', coin: 150,  isFinal: false },
+            20:  { name: 'CANDIDATE SUPER MASTER',      type: 'boss',  hp: 1100,  dmg: 26, w: 38, h: 54, score: 2500,  color: '#60a5fa', coin: 250,  isFinal: false },
+            30:  { name: 'FIDE MASTER',                 type: 'boss',  hp: 1800,  dmg: 30, w: 40, h: 56, score: 4000,  color: '#a855f7', coin: 400,  isFinal: false },
+            40:  { name: 'MEGA FIDE MASTER',            type: 'boss',  hp: 2600,  dmg: 34, w: 42, h: 58, score: 6000,  color: '#c084fc', coin: 600,  isFinal: false },
+            50:  { name: 'INTERNATIONAL MASTER',        type: 'boss',  hp: 3600,  dmg: 38, w: 44, h: 60, score: 8500,  color: '#f59e0b', coin: 850,  isFinal: false },
+            60:  { name: 'ULTIMATE INTERNATIONAL MASTER', type: 'boss', hp: 4800, dmg: 42, w: 46, h: 62, score: 12000, color: '#fbbf24', coin: 1200, isFinal: false },
+            70:  { name: 'GRANDMASTER',                 type: 'boss',  hp: 6200,  dmg: 46, w: 48, h: 64, score: 16000, color: '#ef4444', coin: 1600, isFinal: false },
+            80:  { name: 'STRONG GRANDMASTER',          type: 'boss',  hp: 8000,  dmg: 52, w: 50, h: 68, score: 22000, color: '#dc2626', coin: 2200, isFinal: false },
+            90:  { name: 'SUPER GRANDMASTER',           type: 'boss',  hp: 10500, dmg: 58, w: 54, h: 72, score: 30000, color: '#e11d48', coin: 3000, isFinal: false },
+            100: { name: 'ABSOLUTE GRANDMASTER TITAN',  type: 'titan', hp: 16000, dmg: 68, w: 68, h: 96, score: 50000, color: '#1e1b4b', coin: 10000, isFinal: true }
+        };
+
+        function spawnBoss(w) {
+            const spec = BOSS_ROSTER[w];
+            if (!spec) return false;
+            const side = Math.random() < 0.5 ? -1 : 1;
+            const ex = Math.max(TILE * 2, Math.min((WORLD_W - 3) * TILE, player.x + side * 320));
+            let ty = 4;
+            while (ty < WORLD_H - 2 && !isSolid(Math.floor(ex / TILE), ty)) ty++;
+            const boss = {
+                id: nextEnemyId++,
+                type: spec.type,
+                isBoss: true,
+                isFinalBoss: spec.isFinal,
+                bossName: spec.name,
+                bossCoin: spec.coin,
+                x: ex,
+                y: (ty - 4) * TILE,
+                w: spec.w,
+                h: spec.h,
+                vx: 0, vy: 0,
+                hp: spec.hp,
+                maxHp: spec.hp,
+                dmg: spec.dmg,
+                score: spec.score,
+                color: spec.color,
+                facing: -side,
+                onGround: false,
+                aiTimer: 80,
+                flash: 0
+            };
+            enemies.push(boss);
+            const bar = document.getElementById('boss-bar-container');
+            const nameEl = document.getElementById('boss-name');
+            const fillEl = document.getElementById('boss-hp-fill');
+            if (bar) bar.classList.remove('hidden');
+            if (nameEl) nameEl.textContent = spec.name;
+            if (fillEl) fillEl.style.width = '100%';
+            return true;
+        }
+
         function startWave(w) {
+            const wasFortress = rookFortressActiveWave > 0 && w > rookFortressActiveWave;
+            const wasBastion = rookBastionActiveWave > 0 && w > rookBastionActiveWave;
             wave = w;
+            if (wasFortress || wasBastion) {
+                rookFortressActiveWave = 0;
+                rookBastionActiveWave = 0;
+                if (wasBastion) rookBastionCoinBuff = true;
+                teamHp.rook = 0;
+                if (activeHeroId === 'rook') {
+                    const otherId = selectedTeam[0] === 'rook' ? selectedTeam[1] : selectedTeam[0];
+                    if ((teamHp[otherId] || 0) > 0) {
+                        activeHeroId = otherId;
+                        player.role = HERO_ROSTER[otherId].archetype;
+                        player.hp = teamHp[otherId];
+                        player.maxHp = teamMaxHp[otherId];
+                        player.invuln = 90;
+                        spawnFloatingText(player.x + player.w / 2, player.y - 38, wasBastion ? 'ROOK FELL! 2X COINS!' : 'ROOK FELL!', '#f87171');
+                    } else {
+                        player.hp = 0;
+                        gameState = 'gameover';
+                        saveBestScore();
+                        document.getElementById('go-wave').textContent = wave;
+                        document.getElementById('go-score').textContent = score;
+                        document.getElementById('go-best').textContent = highScore;
+                        document.getElementById('go-kills').textContent = kills;
+                        document.getElementById('gameover-screen').classList.remove('hidden');
+                    }
+                } else {
+                    spawnFloatingText(player.x + player.w / 2, player.y - 38, wasBastion ? 'ROOK FELL! 2X COINS!' : 'ROOK FELL!', '#f87171');
+                }
+            }
             catapults.forEach(c => { c.ready = true; });
-            waveEnemiesLeft = 8 + wave * 4;
+            if (BOSS_ROSTER[wave]) {
+                waveEnemiesLeft = Math.max(0, 4 + Math.floor(wave / 10));
+                spawnBoss(wave);
+                showBanner(`WAVE ${wave}: ${BOSS_ROSTER[wave].name}!`);
+            } else {
+                waveEnemiesLeft = 8 + wave * 4;
+                const bar = document.getElementById('boss-bar-container');
+                if (bar) bar.classList.add('hidden');
+                showBanner(`WAVE ${wave}`);
+            }
             spawnTimer = 30;
-            showBanner(`WAVE ${wave}`);
             if (window.__trackQuestWave) window.__trackQuestWave(wave);
             addHeroXp(activeHeroId, 25);
             sfx.wave();
@@ -1741,6 +2029,17 @@ function damageTile(tx, ty, amt) {
                 }
             }
 
+            // Update boss HP bar
+            const activeBoss = enemies.find(e => e.isBoss && e.hp > 0);
+            const bossBarEl = document.getElementById('boss-bar-container');
+            if (activeBoss && bossBarEl) {
+                bossBarEl.classList.remove('hidden');
+                const fillEl = document.getElementById('boss-hp-fill');
+                if (fillEl) fillEl.style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
+            } else if (bossBarEl) {
+                bossBarEl.classList.add('hidden');
+            }
+
             // Enemies
             for (let i = enemies.length - 1; i >= 0; i--) {
                 const en = enemies[i];
@@ -1802,15 +2101,15 @@ function damageTile(tx, ty, amt) {
                         for (let cy = checkYTop; cy <= checkYBot; cy++) {
                             const bt = getTile(checkX, cy);
                             if (bt !== T_AIR && bt !== T_OBSIDIAN) {
-                                const hitDmg = en.type === 'queen' ? 32 : (en.type === 'rook' ? 24 : 16);
+                                const hitDmg = en.type === 'queen' ? 20 : (en.type === 'rook' ? 15 : 10);
                                 damageTile(checkX, cy, hitDmg);
-                                en.breakCooldown = 28;
+                                en.breakCooldown = 55;
                                 break;
                             }
                         }
                     }
                     resolveEntityPhysics(en);
-                    if (en.type === 'queen') {
+                    if (en.type === 'queen' || en.isBoss) {
                         en.aiTimer = (en.aiTimer || 0) - 1;
                         if (en.aiTimer <= 0 && Math.abs(dx) < 520) {
                             en.aiTimer = 125;
@@ -2479,13 +2778,29 @@ function damageTile(tx, ty, amt) {
             document.getElementById('btn-build').textContent = `BUILD: ${buildMode ? 'ON' : 'OFF'} [B]`;
 
             const armyBtn = document.getElementById('btn-army');
+            const bastionBtn = document.getElementById('btn-bastion');
             if (armyBtn) {
                 if (activeHeroId === 'pawn' && (heroLevels.pawn?.level || 1) >= 25) {
                     armyBtn.classList.remove('hidden');
+                    armyBtn.style.borderColor = '#4ade80';
+                    armyBtn.style.color = '#4ade80';
                     const cd = Math.max(0, pawnArmyReadyWave - wave);
                     armyBtn.textContent = cd > 0 ? `ARMY (${cd}W)` : 'ARMY [R]';
+                } else if (activeHeroId === 'rook' && (heroLevels.rook?.level || 1) >= 25) {
+                    armyBtn.classList.remove('hidden');
+                    armyBtn.style.borderColor = '#cbd5e1';
+                    armyBtn.style.color = '#cbd5e1';
+                    armyBtn.textContent = rookFortressActiveWave === wave ? 'FORTRESS ON' : 'FORTRESS [R]';
                 } else {
                     armyBtn.classList.add('hidden');
+                }
+            }
+            if (bastionBtn) {
+                if (activeHeroId === 'rook' && (heroLevels.rook?.level || 1) >= 75) {
+                    bastionBtn.classList.remove('hidden');
+                    bastionBtn.textContent = rookBastionActiveWave === wave ? 'BASTION ON' : 'BASTION [F]';
+                } else {
+                    bastionBtn.classList.add('hidden');
                 }
             }
 
@@ -2536,6 +2851,53 @@ function damageTile(tx, ty, amt) {
                     <div class="stat-card-val" style="color:${s.col};">${s.val}</div>
                 </div>
             `).join('');
+
+            const heroAbilities = {
+                pawn: [
+                    { name: 'Swift Miner', desc: '2.2x mining speed & 1.25x move speed (Agile jump).', reqLv: 1 },
+                    { name: 'Pawn Army [R]', desc: 'Summons 8 allied pawns for 5 mins (10-wave cooldown). Unlocks at LV.25.', reqLv: 25 },
+                    { name: 'Promotion Bow [RMB/LMB]', desc: 'Fires aimed arrows while swinging or with right click. Unlocks at LV.75.', reqLv: 75 }
+                ],
+                knight: [
+                    { name: 'High Leap', desc: 'Enhanced jump height to clear obstacles.', reqLv: 1 },
+                    { name: 'Heavy Blade', desc: 'Strong close-range melee slash.', reqLv: 1 }
+                ],
+                bishop: [
+                    { name: 'Arcane Volley', desc: 'Fires 2 strong aimed arrows.', reqLv: 1 }
+                ],
+                rook: [
+                    { name: 'Iron Bastion', desc: 'Highest base HP tank (0.9x speed, cannot jump).', reqLv: 1 },
+                    { name: 'Fortress [R]', desc: 'Rook becomes invincible for the current wave, then falls next wave. Unlocks at LV.25.', reqLv: 25 },
+                    { name: 'Bastion [F]', desc: 'Both heroes are invincible this wave; Rook falls next wave & partner gets 2x coins. Unlocks at LV.75.', reqLv: 75 }
+                ],
+                queen: [
+                    { name: 'Royal Bow', desc: 'Fires 2 arrows to the left and right.', reqLv: 1 }
+                ],
+                king: [
+                    { name: 'Sovereign Blade', desc: 'High-damage royal melee strike (62 base DMG).', reqLv: 1 }
+                ]
+            };
+
+            const abilities = heroAbilities[activeHeroId] || [];
+            const abilEl = document.getElementById('stats-abilities');
+            if (abilEl) {
+                abilEl.innerHTML = `
+                    <div style="font-size:8px; color:#f472b6; margin-bottom:6px; letter-spacing:1px;">ABILITIES</div>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        ${abilities.map(a => {
+                            const unlocked = lvData.level >= a.reqLv;
+                            return `
+                                <div class="stat-card" style="padding:7px 9px; opacity:${unlocked ? '1' : '0.55'}; border-color:${unlocked ? meta.color : '#475569'};">
+                                    <div class="stat-card-label" style="color:${unlocked ? meta.color : '#94a3b8'};">
+                                        ${a.name} ${unlocked ? '' : `(LV.${a.reqLv})`}
+                                    </div>
+                                    <div style="font-size:8px; color:#e2e8f0; margin-top:3px; line-height:1.4;">${a.desc}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
         }
 
         /* =========================================================
@@ -2621,21 +2983,21 @@ function damageTile(tx, ty, amt) {
 
         // Royal Shop (5x prices + icons)
         const SHOP_ITEMS = [
-            { id: 'heal', name: 'Royal Potion', desc: 'Heal +40 HP', cost: 250, buy: () => { player.hp = Math.min(player.maxHp, player.hp + 40); } },
-            { id: 'mega_heal', name: 'Mega Heal', desc: 'Heal +100 HP', cost: 375, buy: () => { player.hp = Math.min(player.maxHp, player.hp + 100); } },
-            { id: 'max_heal', name: 'Max Heal', desc: 'Heal to Full HP', cost: 750, buy: () => { player.hp = player.maxHp; } },
-            { id: 'blocks', name: 'Fortress Pack', desc: '+16 Light & +16 Dark Blocks', cost: 300, buy: () => { player.lightBlocks += 16; player.darkBlocks += 16; } },
-            { id: 'marble_block', name: 'Reinforced Block', desc: '1x Ultra-Strong Block', cost: 50, buy: () => { player.marbleBlocks += 1; } },
-            { id: 'window_block', name: 'Window Block', desc: 'Shoot right through it!', cost: 75, buy: () => { player.windowBlocks += 1; } },
-            { id: 'rapid', name: 'Swift Strike', desc: 'Rapid Fire & Speed (2m)', cost: 375, buy: () => { player.rapidTimer = 7200; player.speedTimer = 7200; } },
-            { id: 'super', name: 'Crown Surge', desc: '2x Damage (2m)', cost: 450, buy: () => { player.superTimer = 7200; } },
-            { id: 'catapult', name: 'Catapult', desc: 'Place from slot 6 & fire AoE', cost: 1500, buy: () => { player.catapults += 1; } },
-            { id: 'dmg', name: 'Sharp Blade', desc: '+8 Damage (5 waves)', cost: 875, buy: () => { dmgBonus += 8; } },
-            { id: 'dmg2', name: 'Knight Greatsword', desc: '+18 Damage (5 waves)', cost: 1625, buy: () => { dmgBonus += 18; } },
-            { id: 'dmg3', name: 'Royal Excalibur', desc: '+35 Damage (5 waves)', cost: 2750, buy: () => { dmgBonus += 35; } },
-            { id: 'pick1', name: 'Iron Pickaxe', desc: 'Mine 1.6x Faster', cost: 600, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 1.6); } },
-            { id: 'pick2', name: 'Gold Pickaxe', desc: 'Mine 2.5x Faster', cost: 1400, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 2.5); } },
-            { id: 'pick3', name: 'Diamond Pickaxe', desc: 'Mine 4x Faster', cost: 2400, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 4.0); } }
+            { id: 'heal', name: 'Royal Potion', desc: 'Heal +40 HP', cost: 53, buy: () => { player.hp = Math.min(player.maxHp, player.hp + 40); } },
+            { id: 'mega_heal', name: 'Mega Heal', desc: 'Heal +100 HP', cost: 95, buy: () => { player.hp = Math.min(player.maxHp, player.hp + 100); } },
+            { id: 'max_heal', name: 'Max Heal', desc: 'Heal to Full HP', cost: 220, buy: () => { player.hp = player.maxHp; } },
+            { id: 'blocks', name: 'Fortress Pack', desc: '+16 Light & +16 Dark Blocks', cost: 70, buy: () => { player.lightBlocks += 16; player.darkBlocks += 16; } },
+            { id: 'marble_block', name: 'Reinforced Block', desc: '1x Ultra-Strong Block', cost: 5, buy: () => { player.marbleBlocks += 1; } },
+            { id: 'window_block', name: 'Window Block', desc: 'Shoot right through it!', cost: 10, buy: () => { player.windowBlocks += 1; } },
+            { id: 'rapid', name: 'Swift Strike', desc: 'Rapid Fire & Speed (2m)', cost: 95, buy: () => { player.rapidTimer = 7200; player.speedTimer = 7200; } },
+            { id: 'super', name: 'Crown Surge', desc: '2x Damage (2m)', cost: 120, buy: () => { player.superTimer = 7200; } },
+            { id: 'catapult', name: 'Catapult', desc: 'Place from slot 6 & fire AoE', cost: 470, buy: () => { player.catapults += 1; } },
+            { id: 'dmg', name: 'Sharp Blade', desc: '+8 Damage (5 waves)', cost: 262, buy: () => { dmgBonus += 8; } },
+            { id: 'dmg2', name: 'Knight Greatsword', desc: '+18 Damage (5 waves)', cost: 512, buy: () => { dmgBonus += 18; } },
+            { id: 'dmg3', name: 'Royal Excalibur', desc: '+35 Damage (5 waves)', cost: 887, buy: () => { dmgBonus += 35; } },
+            { id: 'pick1', name: 'Iron Pickaxe', desc: 'Mine 1.6x Faster', cost: 170, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 1.6); } },
+            { id: 'pick2', name: 'Gold Pickaxe', desc: 'Mine 2.5x Faster', cost: 437, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 2.5); } },
+            { id: 'pick3', name: 'Diamond Pickaxe', desc: 'Mine 4x Faster', cost: 770, buy: () => { pickaxeSpeed = Math.max(pickaxeSpeed, 4.0); } }
         ];
 
         function getShopIconSvg(id) {
@@ -2790,6 +3152,7 @@ function damageTile(tx, ty, amt) {
             ['title-screen','gameover-screen','victory-screen','shop-screen','pause-screen','intermission-prompt-screen','intermission-bar','stats-screen','leaderboard-screen','account-screen'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
             score = 0; coins = 0; dmgBonus = 0; kills = 0; enemies = []; allies = []; catapults = []; projectiles = [];
             pawnArmyReadyWave = 0; pawnArmyActiveTimer = 0;
+            rookFortressActiveWave = 0; rookBastionActiveWave = 0; rookBastionCoinBuff = false;
             generateWorld();
             gameState = 'hero_select';
             selectedTeam = [];
@@ -2808,7 +3171,8 @@ function damageTile(tx, ty, amt) {
             if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
             keys[e.code] = true;
             if (e.code === 'KeyQ' || e.code === 'KeyE') togglePartner();
-            if (e.code === 'KeyR') usePawnArmyAbility();
+            if (e.code === 'KeyR') { if (activeHeroId === 'rook') useRookFortressAbility(); else usePawnArmyAbility(); }
+            if (e.code === 'KeyF') { if (activeHeroId === 'rook') useRookBastionAbility(); }
             if (e.code === 'KeyT') toggleChatPanel();
             if (e.code === 'Tab') {
                 const screen = document.getElementById('stats-screen');
@@ -3130,7 +3494,8 @@ function damageTile(tx, ty, amt) {
             if (prevOverlayState === 'playing') gameState = 'playing';
         });
 
-        document.getElementById('btn-army').addEventListener('click', usePawnArmyAbility);
+        document.getElementById('btn-army').addEventListener('click', () => { if (activeHeroId === 'rook') useRookFortressAbility(); else usePawnArmyAbility(); });
+        document.getElementById('btn-bastion').addEventListener('click', useRookBastionAbility);
         document.getElementById('btn-switch').addEventListener('click', togglePartner);
         document.getElementById('btn-build').addEventListener('click', () => { buildMode = !buildMode; if (buildMode) mineMode = false; updateHUD(); });
         document.getElementById('btn-shop').addEventListener('click', () => { prevOverlayState = gameState; gameState = 'shop'; renderShop(); document.getElementById('shop-screen').classList.remove('hidden'); });
