@@ -1046,7 +1046,30 @@
 
         const TILE = 32, WORLD_W = 80, WORLD_H = 30;
         const T_AIR = 0, T_LIGHT = 1, T_DARK = 2, T_MARBLE = 3, T_OBSIDIAN = 4, T_WINDOW = 5;
-        let world = [], bgTiles = [];
+        let world = [], bgTiles = [], tileHp = [];
+function getMaxTileHp(t) {
+    if (t === T_WINDOW) return 15;      // fragile
+    if (t === T_LIGHT || t === T_DARK) return 60; // normal
+    if (t === T_MARBLE) return 220;     // reinforced: takes a while for enemies
+    return Infinity; // obsidian
+}
+function damageTile(tx, ty, amt) {
+    const t = getTile(tx, ty);
+    if (t === T_AIR || t === T_OBSIDIAN) return false;
+    if (!tileHp[ty]) tileHp[ty] = [];
+    if (tileHp[ty][tx] === undefined) tileHp[ty][tx] = getMaxTileHp(t);
+    tileHp[ty][tx] -= amt;
+    spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, t === T_WINDOW ? '#bae6fd' : (t === T_MARBLE ? '#cbd5e1' : '#f0e6d2'), 3, 1.8);
+    sfx.mine();
+    if (tileHp[ty][tx] <= 0) {
+        setTile(tx, ty, T_AIR);
+        tileHp[ty][tx] = 0;
+        spawnParticles((tx + 0.5) * TILE, (ty + 0.5) * TILE, t === T_WINDOW ? '#bae6fd' : (t === T_MARBLE ? '#cbd5e1' : '#f0e6d2'), 6, 2.4);
+        sfx.mine();
+        return true;
+    }
+    return false;
+}
         const MINE_TIME = 48;
         let pickaxeSpeed = 1.0;
         let miningTarget = { tx: -1, ty: -1, progress: 0 };
@@ -1103,6 +1126,8 @@
         function setTile(tx, ty, t) {
             if (tx < 0 || tx >= WORLD_W || ty < 0 || ty >= WORLD_H) return;
             world[ty][tx] = t;
+            if (!tileHp[ty]) tileHp[ty] = [];
+            tileHp[ty][tx] = t === T_AIR ? 0 : getMaxTileHp(t);
         }
         function isSolid(tx, ty) { return getTile(tx, ty) !== T_AIR; }
 
@@ -1140,9 +1165,9 @@
             }
         }
         function generateWorld() {
-            world = []; bgTiles = [];
+            world = []; bgTiles = []; tileHp = [];
             for (let y = 0; y < WORLD_H; y++) {
-                world[y] = []; bgTiles[y] = [];
+                world[y] = []; bgTiles[y] = []; tileHp[y] = [];
                 for (let x = 0; x < WORLD_W; x++) {
                     bgTiles[y][x] = false;
                     if (y >= WORLD_H - 2) world[y][x] = T_OBSIDIAN;
@@ -1724,6 +1749,22 @@
                     }
                 } else {
                     en.vx += (en.facing * 1.8 - en.vx) * 0.1;
+                    // Enemy block breaking when blocked horizontally
+                    const checkX = Math.floor((en.facing > 0 ? en.x + en.w + 4 : en.x - 4) / TILE);
+                    const checkYTop = Math.floor((en.y + 4) / TILE);
+                    const checkYBot = Math.floor((en.y + en.h - 4) / TILE);
+                    en.breakCooldown = (en.breakCooldown || 0) - 1;
+                    if (en.breakCooldown <= 0) {
+                        for (let cy = checkYTop; cy <= checkYBot; cy++) {
+                            const bt = getTile(checkX, cy);
+                            if (bt !== T_AIR && bt !== T_OBSIDIAN) {
+                                const hitDmg = en.type === 'queen' ? 32 : (en.type === 'rook' ? 24 : 16);
+                                damageTile(checkX, cy, hitDmg);
+                                en.breakCooldown = 28;
+                                break;
+                            }
+                        }
+                    }
                     resolveEntityPhysics(en);
                     if (en.type === 'queen') {
                         en.aiTimer = (en.aiTimer || 0) - 1;
@@ -1759,7 +1800,22 @@
                 p.x += p.vx; p.y += p.vy; p.life--;
                 const tx = Math.floor((p.x + p.w / 2) / TILE), ty = Math.floor((p.y + p.h / 2) / TILE);
                 const hitTile = getTile(tx, ty);
-                if (p.life <= 0 || (hitTile !== T_AIR && hitTile !== T_WINDOW)) { projectiles.splice(i, 1); continue; }
+                if (p.life <= 0) { projectiles.splice(i, 1); continue; }
+                if (hitTile !== T_AIR) {
+                    if (!p.fromPlayer && hitTile !== T_OBSIDIAN) {
+                        if (p.isBomb || p.isBeam) {
+                            // Firepower (bombs & beams) one-shots blocks
+                            damageTile(tx, ty, 9999);
+                        } else if (hitTile === T_WINDOW) {
+                            damageTile(tx, ty, 9999);
+                        }
+                        projectiles.splice(i, 1);
+                        continue;
+                    } else if (hitTile !== T_WINDOW) {
+                        projectiles.splice(i, 1);
+                        continue;
+                    }
+                }
                 if (p.fromPlayer) {
                     let hit = false;
                     for (const en of enemies) {
@@ -2201,7 +2257,25 @@
 
             for (let y = startY; y <= endY; y++) {
                 for (let x = startX; x <= endX; x++) {
-                    if (world[y][x] !== T_AIR) drawTile(x, y, world[y][x]);
+                    const t = world[y][x];
+                    if (t !== T_AIR) {
+                        drawTile(x, y, t);
+                        const maxHp = getMaxTileHp(t);
+                        if (maxHp !== Infinity && tileHp[y] && tileHp[y][x] !== undefined && tileHp[y][x] < maxHp && tileHp[y][x] > 0) {
+                            const ratio = Math.min(1, 1 - (tileHp[y][x] / maxHp));
+                            const stage = Math.floor(ratio * 5);
+                            const mx = x * TILE;
+                            const my = y * TILE;
+                            ctx.save();
+                            ctx.fillStyle = 'rgba(9, 8, 13, 0.72)';
+                            if (stage >= 0) { ctx.fillRect(mx + 14, my + 12, 3, 8); ctx.fillRect(mx + 16, my + 18, 4, 2); }
+                            if (stage >= 1) { ctx.fillRect(mx + 10, my + 8, 4, 3); ctx.fillRect(mx + 18, my + 10, 5, 3); }
+                            if (stage >= 2) { ctx.fillRect(mx + 6, my + 6, 5, 3); ctx.fillRect(mx + 22, my + 8, 4, 6); }
+                            if (stage >= 3) { ctx.fillRect(mx + 4, my + 14, 7, 3); ctx.fillRect(mx + 22, my + 15, 6, 3); }
+                            if (stage >= 4) { ctx.fillStyle = 'rgba(9, 8, 13, 0.45)'; ctx.fillRect(mx + 2, my + 2, TILE - 4, TILE - 4); }
+                            ctx.restore();
+                        }
+                    }
                 }
             }
 
