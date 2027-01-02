@@ -973,6 +973,217 @@
         @media (max-width: 768px) {
             .controls-grid { grid-template-columns: 1fr; }
             .hint-bar { display: none; }
+
+            /* Clean stacked top HUD */
+            .hud-layer {
+                padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+            }
+            .hud-top {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                align-items: stretch;
+            }
+            .pixel-panel {
+                padding: 5px 7px;
+                border-width: 2px;
+                box-shadow: 0 3px 0 #09080d, inset 0 0 0 1px #3c364b;
+            }
+            .stat-row {
+                font-size: 7px;
+                gap: 4px;
+                line-height: 1.35;
+            }
+            .hearts { gap: 2px; margin-top: 3px; }
+            .heart, .heart svg { width: 11px !important; height: 11px !important; }
+
+            /* Scrollable single-row action toolbar */
+            .hud-controls-top {
+                grid-column: 1 / -1;
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                gap: 5px;
+                padding: 2px 1px 4px;
+                scrollbar-width: none;
+            }
+            .hud-controls-top::-webkit-scrollbar { display: none; }
+            .hud-controls-top .pixel-btn {
+                flex-shrink: 0;
+                font-size: 7px;
+                padding: 5px 7px;
+                white-space: nowrap;
+            }
+
+            /* Compact bottom hotbar */
+            .hotbar {
+                gap: 4px;
+                padding: 4px;
+                border-width: 2px;
+                border-radius: 6px;
+                max-width: 100%;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .hotbar::-webkit-scrollbar { display: none; }
+            .slot {
+                width: 36px;
+                height: 36px;
+                border-width: 2px;
+                border-radius: 4px;
+                flex-shrink: 0;
+            }
+            .slot.active { transform: translateY(-2px); }
+            .slot svg { width: 16px; height: 16px; }
+            .slot-key { font-size: 5px; top: 2px; left: 3px; }
+            .slot-count { font-size: 6px; bottom: 1px; right: 2px; }
+            .slot-label { font-size: 5px; margin-top: 1px; }
+
+            /* Neatly spaced touch controls above hotbar */
+            #touch-controls {
+                bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px));
+                padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+            }
+            .touch-group { gap: 8px; }
+            .touch-group .touch-btn {
+                width: 54px;
+                height: 54px;
+                font-size: 16px;
+                border-radius: 14px;
+            }
+            .touch-grid {
+                grid-template-columns: repeat(3, 44px);
+                gap: 6px;
+            }
+            .touch-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 9px;
+                border-radius: 12px;
+            }
+
+            /* Responsive modals & banners */
+            .overlay-card {
+                padding: 18px 14px;
+                border-width: 3px;
+            }
+            #tutorial-banner, #intermission-bar {
+                top: max(116px, calc(env(safe-area-inset-top) + 108px));
+                padding: 8px 10px;
+                width: min(94vw, 440px);
+            }
+            #chat-panel {
+                bottom: max(62px, calc(env(safe-area-inset-bottom) + 56px));
+                height: 190px;
+                width: min(280px, 88vw);
+            }
+            .pixel-btn { font-size: 8px; padding: 6px 8px; }
+        }
+
+        #intermission-bar {
+            position: absolute;
+            top: max(68px, calc(env(safe-area-inset-top) + 60px));
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(460px, 92vw);
+            background: rgba(15, 23, 42, 0.94);
+            border: 3px solid #10b981;
+            box-shadow: 0 6px 0 #09080d, inset 0 0 0 2px #065f46;
+            border-radius: 8px;
+            padding: 10px 14px;
+            z-index: 22;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            pointer-events: auto;
+        }
+        #intermission-bar .inter-text { font-size: 9px; line-height: 1.5; color: #f8fafc; text-align: left; flex: 1; }
+        #intermission-bar .inter-badge { font-size: 7px; color: #86efac; display: block; margin-bottom: 3px; }
+
+        #chat-panel {
+            position: absolute;
+            left: max(12px, env(safe-area-inset-left));
+            bottom: max(78px, calc(env(safe-area-inset-bottom) + 66px));
+            width: min(300px, 84vw);
+            height: 220px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 3px solid #d6c9b4;
+            box-shadow: 0 5px 0 #09080d, inset 0 0 0 2px #334155;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            z-index: 25;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+        #chat-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #1e293b; border-bottom: 2px solid #475569; font-size: 8px; color: #38bdf8; }
+        #chat-messages { flex: 1; overflow-y: auto; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; font-size: 7px; line-height: 1.5; text-align: left; word-break: break-word; user-select: text; -webkit-user-select: text; }
+        .chat-msg .chat-author { color: #ffd166; }
+        .chat-msg.system { color: #86efac; font-style: italic; }
+        #chat-form { display: flex; gap: 4px; padding: 6px; background: #0f172a; border-top: 2px solid #475569; }
+        #chat-input { flex: 1; min-width: 0; font-family: 'Press Start 2P', monospace; font-size: 7px; padding: 6px; border-radius: 4px; border: 2px solid #475569; background: #1e293b; color: #f4efe6; outline: none; user-select: text; -webkit-user-select: text; }
+        #chat-input:focus { border-color: #38bdf8; }
+        #btn-chat.has-unread { border-color: #4ade80 !important; color: #4ade80 !important; }
+
+        .lb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #1e293b; border: 2px solid #334155; border-radius: 6px; padding: 8px 10px; font-size: 8px; }
+        .lb-row.me { border-color: #86efac; background: #14282b; }
+        .lb-row.top1 { border-color: #ffd166; }
+        .lb-row.top2 { border-color: #cbd5e1; }
+        .lb-row.top3 { border-color: #d97706; }
+        .lb-rank { width: 30px; color: #ffd166; flex-shrink: 0; }
+        .lb-name { flex: 1; color: #f4efe6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lb-score { color: #86efac; flex-shrink: 0; }
+
+        #btn-quests.has-claim { border-color: #4ade80 !important; color: #4ade80 !important; box-shadow: 0 3px 0 #09080d, 0 0 10px rgba(74, 222, 128, 0.5); }
+        .quest-card { background: #0f172a; border: 2px solid #475569; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+        .quest-card.complete { border-color: #4ade80; background: #0f291e; }
+        .quest-card.claimed { border-color: #334155; opacity: 0.6; }
+        .quest-progress-track { width: 100%; height: 8px; background: #1e293b; bor        #touch-controls {
+            display: none;
+            position: fixed;
+            bottom: max(84px, calc(env(safe-area-inset-bottom) + 68px));
+            left: 0; right: 0;
+            padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 28;
+        }
+        #touch-controls .touch-btn {
+            pointer-events: auto;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+        }
+        #touch-controls.show { display: flex; }
+        .touch-group { display: flex; gap: 12px; pointer-events: auto; }
+        .touch-group .touch-btn { width: 68px; height: 68px; font-size: 18px; border-radius: 18px; }
+        .touch-grid { display: grid; grid-template-columns: repeat(3, 52px); gap: 8px; pointer-events: auto; }
+        .touch-btn {
+            width: 52px; height: 52px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 2px solid rgba(244, 239, 230, 0.72);
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            touch-action: none;
+            box-shadow: 0 4px 0 rgba(9, 8, 13, 0.65);
+        }
+        .touch-btn:active { transform: scale(0.92); background: rgba(56, 189, 248, 0.45); }
+        .touch-btn.atk { background: rgba(200, 62, 77, 0.55); border-color: #ffd166; }
+        .touch-btn.jump { background: rgba(2, 132, 199, 0.55); border-color: #89d2dc; }
+        .touch-btn.switch { background: rgba(234, 179, 8, 0.45); border-color: #ffd166; font-size: 8px; }
+        .touch-btn.build { background: rgba(16, 185, 129, 0.45); border-color: #86efac; font-size: 8px; }
+        .touch-btn.build.active-mode { background: rgba(16, 185, 129, 0.85); box-shadow: 0 0 12px rgba(134, 239, 172, 0.75); }
+        .touch-btn.mine { background: rgba(14, 165, 233, 0.5); border-color: #7dd3fc; font-size: 7px; }
+        .touch-btn.mine.active-mode { background: rgba(14, 165, 233, 0.9); border-color: #ffd166; box-shadow: 0 0 12px rgba(125, 211, 252, 0.85); }
+
+        @media (max-width: 768px) {
+            .controls-grid { grid-template-columns: 1fr; }
+            .hint-bar { display: none; }
             .hotbar {
                 gap: 4px;
                 padding: 4px;
