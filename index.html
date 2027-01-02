@@ -551,11 +551,21 @@
                             <rect x="5" y="9" width="2" height="2" fill="#d99b26"/><rect x="3" y="11" width="2" height="2" fill="#6b4423"/>
                             <rect x="1" y="13" width="2" height="2" fill="#ffd166"/>
                         </svg>
-                        <svg id="slot-0-bow" width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated; display:none;">
-                            <rect x="9" y="2" width="2" height="2" fill="#8c5a32"/><rect x="11" y="4" width="2" height="8" fill="#ffd166"/>
-                            <rect x="9" y="12" width="2" height="2" fill="#8c5a32"/><rect x="8" y="3" width="1" height="10" fill="#e6f2ff"/>
-                            <rect x="3" y="7" width="10" height="2" fill="#6b4423"/><rect x="2" y="6" width="2" height="4" fill="#ffd166"/>
-                            <rect x="12" y="6" width="2" height="1" fill="#e6f2ff"/><rect x="12" y="9" width="2" height="1" fill="#e6f2ff"/>
+                        <svg id="slot-0-bow-queen" width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated; display:none;">
+                            <rect x="9" y="1" width="2" height="2" fill="#fde047"/><rect x="11" y="3" width="2" height="10" fill="#f472b6"/>
+                            <rect x="10" y="2" width="2" height="2" fill="#f472b6"/><rect x="10" y="12" width="2" height="2" fill="#f472b6"/>
+                            <rect x="9" y="13" width="2" height="2" fill="#fde047"/><rect x="12" y="6" width="2" height="4" fill="#fde047"/>
+                            <rect x="8" y="2" width="1" height="12" fill="#fff"/>
+                            <rect x="3" y="7" width="9" height="2" fill="#fdf2f8"/><rect x="2" y="6" width="2" height="4" fill="#f472b6"/>
+                            <rect x="11" y="6" width="2" height="1" fill="#fde047"/><rect x="11" y="9" width="2" height="1" fill="#fde047"/>
+                        </svg>
+                        <svg id="slot-0-bow-bishop" width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated; display:none;">
+                            <rect x="9" y="1" width="2" height="2" fill="#fde047"/><rect x="11" y="3" width="2" height="10" fill="#a855f7"/>
+                            <rect x="10" y="2" width="2" height="2" fill="#c084fc"/><rect x="10" y="12" width="2" height="2" fill="#c084fc"/>
+                            <rect x="9" y="13" width="2" height="2" fill="#fde047"/><rect x="12" y="7" width="2" height="2" fill="#e879f9"/>
+                            <rect x="8" y="2" width="1" height="12" fill="#f5d0fe"/>
+                            <rect x="2" y="7" width="11" height="2" fill="#c084fc"/><rect x="1" y="6" width="2" height="4" fill="#e879f9"/>
+                            <rect x="12" y="5" width="2" height="2" fill="#fde047"/><rect x="12" y="9" width="2" height="2" fill="#fde047"/>
                         </svg>
                         <span class="slot-label" id="slot-0-label">BLADE</span>
                     </div>
@@ -1749,6 +1759,20 @@ function damageTile(tx, ty, amt) {
                     }
                 } else {
                     en.vx += (en.facing * 1.8 - en.vx) * 0.1;
+                    // Orange Knight enemy jumping!
+                    if (en.type === 'knight' && en.onGround) {
+                        en.jumpCooldown = (en.jumpCooldown || 0) - 1;
+                        const frontX = Math.floor((en.facing > 0 ? en.x + en.w + 6 : en.x - 6) / TILE);
+                        const bodyY = Math.floor((en.y + en.h - 6) / TILE);
+                        const blockedAhead = getTile(frontX, bodyY) !== T_AIR;
+                        const playerAbove = player.y < en.y - 24 && Math.abs(dx) < 260;
+                        if (en.jumpCooldown <= 0 && (blockedAhead || playerAbove || Math.abs(dx) < 180)) {
+                            en.vy = -11.5;
+                            en.onGround = false;
+                            en.jumpCooldown = 55;
+                            spawnParticles(en.x + en.w / 2, en.y + en.h, '#d45d3f', 4, 1.8);
+                        }
+                    }
                     // Enemy block breaking when blocked horizontally
                     const checkX = Math.floor((en.facing > 0 ? en.x + en.w + 4 : en.x - 4) / TILE);
                     const checkYTop = Math.floor((en.y + 4) / TILE);
@@ -2409,6 +2433,28 @@ function damageTile(tx, ty, amt) {
             document.getElementById('count-marble').textContent = player.marbleBlocks;
             document.getElementById('count-catapult').textContent = player.catapults;
             document.getElementById('count-window').textContent = player.windowBlocks;
+            const swordSvg = document.getElementById('slot-0-sword');
+            const queenBowSvg = document.getElementById('slot-0-bow-queen');
+            const bishopBowSvg = document.getElementById('slot-0-bow-bishop');
+            const slot0Label = document.getElementById('slot-0-label');
+            if (swordSvg && queenBowSvg && bishopBowSvg && slot0Label) {
+                if (activeHeroId === 'queen') {
+                    swordSvg.style.display = 'none';
+                    queenBowSvg.style.display = 'block';
+                    bishopBowSvg.style.display = 'none';
+                    slot0Label.textContent = 'BOW';
+                } else if (activeHeroId === 'bishop') {
+                    swordSvg.style.display = 'none';
+                    queenBowSvg.style.display = 'none';
+                    bishopBowSvg.style.display = 'block';
+                    slot0Label.textContent = 'ARC BOW';
+                } else {
+                    swordSvg.style.display = 'block';
+                    queenBowSvg.style.display = 'none';
+                    bishopBowSvg.style.display = 'none';
+                    slot0Label.textContent = 'BLADE';
+                }
+            }
             document.getElementById('btn-switch').textContent = `HERO: ${meta.name} [Q]`;
             document.getElementById('btn-build').textContent = `BUILD: ${buildMode ? 'ON' : 'OFF'} [B]`;
 
