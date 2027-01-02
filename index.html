@@ -298,14 +298,19 @@
 
         #touch-controls {
             display: none;
-            position: absolute;
-            bottom: max(78px, calc(env(safe-area-inset-bottom) + 64px));
+            position: fixed;
+            bottom: max(84px, calc(env(safe-area-inset-bottom) + 68px));
             left: 0; right: 0;
             padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
             justify-content: space-between;
             align-items: flex-end;
             pointer-events: none;
-            z-index: 18;
+            z-index: 28;
+        }
+        #touch-controls .touch-btn {
+            pointer-events: auto;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
         }
         #touch-controls.show { display: flex; }
         .touch-group { display: flex; gap: 12px; pointer-events: auto; }
@@ -2915,14 +2920,31 @@
         function bindTouchKey(id, keyCode) {
             const el = document.getElementById(id);
             if (!el) return;
-            const down = (e) => { e.preventDefault(); sfx.init(); keys[keyCode] = true; };
-            const up = (e) => { e.preventDefault(); keys[keyCode] = false; };
-            el.addEventListener('touchstart', down, { passive: false });
-            el.addEventListener('touchend', up, { passive: false });
-            el.addEventListener('touchcancel', up, { passive: false });
-            el.addEventListener('mousedown', down);
-            el.addEventListener('mouseup', up);
-            el.addEventListener('mouseleave', up);
+            const down = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                sfx.init();
+                keys[keyCode] = true;
+                el.classList.add('active-mode');
+            };
+            const up = (e) => {
+                if (e) { e.preventDefault(); e.stopPropagation(); }
+                keys[keyCode] = false;
+                el.classList.remove('active-mode');
+            };
+            if (window.PointerEvent) {
+                el.addEventListener('pointerdown', (e) => { el.setPointerCapture?.(e.pointerId); down(e); });
+                el.addEventListener('pointerup', up);
+                el.addEventListener('pointercancel', up);
+                el.addEventListener('lostpointercapture', up);
+            } else {
+                el.addEventListener('touchstart', down, { passive: false });
+                el.addEventListener('touchend', up, { passive: false });
+                el.addEventListener('touchcancel', up, { passive: false });
+                el.addEventListener('mousedown', down);
+                el.addEventListener('mouseup', up);
+                el.addEventListener('mouseleave', up);
+            }
         }
 
         bindTouchKey('touch-left', 'KeyA');
