@@ -340,7 +340,25 @@
         @media (max-width: 768px) {
             .controls-grid { grid-template-columns: 1fr; }
             .hint-bar { display: none; }
-            .slot { width: 44px; height: 44px; }
+            .hotbar {
+                gap: 4px;
+                padding: 4px;
+                border-width: 2px;
+                border-radius: 6px;
+            }
+            .slot {
+                width: 34px;
+                height: 34px;
+                border-width: 2px;
+                border-radius: 4px;
+            }
+            .slot svg {
+                width: 16px;
+                height: 16px;
+            }
+            .slot-key { font-size: 5px; top: 2px; left: 3px; }
+            .slot-count { font-size: 6px; bottom: 1px; right: 2px; }
+            .slot-label { font-size: 5px; margin-top: 1px; }
             .pixel-panel { padding: 6px 8px; }
             .stat-row { font-size: 8px; gap: 5px; }
             .pixel-btn { font-size: 8px; padding: 6px 8px; }
