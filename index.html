@@ -2906,6 +2906,113 @@
             document.getElementById('touch-controls').classList.toggle('show');
         });
 
+        // Mobile Touch Controls Wiring + Auto-Detect
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 900);
+        if (isTouchDevice) {
+            document.getElementById('touch-controls')?.classList.add('show');
+        }
+
+        function bindTouchKey(id, keyCode) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const down = (e) => { e.preventDefault(); sfx.init(); keys[keyCode] = true; };
+            const up = (e) => { e.preventDefault(); keys[keyCode] = false; };
+            el.addEventListener('touchstart', down, { passive: false });
+            el.addEventListener('touchend', up, { passive: false });
+            el.addEventListener('touchcancel', up, { passive: false });
+            el.addEventListener('mousedown', down);
+            el.addEventListener('mouseup', up);
+            el.addEventListener('mouseleave', up);
+        }
+
+        bindTouchKey('touch-left', 'KeyA');
+        bindTouchKey('touch-right', 'KeyD');
+        bindTouchKey('touch-jump', 'Space');
+
+        const touchAtk = document.getElementById('touch-attack');
+        if (touchAtk) {
+            const atkDown = (e) => {
+                e.preventDefault();
+                sfx.init();
+                // Aim forward from player so attack/bow/build works cleanly on mobile
+                mouse.worldX = player.x + player.w / 2 + player.facing * 90;
+                mouse.worldY = player.y + player.h / 2;
+                mouse.left = true;
+                performLeftAction();
+            };
+            const atkUp = (e) => { e.preventDefault(); mouse.left = false; };
+            touchAtk.addEventListener('touchstart', atkDown, { passive: false });
+            touchAtk.addEventListener('touchend', atkUp, { passive: false });
+            touchAtk.addEventListener('touchcancel', atkUp, { passive: false });
+            touchAtk.addEventListener('mousedown', atkDown);
+            touchAtk.addEventListener('mouseup', atkUp);
+            touchAtk.addEventListener('mouseleave', atkUp);
+        }
+
+        const touchSwitch = document.getElementById('touch-switch');
+        if (touchSwitch) {
+            const sw = (e) => { e.preventDefault(); sfx.init(); togglePartner(); };
+            touchSwitch.addEventListener('touchstart', sw, { passive: false });
+            touchSwitch.addEventListener('click', sw);
+        }
+
+        const touchBuild = document.getElementById('touch-build');
+        if (touchBuild) {
+            const tb = (e) => {
+                e.preventDefault();
+                sfx.init();
+                buildMode = !buildMode;
+                if (buildMode) mineMode = false;
+                touchBuild.classList.toggle('active-mode', buildMode);
+                document.getElementById('touch-mine')?.classList.remove('active-mode');
+                updateHUD();
+            };
+            touchBuild.addEventListener('touchstart', tb, { passive: false });
+            touchBuild.addEventListener('click', tb);
+        }
+
+        const touchMine = document.getElementById('touch-mine');
+        if (touchMine) {
+            const tm = (e) => {
+                e.preventDefault();
+                sfx.init();
+                mineMode = !mineMode;
+                if (mineMode) buildMode = false;
+                touchMine.classList.toggle('active-mode', mineMode);
+                document.getElementById('touch-build')?.classList.remove('active-mode');
+                updateHUD();
+            };
+            touchMine.addEventListener('touchstart', tm, { passive: false });
+            touchMine.addEventListener('click', tm);
+        }
+
+        // Canvas touch aiming for mining, building, and shooting where you tap
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target !== canvas) return;
+            e.preventDefault();
+            sfx.init();
+            const p = getCanvasPos(e);
+            mouse.x = p.x; mouse.y = p.y;
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+            mouse.left = true;
+            performLeftAction();
+        }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.target !== canvas) return;
+            e.preventDefault();
+            const p = getCanvasPos(e);
+            mouse.x = p.x; mouse.y = p.y;
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+        }, { passive: false });
+        canvas.addEventListener('touchend', (e) => {
+            mouse.left = false;
+        }, { passive: false });
+        canvas.addEventListener('touchcancel', () => {
+            mouse.left = false;
+        }, { passive: false });
+
         document.querySelectorAll('.slot').forEach(el => {
             el.addEventListener('click', () => {
                 player.slot = Number(el.dataset.slot);
